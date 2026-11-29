@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PocketKit — ブラウザの中で終わる、4つの小さな道具（Chrome拡張）</title>
-<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除。ブラウザの中で完結するChrome拡張4本。BOOTHで買い切り販売中。">
+<title>PocketKit — ブラウザとPCの中で終わる、7つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本）</title>
+<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PocketKit — ブラウザの中で終わる、4つの小さな道具">
-<meta property="og:description" content="概要欄のリンク切れ、抜けるクリップ、読めないコメント、消したい過去ポスト。4つの面倒を、ブラウザの中だけで片づけるChrome拡張。">
+<meta property="og:title" content="PocketKit — ブラウザとPCの中で終わる、7つの小さな道具">
+<meta property="og:description" content="概要欄のリンク切れ、抜けるクリップ、読めないコメント、消したい過去ポスト、保存したいXの動画。プラス、動画の切り抜きと字幕、録音の文字起こし。7つの面倒を、あなたの機械の中だけで片づける小さな道具。">
 <meta name="theme-color" content="#0d0e12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
 <style>
@@ -153,19 +153,20 @@
     background: #fff; border: 1px solid var(--line-2); border-radius: 6px;
     padding: 3px 8px; flex: 1;
   }
-  .hc-body { padding: 8px; display: grid; gap: 6px; }
+  .hc-body { padding: 8px; display: grid; gap: 5px; }
   .hc-row {
-    display: flex; align-items: center; gap: 11px; padding: 11px 12px;
-    border: 1px solid var(--line-2); border-radius: 11px; background: #fff;
+    display: flex; align-items: center; gap: 10px; padding: 8px 11px;
+    border: 1px solid var(--line-2); border-radius: 10px; background: #fff;
   }
   .hc-ico {
-    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
-    font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #fff; flex: none;
+    width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: #fff; flex: none;
   }
   .hc-row > div { min-width: 0; }
-  .hc-row b { display: block; font-size: 13.5px; letter-spacing: -0.01em; }
-  .hc-row small { display: block; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
-  .hc-state { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: #12803f; background: #e8f6ee; border-radius: 999px; padding: 3px 8px; }
+  .hc-row b { display: block; font-size: 12.5px; letter-spacing: -0.01em; }
+  .hc-row small { display: block; font-size: 10.5px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hc-state { margin-left: auto; font-family: var(--mono); font-size: 10px; color: #12803f; background: #e8f6ee; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+  .hc-state.app { color: #1f4fa8; background: #e8eefc; }
   .hc-foot {
     border-top: 1px solid var(--line-2); padding: 9px 14px; background: #fbfbfd;
     font-family: var(--mono); font-size: 10.5px; color: var(--muted);
@@ -237,8 +238,18 @@
 
   .buy {
     border: 1px solid var(--line); border-radius: 16px; background: #fcfcfe;
-    padding: 18px; display: flex; flex-direction: column; gap: 14px; align-self: start;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px; align-self: start;
   }
+  .store-state { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .02em;
+    border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+  }
+  .badge-live { color: #12803f; background: #e8f6ee; }
+  .badge-review { color: #8a4b00; background: #fff2e0; }
+  .badge-direct { color: #2f323b; background: #eef0f6; }
+  .badge-app { color: #1f4fa8; background: #e8eefc; }
+
   .mock { border: 1px solid var(--line-2); border-radius: 12px; background: #fff; overflow: hidden; }
   .mock-bar { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line-2); background: #fbfbfd; }
   .mock-dot { width: 6px; height: 6px; border-radius: 50%; background: #e1e3ec; }
@@ -255,9 +266,11 @@
 
   .price-ja, .price-en { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
   .price-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .buy .btn { width: 100%; justify-content: center; font-size: 14px; padding: 12px 14px; }
+  .buy .btn { width: 100%; justify-content: center; font-size: 14px; padding: 11px 14px; }
   .btn-booth { background: var(--accent, #0d0e12); color: #fff; }
   .btn-booth:hover { filter: brightness(1.08); }
+  .btn-cws { background: #fff; border-color: var(--line); color: var(--ink); }
+  .btn-cws:hover { border-color: #cfd2dc; }
   .btn-gum { background: #fff; border-color: var(--line); color: var(--ink-2); }
   .btn-gum.is-pending { opacity: .62; cursor: default; }
   .btn-gum.is-pending:hover { transform: none; }
@@ -292,26 +305,31 @@
   @media (max-width: 760px) { .grid-4 { grid-template-columns: 1fr; } }
 
   /* ------------------------------------------------------------- install */
-  .install-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; margin-top: 38px; align-items: start; }
-  .steps { counter-reset: s; display: grid; gap: 14px; }
+  .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 38px; align-items: start; }
+  .track {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 26px 28px;
+  }
+  .track h3 { font-size: 19px; letter-spacing: -0.02em; }
+  .track .track-sub { font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .steps { counter-reset: s; display: grid; gap: 14px; margin-top: 20px; }
   .steps li {
-    counter-increment: s; position: relative; padding-left: 46px; font-size: 15px; color: var(--ink-2);
+    counter-increment: s; position: relative; padding-left: 42px; font-size: 14.5px; color: var(--ink-2);
   }
   .steps li::before {
     content: counter(s); position: absolute; left: 0; top: 0;
-    width: 30px; height: 30px; border-radius: 9px; background: #fff; border: 1px solid var(--line);
-    display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--ink);
+    width: 28px; height: 28px; border-radius: 9px; background: #fff; border: 1px solid var(--line);
+    display: grid; place-items: center; font-family: var(--mono); font-size: 11.5px; color: var(--ink);
   }
-  .steps code { font-family: var(--mono); font-size: 13px; background: #eef0f6; padding: 1px 6px; border-radius: 5px; }
+  .steps code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 6px; border-radius: 5px; }
   .note-box {
-    background: #fff; border: 1px solid var(--line); border-left: 3px solid #e8a33d;
-    border-radius: 10px; padding: 16px 18px; font-size: 14px; color: var(--ink-2);
+    margin-top: 20px; background: #fbfbfd; border: 1px solid var(--line-2); border-left: 3px solid #e8a33d;
+    border-radius: 10px; padding: 14px 16px; font-size: 13.2px; color: var(--ink-2); line-height: 1.65;
   }
   .note-box b { color: var(--ink); }
 
   /* ------------------------------------------------------------- pricing */
   .table-wrap { margin-top: 34px; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
-  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 640px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 820px; }
   th, td { text-align: left; padding: 15px 18px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
   th { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #fbfbfd; font-weight: 600; }
   tbody tr:last-child td { border-bottom: 0; }
@@ -319,6 +337,12 @@
   td small { color: var(--muted); font-size: 12.5px; }
   .t-price { font-weight: 700; white-space: nowrap; }
   .pending { color: #8a4b00; font-family: var(--mono); font-size: 11px; background: #fff2e0; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .st { font-family: var(--mono); font-size: 11px; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .st-live { color: #12803f; background: #e8f6ee; }
+  .st-review { color: #8a4b00; background: #fff2e0; }
+  .st-none { color: var(--muted); background: #eef0f6; }
+  td a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  td a:hover { border-color: var(--ink); }
 
   /* ----------------------------------------------------------------- faq */
   .faq { display: grid; gap: 10px; margin-top: 34px; max-width: 60em; }
@@ -388,7 +412,7 @@
       <span class="logo-name">PocketKit</span>
     </a>
     <nav class="nav-links" aria-label="Page">
-      <a href="#tools"><span class="ja">4つの道具</span><span class="en">The tools</span></a>
+      <a href="#tools"><span class="ja">7つの道具</span><span class="en">The tools</span></a>
       <a href="#principles"><span class="ja">共通の設計</span><span class="en">How they're built</span></a>
       <a href="#install"><span class="ja">インストール</span><span class="en">Install</span></a>
       <a href="#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
@@ -409,16 +433,16 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">
-        <span class="ja">Chrome拡張 ／ 買い切り ／ サーバーなし</span>
-        <span class="en">Chrome extensions · buy once · no server</span>
+        <span class="ja">Chrome拡張5本 ＋ デスクトップアプリ2本</span>
+        <span class="en">five Chrome extensions · two desktop apps</span>
       </p>
       <h1>
-        <span class="ja">ブラウザの中で<br><span class="thin">終わる、4つの小さな道具。</span></span>
-        <span class="en">Four small tools that<br><span class="thin">finish inside your browser.</span></span>
+        <span class="ja">ブラウザとPCの中で<br><span class="thin">終わる、7つの小さな道具。</span></span>
+        <span class="en">Seven small tools that<br><span class="thin">finish on your own machine.</span></span>
       </h1>
       <p class="hero-lead">
-        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。毎週のように発生して、毎回手で片づけている4つの作業を、いま使っているChromeの中だけで終わらせます。アカウント登録も、当方のサーバーも、BOOTH版の月額もありません。</span>
-        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. Each is a chore you do by hand every few weeks. These four extensions finish that chore inside the Chrome you already use: no account to create, no server of ours, and on BOOTH, no subscription.</span>
+        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。保存したいXの動画。さらに、動画の切り抜きと字幕、録音の文字起こし。毎週のように発生して、毎回手で片づけている7つの作業を、いま使っているChromeと、あなたのPCの中だけで終わらせます。アカウント登録も、当方のサーバーもありません。</span>
+        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. A video you want to keep. Then the same chores again in video and audio: cutting a clip, writing subtitles, turning a recording into text. Seven extensions and apps that finish each one inside the Chrome and the computer you already use — no account of ours, no server of ours.</span>
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://linkguard.booth.pm/" target="_blank" rel="noopener">
@@ -426,23 +450,23 @@
           <span class="en">Browse on BOOTH <small>from ¥1,280</small></span>
         </a>
         <a class="btn btn-ghost" href="#tools">
-          <span class="ja">4つの道具を見る ↓</span>
-          <span class="en">See the four tools ↓</span>
+          <span class="ja">7つの道具を見る ↓</span>
+          <span class="en">See the seven tools ↓</span>
         </a>
       </div>
       <ul class="chips">
         <li class="chip"><span class="ja">サーバーなし</span><span class="en">No server</span></li>
         <li class="chip"><span class="ja">登録なし</span><span class="en">No sign-up</span></li>
-        <li class="chip"><span class="ja">日本語マニュアル付き</span><span class="en">Manual included</span></li>
-        <li class="chip">Chrome 116+ / MV3</li>
-        <li class="chip"><span class="ja">買い切り・キー不要</span><span class="en">Buy once · no key</span></li>
+        <li class="chip"><span class="ja">Chrome Web Store 2本公開中</span><span class="en">2 live on the Chrome Web Store</span></li>
+        <li class="chip"><span class="ja">Windows / macOS</span><span class="en">Windows / macOS</span></li>
+        <li class="chip"><span class="ja">買い切り中心・キー不要</span><span class="en">Buy once · no key</span></li>
       </ul>
     </div>
 
     <div class="hero-card" aria-hidden="true">
       <div class="hc-bar">
         <span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span>
-        <span class="hc-url">chrome://extensions</span>
+        <span class="hc-url">pocketkit · local only</span>
       </div>
       <div class="hc-body">
         <div class="hc-row">
@@ -465,6 +489,21 @@
           <div><b>TweetClean Pro</b><small>backup → delete, paced</small></div>
           <span class="hc-state">paused</span>
         </div>
+        <div class="hc-row">
+          <span class="hc-ico" style="background:#1d9bf0">XV</span>
+          <div><b>XVideo One</b><small>post → mp4, one click</small></div>
+          <span class="hc-state">1080p</span>
+        </div>
+        <div class="hc-row">
+          <span class="hc-ico" style="background:#7c3aed">CD</span>
+          <div><b>ClipDeck</b><small>link → clip + srt</small></div>
+          <span class="hc-state app">queue 2</span>
+        </div>
+        <div class="hc-row">
+          <span class="hc-ico" style="background:#b45309">KN</span>
+          <div><b>KoeNote</b><small>audio → text + minutes</small></div>
+          <span class="hc-state app">0:42</span>
+        </div>
       </div>
       <div class="hc-foot">local only · 0 network calls to us</div>
     </div>
@@ -476,7 +515,7 @@
   <div class="wrap promise-inner">
     <div class="promise-item">
       <b><span class="ja">データは外に出ない</span><span class="en">Your data stays put</span></b>
-      <span><span class="ja">保存も処理も、あなたのChromeの中。</span><span class="en">Processing and storage happen in your Chrome.</span></span>
+      <span><span class="ja">処理も保存も、あなたのChromeとPCの中。</span><span class="en">Processing and storage happen on your machine.</span></span>
     </div>
     <div class="promise-item">
       <b><span class="ja">操作は止められる</span><span class="en">Every run can be stopped</span></b>
@@ -497,14 +536,14 @@
 <section id="tools">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow"><span class="ja">4つの道具</span><span class="en">The four tools</span></p>
+      <p class="eyebrow"><span class="ja">7つの道具</span><span class="en">The seven tools</span></p>
       <h2>
         <span class="ja">どれも「毎回手でやっている地味な作業」だけを狙っています。</span>
         <span class="en">Each one targets a single boring chore you keep doing by hand.</span>
       </h2>
       <p>
-        <span class="ja">大きなことをする道具ではありません。1つの作業を、確認できる形で、最後まで自動でやるだけ。買い切りで、サブスクの縛りはありません。</span>
-        <span class="en">None of them is a big product. Each takes one chore and carries it through, with the checks you would want. Buy once; nothing to cancel.</span>
+        <span class="ja">大きなことをする道具ではありません。1つの作業を、確認できる形で、最後まで自動でやるだけ。Chrome拡張5本（Link Guard・Notion Clip Pro・CommentScope for YouTube・TweetClean Pro・XVideo One）と、デスクトップアプリ2本（ClipDeck・KoeNote）です。</span>
+        <span class="en">None of them is a big product. Each takes one chore and carries it through, with the checks you would want. Five Chrome extensions (Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One) and two desktop apps (ClipDeck, KoeNote).</span>
       </p>
     </div>
 
@@ -515,7 +554,7 @@
         <div class="product-head">
           <span class="product-no">01</span>
           <div>
-            <p class="product-cat"><span class="ja">YouTube ／ 概要欄の保守</span><span class="en">YouTube · description upkeep</span></p>
+            <p class="product-cat"><span class="ja">Chrome拡張 ／ YouTube ／ 概要欄の保守</span><span class="en">Chrome extension · YouTube · description upkeep</span></p>
             <h3>Link Guard</h3>
             <p class="product-tag">
               <span class="ja">概要欄のリンク切れを、チャンネルごと直す。</span>
@@ -542,6 +581,7 @@
             </p>
           </div>
           <aside class="buy">
+            <p class="store-state"><span class="badge badge-live"><span class="ja">Chrome Web Store 公開中</span><span class="en">Live on the Chrome Web Store</span></span></p>
             <div class="mock" aria-hidden="true">
               <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">replace · preview</span></div>
               <div class="mock-body">
@@ -553,18 +593,21 @@
             </div>
             <div>
               <p class="price-ja">¥1,980</p>
-              <p class="price-sub"><span class="ja">買い切り・ライセンスキー不要</span><span class="en">Buy once, no licence key</span></p>
+              <p class="price-sub"><span class="ja">BOOTH買い切り・ライセンスキー不要</span><span class="en">BOOTH buy-once, no licence key</span></p>
             </div>
+            <a class="btn btn-cws" href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">
+              <span class="ja">Chrome に追加 <small>無料枠あり</small></span><span class="en">Add to Chrome <small>free tier</small></span>
+            </a>
             <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9245807" target="_blank" rel="noopener">
               <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
             </a>
-            <a class="btn btn-gum is-pending" href="https://linkguard.gumroad.com/l/link-guard-pro" target="_blank" rel="noopener" aria-disabled="true">
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/link-guard-pro" target="_blank" rel="noopener">
               <span class="ja">Gumroad（$9/月・$79/年）</span><span class="en">Gumroad · $9/mo · $79/yr</span>
               <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
             </a>
             <p class="buy-note">
-              <span class="ja">Gumroad版は月額・年額のサブスク。無料枠から試せます。</span>
-              <span class="en">The Gumroad edition is a monthly or yearly subscription; start on the free tier.</span>
+              <span class="ja">ストア版は50本のスキャンまで無料で試せます。BOOTH版は買い切りで全機能、日本語マニュアル付きです。</span>
+              <span class="en">The store edition is free up to 50 videos scanned. The BOOTH edition is one payment with every feature and a Japanese manual.</span>
             </p>
           </aside>
         </div>
@@ -575,7 +618,7 @@
         <div class="product-head">
           <span class="product-no">02</span>
           <div>
-            <p class="product-cat"><span class="ja">Notion ／ Webクリップ</span><span class="en">Notion · web clipping</span></p>
+            <p class="product-cat"><span class="ja">Chrome拡張 ／ Notion ／ Webクリップ</span><span class="en">Chrome extension · Notion · web clipping</span></p>
             <h3>Notion Clip Pro</h3>
             <p class="product-tag">
               <span class="ja">本文が抜けない、Notionクリッパー。</span>
@@ -602,6 +645,7 @@
             </p>
           </div>
           <aside class="buy">
+            <p class="store-state"><span class="badge badge-live"><span class="ja">Chrome Web Store 公開中</span><span class="en">Live on the Chrome Web Store</span></span></p>
             <div class="mock" aria-hidden="true">
               <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">clip · 42 blocks</span></div>
               <div class="mock-body">
@@ -613,18 +657,21 @@
             </div>
             <div>
               <p class="price-ja">¥1,480</p>
-              <p class="price-sub"><span class="ja">買い切り・ライセンスキー不要</span><span class="en">Buy once, no licence key</span></p>
+              <p class="price-sub"><span class="ja">BOOTH買い切り・ライセンスキー不要</span><span class="en">BOOTH buy-once, no licence key</span></p>
             </div>
+            <a class="btn btn-cws" href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">
+              <span class="ja">Chrome に追加 <small>無料枠あり</small></span><span class="en">Add to Chrome <small>free tier</small></span>
+            </a>
             <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9246088" target="_blank" rel="noopener">
               <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
             </a>
-            <a class="btn btn-gum is-pending" href="https://linkguard.gumroad.com/l/notion-clip-pro" target="_blank" rel="noopener" aria-disabled="true">
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/notion-clip-pro" target="_blank" rel="noopener">
               <span class="ja">Gumroad（$6/月・$49/年）</span><span class="en">Gumroad · $6/mo · $49/yr</span>
               <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
             </a>
             <p class="buy-note">
-              <span class="ja">Gumroad版は月額・年額のサブスク（無料枠は月20クリップ）。</span>
-              <span class="en">The Gumroad edition is a monthly or yearly subscription (free tier: 20 clips a month).</span>
+              <span class="ja">ストア版は月20クリップまで無料。BOOTH版は買い切りで全機能、日本語マニュアル付きです。</span>
+              <span class="en">The store edition is free for 20 clips a month. The BOOTH edition is one payment with every feature and a Japanese manual.</span>
             </p>
           </aside>
         </div>
@@ -635,7 +682,7 @@
         <div class="product-head">
           <span class="product-no">03</span>
           <div>
-            <p class="product-cat"><span class="ja">YouTube ／ コメント分析</span><span class="en">YouTube · comment research</span></p>
+            <p class="product-cat"><span class="ja">Chrome拡張 ／ YouTube ／ コメント分析</span><span class="en">Chrome extension · YouTube · comment research</span></p>
             <h3>CommentScope for YouTube</h3>
             <p class="product-tag">
               <span class="ja">4,000件のコメントを、検索できるデータに。</span>
@@ -657,11 +704,12 @@
             </ul>
             <p class="honest">
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
-              <span class="ja">コメントが無効な動画や、YouTube側の一時的な制限では取得できないことがあります。仕様変更で動かなくなった場合はアップデートで対応します。コメントはタブの中だけに保持されます。</span>
-              <span class="en">Videos with comments turned off, or a temporary YouTube limit, can block a fetch. If a YouTube change breaks it, an update fixes it. Comments stay in the tab.</span>
+              <span class="ja">コメントが無効な動画や、YouTube側の一時的な制限では取得できないことがあります。仕様変更で動かなくなった場合はアップデートで対応します。コメントはタブの中だけに保持されます。Chrome Web Storeへの掲載は審査中です。</span>
+              <span class="en">Videos with comments turned off, or a temporary YouTube limit, can block a fetch. If a YouTube change breaks it, an update fixes it. Comments stay in the tab. A Chrome Web Store listing is under review.</span>
             </p>
           </div>
           <aside class="buy">
+            <p class="store-state"><span class="badge badge-review"><span class="ja">Chrome Web Store 審査中</span><span class="en">Chrome Web Store: in review</span></span></p>
             <div class="mock" aria-hidden="true">
               <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">search · questions only</span></div>
               <div class="mock-body">
@@ -678,13 +726,13 @@
             <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9246209" target="_blank" rel="noopener">
               <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
             </a>
-            <a class="btn btn-gum is-pending" href="https://linkguard.gumroad.com/l/commentscope-pro" target="_blank" rel="noopener" aria-disabled="true">
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/commentscope-pro" target="_blank" rel="noopener">
               <span class="ja">Gumroad（$5/月・$39/年）</span><span class="en">Gumroad · $5/mo · $39/yr</span>
               <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
             </a>
             <p class="buy-note">
-              <span class="ja">Gumroad版は月額・年額のサブスク（無料枠は動画あたり300件）。</span>
-              <span class="en">The Gumroad edition is a monthly or yearly subscription (free tier: 300 comments per video).</span>
+              <span class="ja">ストア掲載は審査中です。それまではBOOTH（買い切り）かGumroadのZIP版をどうぞ。Gumroad版は動画あたり300コメントまで無料。</span>
+              <span class="en">The store listing is in review. Until then, use the BOOTH buy-once ZIP or the Gumroad edition (free for 300 comments per video).</span>
             </p>
           </aside>
         </div>
@@ -695,7 +743,7 @@
         <div class="product-head">
           <span class="product-no">04</span>
           <div>
-            <p class="product-cat"><span class="ja">X ／ アカウント整理</span><span class="en">X · account cleanup</span></p>
+            <p class="product-cat"><span class="ja">Chrome拡張 ／ X ／ アカウント整理</span><span class="en">Chrome extension · X · account cleanup</span></p>
             <h3>TweetClean Pro</h3>
             <p class="product-tag">
               <span class="ja">過去ポストを、条件で選んで、バックアップしてから消す。</span>
@@ -717,11 +765,12 @@
             </ul>
             <p class="honest">
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
-              <span class="ja">削除は取り消せません。バックアップは手元に残りますが、X上に戻す機能はありません。Xの利用規約は自動化された操作を制限しています。規約の解釈はX側にあり、ご利用は自己責任で。まずは数十件でお試しください。</span>
-              <span class="en">Deletion is permanent. The backup is your record; there is no restore to X. X's terms restrict automated activity and their interpretation is X's. Use it on your own account, at your own discretion, starting with a few dozen posts.</span>
+              <span class="ja">削除は取り消せません。バックアップは手元に残りますが、X上に戻す機能はありません。Xの利用規約は自動化された操作を制限しています。規約の解釈はX側にあり、ご利用は自己責任で。まずは数十件でお試しください。Chrome Web Storeへの掲載は審査中です。</span>
+              <span class="en">Deletion is permanent. The backup is your record; there is no restore to X. X's terms restrict automated activity and their interpretation is X's. Use it on your own account, at your own discretion, starting with a few dozen posts. The Chrome Web Store listing is in review.</span>
             </p>
           </div>
           <aside class="buy">
+            <p class="store-state"><span class="badge badge-review"><span class="ja">Chrome Web Store 審査中</span><span class="en">Chrome Web Store: in review</span></span></p>
             <div class="mock" aria-hidden="true">
               <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">delete · before 2023-01-01</span></div>
               <div class="mock-body">
@@ -738,13 +787,196 @@
             <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9246334" target="_blank" rel="noopener">
               <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
             </a>
-            <a class="btn btn-gum is-pending" href="https://linkguard.gumroad.com/l/tweetclean-pro" target="_blank" rel="noopener" aria-disabled="true">
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/tweetclean-pro" target="_blank" rel="noopener">
               <span class="ja">Gumroad（$6/月・$39/年）</span><span class="en">Gumroad · $6/mo · $39/yr</span>
               <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
             </a>
             <p class="buy-note">
-              <span class="ja">Gumroad版は月額・年額のサブスク（無料枠は50件削除）。</span>
-              <span class="en">The Gumroad edition is a monthly or yearly subscription (free tier: 50 deletions).</span>
+              <span class="ja">ストア掲載は審査中です。それまではBOOTH（買い切り）かGumroadのZIP版をどうぞ。Gumroad版は50件削除まで無料。</span>
+              <span class="en">The store listing is in review. Until then, use the BOOTH buy-once ZIP or the Gumroad edition (free for 50 deletions).</span>
+            </p>
+          </aside>
+        </div>
+      </article>
+
+      <!-- 05 XVideo One -->
+      <article class="product" id="xvideo-one" style="--accent:#1d9bf0">
+        <div class="product-head">
+          <span class="product-no">05</span>
+          <div>
+            <p class="product-cat"><span class="ja">Chrome拡張 ／ X ／ 動画の保存</span><span class="en">Chrome extension · X · saving video</span></p>
+            <h3>XVideo One</h3>
+            <p class="product-tag">
+              <span class="ja">Xの動画ポストに、保存ボタンを。</span>
+              <span class="en">A save button on every video post.</span>
+            </p>
+          </div>
+        </div>
+        <div class="product-body">
+          <div>
+            <p class="pain">
+              <span class="ja">Xの動画を残したいとき、いまは「ポストのURLをコピー → 外部のダウンロードサイトを開く → 貼り付ける → 広告を閉じる」という手順が必要です。サイトによっては画質が落ちたり、途中で止まったり、何より「アカウントを渡すのでは」という不安があります。</span>
+              <span class="en">Keeping a video from X currently means copying the post URL, opening some download site, pasting it, and closing the ads. Quality drops, downloads stall, and handing an account to a stranger is a bad feeling.</span>
+            </p>
+            <ul class="feats">
+              <li><span class="ja">ポストのアクション行（返信・リポスト・いいね・共有の横）に保存ボタンが付く。押すとその場でMP4がダウンロードフォルダへ</span><span class="en">A save button beside reply, repost, like and share. One press and the MP4 lands in your downloads folder.</span></li>
+              <li><span class="ja">配信されているMP4のうち、いちばん高い画質を自動で選ぶ（最大1080p）。HLS（m3u8）は使わない</span><span class="en">Picks the best MP4 X serves (up to 1080p) and never touches HLS playlists.</span></li>
+              <li><span class="ja">複数動画のポストは順番にまとめて保存（ファイル名の末尾に <code>_1</code> <code>_2</code>）。GIFもMP4として保存</span><span class="en">Picks up every video in a multi-video post, numbered <code>_1</code>, <code>_2</code>. X "GIFs" are saved as the MP4 they really are.</span></li>
+              <li><span class="ja">ファイル名はテンプレートで自由に（<code>{date}_{handle}</code> など）。ダウンロードできるのは <code>video.twimg.com</code> のMP4だけに限定</span><span class="en">Filenames from a template such as <code>{date}_{handle}</code>, and only MP4s from <code>video.twimg.com</code> are ever downloaded.</span></li>
+            </ul>
+            <p class="honest">
+              <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
+              <span class="ja">鍵付きアカウントや有料コンテンツの制限を破る機能はありません。保存した動画の権利は投稿者・権利者にあり、個人で楽しむ範囲や引用など、法令とXの利用規約の範囲でご利用ください。Chrome Web Storeでは配布しておらず、直販のみです。</span>
+              <span class="en">It does not get around protected accounts or paid content. The video stays the rights holder's; use it within the law and X's terms. It is not on the Chrome Web Store — sold directly only.</span>
+            </p>
+          </div>
+          <aside class="buy">
+            <p class="store-state"><span class="badge badge-direct"><span class="ja">Chrome拡張・直販のみ（ストア対象外）</span><span class="en">Direct sale only, not on the store</span></span></p>
+            <div class="mock" aria-hidden="true">
+              <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">post · @alex_creates</span></div>
+              <div class="mock-body">
+                <div class="mrow"><span class="t">reply · repost · like · share</span><span class="new">save ↓</span></div>
+                <div class="bar"><i style="width:100%"></i></div>
+                <div class="mrow" style="justify-content:space-between"><span class="t">alex_creates_1842_1080p.mp4</span><span class="pill">1080p</span></div>
+                <div class="mrow"><span class="t">2 files · saved to Downloads</span></div>
+              </div>
+            </div>
+            <div>
+              <p class="price-ja">¥1,480</p>
+              <p class="price-sub"><span class="ja">買い切り・全機能ON・キー不要</span><span class="en">Buy once, all features, no key</span></p>
+            </div>
+            <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9248648" target="_blank" rel="noopener">
+              <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
+            </a>
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/xvideo-one" target="_blank" rel="noopener">
+              <span class="ja">Gumroad（$5/月・$29/年）</span><span class="en">Gumroad · $5/mo · $29/yr</span>
+              <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
+            </a>
+            <p class="buy-note">
+              <span class="ja">ZIPを手動で読み込みます（2分）。BOOTH版は回数制限なしの全機能、Gumroad版はFree枠から。</span>
+              <span class="en">Loaded by hand from a ZIP (two minutes). BOOTH is the unlimited buy-once build; Gumroad has a free tier.</span>
+            </p>
+          </aside>
+        </div>
+      </article>
+
+      <!-- 06 ClipDeck -->
+      <article class="product" id="clipdeck" style="--accent:#7c3aed">
+        <div class="product-head">
+          <span class="product-no">06</span>
+          <div>
+            <p class="product-cat"><span class="ja">デスクトップアプリ ／ 動画の切り抜きと字幕</span><span class="en">Desktop app · clipping and subtitles</span></p>
+            <h3>ClipDeck</h3>
+            <p class="product-tag">
+              <span class="ja">リンクを貼って、範囲を決めて、字幕まで。</span>
+              <span class="en">Paste a link, mark the range, keep the subtitles.</span>
+            </p>
+          </div>
+        </div>
+        <div class="product-body">
+          <div>
+            <p class="pain">
+              <span class="ja">YouTubeやXの動画から「必要な部分だけ」を抜き出すには、保存して、別のソフトで切り抜いて、字幕のタイミングを直して……という3つの作業が要ります。しかも最近の保存ツールは、片方のサイトしか対応していなかったり、動画をどこかに送っていたりします。</span>
+              <span class="en">Getting just the useful minute out of a YouTube or X video means three jobs: save it, trim it in another program, then re-time the subtitles. Most downloaders handle only one site, and some upload the file somewhere.</span>
+            </p>
+            <ul class="feats">
+              <li><span class="ja">YouTubeとXを同じ画面で。リンクを貼って「解析」→ 開始・終了を秒／m:ssで指定 → 「開始」</span><span class="en">YouTube and X in one window: paste the link, press Analyze, set start and end, press Start.</span></li>
+              <li><span class="ja">初期設定はフレーム単位の正確な切り抜き。指定した範囲どおりのMP4ができる</span><span class="en">Frame-accurate by default, so the MP4 is exactly the range you asked for.</span></li>
+              <li><span class="ja">字幕（SRT）も同じ範囲に切り出し、0:00から振り直して書き出す。編集ソフトにそのまま読み込める</span><span class="en">The SRT is cut to the same range and re-timed from 0:00, ready to drop into an editor.</span></li>
+              <li><span class="ja">音声だけならMP3、字幕だけならSRTのみ。解析も切り抜きもPCの中だけで、動画はアップロードされない</span><span class="en">MP3 for audio only, SRT on its own when that's all you need. Analysis and cutting happen on your PC; nothing is uploaded.</span></li>
+            </ul>
+            <p class="honest">
+              <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
+              <span class="ja">Python 3.10以上のインストールが必要で、初回にyt-dlpとFFmpegをアプリ専用フォルダへ自動導入します。DRM・有料の壁・他人のログインの回避はしません。プレイリスト一括保存、ライブ配信の録画、カット以外の編集（テロップ・形式変換）はできません。サイトの仕様変更はyt-dlpの更新で追従します（無料）。</span>
+              <span class="en">Needs Python 3.10+; the first run installs yt-dlp and FFmpeg into the app's own folder. It does not get around DRM, paywalls or someone else's login. No playlist batching, no live recording, no editing beyond cutting. Site changes are handled by updating yt-dlp, free.</span>
+            </p>
+          </div>
+          <aside class="buy">
+            <p class="store-state"><span class="badge badge-app"><span class="ja">デスクトップアプリ（Windows / macOS / Linux）</span><span class="en">Desktop app · Windows / macOS / Linux</span></span></p>
+            <div class="mock" aria-hidden="true">
+              <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">clip · 01:12 → 02:40</span></div>
+              <div class="mock-body">
+                <div class="mrow"><span class="t">youtube.com/watch?v=…</span><span class="new">analyzed</span></div>
+                <div class="bar"><i style="width:46%"></i></div>
+                <div class="mrow" style="justify-content:space-between"><span class="t">clip.mp4 · frame accurate</span><span class="pill">h264</span></div>
+                <div class="mrow"><span class="t">clip.srt · re-timed to 0:00</span><span class="new">✓</span></div>
+              </div>
+            </div>
+            <div>
+              <p class="price-ja">¥3,980</p>
+              <p class="price-sub"><span class="ja">買い切り・回数制限なし・キー入力不要</span><span class="en">Buy once, no limits, no key needed</span></p>
+            </div>
+            <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9249148" target="_blank" rel="noopener">
+              <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
+            </a>
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/clipdeck" target="_blank" rel="noopener">
+              <span class="ja">Gumroad（$29 買い切り）</span><span class="en">Gumroad · $29 one-time</span>
+              <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
+            </a>
+            <p class="buy-note">
+              <span class="ja">ZIPを展開して起動ファイルを実行。Python 3.10以上が必要です。日本語マニュアル・英語マニュアル同梱。</span>
+              <span class="en">Unzip and run the launcher; Python 3.10+ required. Japanese and English manuals included.</span>
+            </p>
+          </aside>
+        </div>
+      </article>
+
+      <!-- 07 KoeNote -->
+      <article class="product" id="koenote" style="--accent:#b45309">
+        <div class="product-head">
+          <span class="product-no">07</span>
+          <div>
+            <p class="product-cat"><span class="ja">デスクトップアプリ ／ 文字起こしと議事録</span><span class="en">Desktop app · transcription and minutes</span></p>
+            <h3>KoeNote</h3>
+            <p class="product-tag">
+              <span class="ja">録音を放り込むだけで、文字起こし・SRT字幕・議事録まで。</span>
+              <span class="en">Drop in a recording; get text, SRT and minutes.</span>
+            </p>
+          </div>
+        </div>
+        <div class="product-body">
+          <div>
+            <p class="pain">
+              <span class="ja">会議やインタビューの録音を文章にするには、文字起こしして、句読点を直して、字幕のタイミングを合わせて、議事録にまとめて……という作業が続きます。外注すると1時間の音声で数千円、クラウドの文字起こしサービスは音声を相手に預けることになります。</span>
+              <span class="en">Turning a recorded meeting into text is four jobs in a row: transcribe, add punctuation, time the subtitles, write it up as minutes. Outsourcing costs real money per hour, and cloud services mean handing over the audio.</span>
+            </p>
+            <ul class="feats">
+              <li><span class="ja">mp3・wav・m4a・mp4・movをドロップして開始。句読点付きテキスト、SRT・WebVTT字幕、Markdown文字起こし、議事録を一度に書き出す</span><span class="en">Drop an mp3, wav, m4a, mp4 or mov: punctuated text, SRT and WebVTT subtitles, a Markdown transcript and draft minutes come out of one run.</span></li>
+              <li><span class="ja">日本語のための整形。句読点の付与、フィラー（えー、えっと）の除去、字幕の改行を日本語の発話に合わせる</span><span class="en">Shaped for Japanese: punctuation inserted, fillers (えー, えっと) removed, subtitle line breaks that follow how the language is actually spoken.</span></li>
+              <li><span class="ja">人名・社名・専門用語は置換辞書で修正。書き出しの前に直る</span><span class="en">A replacement dictionary fixes names, companies and technical terms before anything is written out.</span></li>
+              <li><span class="ja">faster-whisper がローカルで動く。音声はアップロードしない（任意でOpenAIエンジンも選べる）。長い会議は自動で分割、無音カットも</span><span class="en">faster-whisper runs locally; the audio is never uploaded (an optional OpenAI engine is there too). Long meetings are split automatically, with silence trimming.</span></li>
+            </ul>
+            <p class="honest">
+              <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
+              <span class="ja">自動文字起こしは誤ります。人名・数字・否定・日付は必ず確認してください。議事録は文字起こしから機械的に組み立てた草案で、AI要約ではありません。話者分離はv0.1では未対応です。初回はモデルのダウンロードで数GBの空き容量が要ります。</span>
+              <span class="en">Automatic transcription makes mistakes — check names, numbers, negations and dates. The minutes are assembled mechanically from the transcript, not summarised by AI. Speaker separation is not in v0.1. The first run downloads a model of up to a few GB.</span>
+            </p>
+          </div>
+          <aside class="buy">
+            <p class="store-state"><span class="badge badge-app"><span class="ja">デスクトップアプリ（Windows / macOS / Linux）</span><span class="en">Desktop app · Windows / macOS / Linux</span></span></p>
+            <div class="mock" aria-hidden="true">
+              <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">transcribe · 42:18</span></div>
+              <div class="mock-body">
+                <div class="mrow"><span class="t">meeting.m4a · dropped</span><span class="new">local</span></div>
+                <div class="bar"><i style="width:64%"></i></div>
+                <div class="mrow"><span class="t">transcript.srt · .md · .txt</span><span class="new">✓</span></div>
+                <div class="mrow"><span class="t">minutes.md · 決定事項候補 4</span><span class="pill">draft</span></div>
+              </div>
+            </div>
+            <div>
+              <p class="price-ja">¥6,980</p>
+              <p class="price-sub"><span class="ja">買い切り・分数課金なし・キー入力不要</span><span class="en">Buy once, no per-minute billing, no key</span></p>
+            </div>
+            <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9250652" target="_blank" rel="noopener">
+              <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
+            </a>
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/koenote" target="_blank" rel="noopener">
+              <span class="ja">Gumroad（$49 買い切り）</span><span class="en">Gumroad · $49 one-time</span>
+              <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
+            </a>
+            <p class="buy-note">
+              <span class="ja">ZIPを展開して起動ファイルを実行。Python 3.10以上が必要です。日本語マニュアル・英語マニュアル同梱。</span>
+              <span class="en">Unzip and run the launcher; Python 3.10+ required. Japanese and English manuals included.</span>
             </p>
           </aside>
         </div>
@@ -758,10 +990,10 @@
 <section class="principles" id="principles">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow"><span class="ja">4つに共通していること</span><span class="en">Shared by all four</span></p>
+      <p class="eyebrow"><span class="ja">7つに共通していること</span><span class="en">Shared by all seven</span></p>
       <h2>
         <span class="ja">同じ設計方針で作っています。</span>
-        <span class="en">One design stance, four times.</span>
+        <span class="en">One design stance, seven times.</span>
       </h2>
       <p>
         <span class="ja">機能より先に、失敗したときのことを決めています。取り返しのつかない操作を扱う道具ほど、その順番が大事だからです。</span>
@@ -771,7 +1003,7 @@
     <div class="grid-4">
       <div class="principle">
         <b><span class="ja">サーバーがない</span><span class="en">There is no server</span></b>
-        <p><span class="ja">当方のサーバーは存在しません。処理も保存もあなたのChromeの中です。通信先は、各商品ページとプライバシーポリシーに全部書いています。</span><span class="en">No backend of ours exists. Work and storage happen in your Chrome. Every destination the extensions talk to is listed on each product page and in the privacy policy.</span></p>
+        <p><span class="ja">当方のサーバーは存在しません。拡張はChromeの中で、アプリはあなたのPCの中で動きます。通信先は、各商品ページとプライバシーポリシーに全部書いています。</span><span class="en">No backend of ours exists. The extensions run in your Chrome, the apps on your computer. Every destination anything talks to is listed on each product page and in the privacy policy.</span></p>
       </div>
       <div class="principle">
         <b><span class="ja">アカウント登録がない</span><span class="en">No account to create</span></b>
@@ -795,33 +1027,58 @@
     <div class="sec-head">
       <p class="eyebrow"><span class="ja">インストール</span><span class="en">Install</span></p>
       <h2>
-        <span class="ja">ZIPを展開して、5分で使えます。</span>
-        <span class="en">Unzip, load, five minutes.</span>
+        <span class="ja">Chrome拡張は1分、デスクトップアプリは10分。</span>
+        <span class="en">A minute for an extension, ten for an app.</span>
       </h2>
       <p>
-        <span class="ja">現在はChrome ウェブストアを経由せず、ZIPを手動で読み込む形で配布しています（ストア掲載は準備中）。購入したZIPには、画面の順番どおりの日本語マニュアルが入っています。</span>
-        <span class="en">For now the extensions ship as a ZIP loaded by hand, not through the Chrome Web Store (a store listing is in preparation). Each ZIP includes a manual that follows the screens in order.</span>
+        <span class="ja">Chrome拡張5本のうち、Link GuardとNotion Clip ProはChrome Web Storeから追加できます。CommentScope for YouTubeとTweetClean Proは審査中、XVideo Oneは直販のみのため、ZIPを手動で読み込みます。デスクトップアプリ2本はPython 3.10以上が前提です。</span>
+        <span class="en">Two of the five extensions — Link Guard and Notion Clip Pro — install from the Chrome Web Store. CommentScope and TweetClean Pro are in review and XVideo One is sold directly, so those three load from a ZIP by hand. The two desktop apps need Python 3.10+.</span>
       </p>
     </div>
     <div class="install-grid">
-      <ol class="steps">
-        <li><span class="ja">ZIPを展開し、中のフォルダを取り出す</span><span class="en">Unzip the download and keep the folder inside.</span></li>
-        <li><span class="ja">Chromeで <code>chrome://extensions</code> を開く</span><span class="en">Open <code>chrome://extensions</code> in Chrome.</span></li>
-        <li><span class="ja">右上の「デベロッパーモード」をオン</span><span class="en">Turn on <b>Developer mode</b> (top right).</span></li>
-        <li><span class="ja">「パッケージ化されていない拡張機能を読み込む」から、手順1のフォルダを選ぶ</span><span class="en">Click <b>Load unpacked</b> and pick the folder from step 1.</span></li>
-        <li><span class="ja">マニュアルに沿って初期設定（保存先データベース、Notionトークンなど）をする</span><span class="en">Follow the manual for setup (target database, Notion token, and so on).</span></li>
-      </ol>
-      <div>
+
+      <div class="track">
+        <h3><span class="ja">Chrome拡張（5本）</span><span class="en">Chrome extensions (five)</span></h3>
+        <p class="track-sub"><span class="ja">ストアから追加するか、ZIPを読み込むか。どちらもアカウント登録はありません。</span><span class="en">From the store, or from a ZIP. Neither asks you to create an account.</span></p>
+        <ol class="steps">
+          <li><span class="ja"><b>ストア公開中の2本</b>：<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">Link Guard</a>／<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">Notion Clip Pro</a> のページで「Chromeに追加」を押す</span><span class="en"><b>The two live ones</b>: press “Add to Chrome” on the <a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">Link Guard</a> or <a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">Notion Clip Pro</a> page.</span></li>
+          <li><span class="ja">ZIP版（CommentScope・TweetClean Pro・XVideo One）は、ダウンロードしたZIPを展開して中のフォルダを取り出す</span><span class="en">For the ZIP editions (CommentScope, TweetClean Pro, XVideo One), unzip the download and keep the folder inside.</span></li>
+          <li><span class="ja">Chromeで <code>chrome://extensions</code> を開き、右上の「デベロッパーモード」をオン</span><span class="en">Open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</span></li>
+          <li><span class="ja">「パッケージ化されていない拡張機能を読み込む」から、手順2のフォルダを選ぶ</span><span class="en">Click <b>Load unpacked</b> and pick the folder from step 2.</span></li>
+          <li><span class="ja">マニュアルに沿って初期設定（保存先データベース、Notionトークンなど）をする。YouTube / Xのタブは再読み込み</span><span class="en">Follow the manual for setup (target database, Notion token, and so on), then reload the YouTube or X tab.</span></li>
+        </ol>
         <div class="note-box">
           <b><span class="ja">買い切り版について</span><span class="en">About the buy-once edition</span></b><br>
-          <span class="ja">ライセンスキーの入力はありません。インストール直後から全機能が使え、月額も追加課金もありません。ご本人のPCであれば何台でも使えます。更新は、仕様変更で動かなくなった場合に無償で配布します。</span>
-          <span class="en">There is no licence key: every feature works from install, with no subscription or add-on. It works on as many of your own machines as you like. Updates are free when a site change breaks something. The BOOTH editions ship with a Japanese manual; the English editions are on Gumroad.</span>
+          <span class="ja">BOOTH版はライセンスキーの入力がありません。インストール直後から全機能が使え、月額も追加課金もありません。ご本人のPCであれば何台でも使えます。更新は、仕様変更で動かなくなった場合に無償で配布します。</span>
+          <span class="en">The BOOTH edition needs no licence key: every feature works from install, with no subscription or add-on, on as many of your own machines as you like. Updates are free when a site change breaks something.</span>
         </div>
-        <p style="margin-top:16px;font-size:13.5px;color:var(--muted)">
-          <span class="ja">対応：Google Chrome（パソコン版）116以上、Microsoft Edge / Brave などChromium系。Manifest V3。</span>
-          <span class="en">Runs on desktop Chrome 116+, and Chromium browsers such as Edge and Brave. Manifest V3.</span>
+        <p style="margin-top:14px;font-size:12.8px;color:var(--muted)">
+          <span class="ja">対応：パソコン版 Google Chrome 116以上（Edge / Brave などChromium系も可）。Manifest V3。XVideo OneはChrome 111以上。</span>
+          <span class="en">Runs on desktop Chrome 116+ (Chromium browsers such as Edge and Brave too), Manifest V3. XVideo One needs Chrome 111+.</span>
         </p>
       </div>
+
+      <div class="track">
+        <h3><span class="ja">デスクトップアプリ（2本）</span><span class="en">Desktop apps (two)</span></h3>
+        <p class="track-sub"><span class="ja">ClipDeckとKoeNoteはWindows・macOS・Linuxで動くローカルアプリです。</span><span class="en">ClipDeck and KoeNote run locally on Windows, macOS and Linux.</span></p>
+        <ol class="steps">
+          <li><span class="ja">Python 3.10以上をインストールする（まだの場合）</span><span class="en">Install Python 3.10 or newer, if you don't have it.</span></li>
+          <li><span class="ja">ダウンロードしたZIPを展開し、中の起動ファイルを実行する</span><span class="en">Unzip the download and run the launcher inside.</span></li>
+          <li><span class="ja">初回だけ、必要な道具（ClipDeckはyt-dlpとFFmpeg、KoeNoteはFFmpegと音声モデル）を自動で導入する</span><span class="en">The first run installs what it needs into its own folder (yt-dlp and FFmpeg for ClipDeck; FFmpeg and a speech model for KoeNote).</span></li>
+          <li><span class="ja">ブラウザでアプリの画面が開く。ClipDeckはリンクを貼って「解析」、KoeNoteは音声ファイルをドロップして「文字起こしを開始」</span><span class="en">The app opens in your browser: paste a link and press Analyze in ClipDeck, or drop an audio file and press Start in KoeNote.</span></li>
+          <li><span class="ja">書き出し先は初期設定で「ダウンロード/ClipDeck」「ドキュメント/KoeNote」</span><span class="en">Output defaults to Downloads/ClipDeck and Documents/KoeNote.</span></li>
+        </ol>
+        <div class="note-box">
+          <b><span class="ja">動作環境</span><span class="en">Requirements</span></b><br>
+          <span class="ja">Windows 10/11、macOS 13以降、Linux。Python 3.10以上。初回の導入と取得のためにインターネット接続。KoeNoteのモデル用に数GBの空き容量（smallで約500MB）。BOOTH版は認証済みでキー入力は不要です。</span>
+          <span class="en">Windows 10/11, macOS 13+, Linux. Python 3.10+. An internet connection for the first-run installs. A few GB free for the KoeNote model (about 500 MB for small). The BOOTH builds are already activated — no key to type.</span>
+        </div>
+        <p style="margin-top:14px;font-size:12.8px;color:var(--muted)">
+          <span class="ja">Gumroad版はライセンスキーでの認証があります（14日ごとに再確認）。BOOTH版は解除済みです。</span>
+          <span class="en">The Gumroad builds activate with a licence key, re-checked every 14 days. The BOOTH builds are pre-activated.</span>
+        </p>
+      </div>
+
     </div>
   </div>
 </section>
@@ -832,12 +1089,12 @@
     <div class="sec-head">
       <p class="eyebrow"><span class="ja">価格</span><span class="en">Pricing</span></p>
       <h2>
-        <span class="ja">BOOTHは買い切り。Gumroadはサブスク。</span>
-        <span class="en">Buy once on BOOTH; subscription on Gumroad.</span>
+        <span class="ja">BOOTHは買い切り。Gumroadは拡張がサブスク、アプリが買い切り。</span>
+        <span class="en">Buy once on BOOTH; on Gumroad, subscriptions for extensions and one-time for apps.</span>
       </h2>
       <p>
-        <span class="ja">同じ中身を、販売チャネルに合わせて2つの形で出しています。日本からはBOOTHの買い切り版が最短です。</span>
-        <span class="en">The same tools are sold in two shapes. From Japan, the BOOTH buy-once edition is the shortest route.</span>
+        <span class="ja">同じ中身を、販売チャネルに合わせて2つの形で出しています。日本からはBOOTHの買い切り版が最短です。Link GuardとNotion Clip ProはChrome Web Storeでも配布中（無料枠あり）。</span>
+        <span class="en">The same tools in two shapes. From Japan, the BOOTH buy-once edition is the shortest route. Link Guard and Notion Clip Pro are also on the Chrome Web Store with a free tier.</span>
       </p>
     </div>
     <div class="table-wrap">
@@ -847,40 +1104,66 @@
             <th><span class="ja">商品</span><span class="en">Product</span></th>
             <th>BOOTH</th>
             <th>Gumroad</th>
+            <th>Chrome Web Store</th>
             <th><span class="ja">主な用途</span><span class="en">What it's for</span></th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><b>Link Guard</b><small><span class="ja">YouTube概要欄</span><span class="en">YouTube descriptions</span></small></td>
+            <td><b>Link Guard</b><small><span class="ja">Chrome拡張・YouTube概要欄</span><span class="en">Extension · YouTube descriptions</span></small></td>
             <td class="t-price">¥1,980</td>
-            <td><span class="t-price">$9<span style="font-size:12px">/mo</span> · $79<span style="font-size:12px">/yr</span></span> <span class="pending" data-pending><span class="ja">準備中</span><span class="en">soon</span></span></td>
+            <td><span class="t-price">$9<span style="font-size:12px">/mo</span> · $79<span style="font-size:12px">/yr</span></span></td>
+            <td><span class="st st-live"><span class="ja">公開中</span><span class="en">live</span></span><br><a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener"><span class="ja">ストアのページ</span><span class="en">Store page</span></a></td>
             <td><span class="ja">概要欄の一括置換・リンク切れ点検</span><span class="en">Bulk replace, dead-link checks</span></td>
           </tr>
           <tr>
-            <td><b>Notion Clip Pro</b><small><span class="ja">Notion保存</span><span class="en">Notion clipping</span></small></td>
+            <td><b>Notion Clip Pro</b><small><span class="ja">Chrome拡張・Notion保存</span><span class="en">Extension · Notion clipping</span></small></td>
             <td class="t-price">¥1,480</td>
-            <td><span class="t-price">$6<span style="font-size:12px">/mo</span> · $49<span style="font-size:12px">/yr</span></span> <span class="pending" data-pending><span class="ja">準備中</span><span class="en">soon</span></span></td>
+            <td><span class="t-price">$6<span style="font-size:12px">/mo</span> · $49<span style="font-size:12px">/yr</span></span></td>
+            <td><span class="st st-live"><span class="ja">公開中</span><span class="en">live</span></span><br><a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener"><span class="ja">ストアのページ</span><span class="en">Store page</span></a></td>
             <td><span class="ja">Web記事を欠かさずNotionへ</span><span class="en">Whole articles into Notion</span></td>
           </tr>
           <tr>
-            <td><b>CommentScope</b><small><span class="ja">YouTubeコメント</span><span class="en">YouTube comments</span></small></td>
+            <td><b>CommentScope</b><small><span class="ja">Chrome拡張・YouTubeコメント</span><span class="en">Extension · YouTube comments</span></small></td>
             <td class="t-price">¥1,280</td>
-            <td><span class="t-price">$5<span style="font-size:12px">/mo</span> · $39<span style="font-size:12px">/yr</span></span> <span class="pending" data-pending><span class="ja">準備中</span><span class="en">soon</span></span></td>
+            <td><span class="t-price">$5<span style="font-size:12px">/mo</span> · $39<span style="font-size:12px">/yr</span></span></td>
+            <td><span class="st st-review"><span class="ja">審査中</span><span class="en">in review</span></span></td>
             <td><span class="ja">コメントの検索・絞り込み・CSV出力</span><span class="en">Search, filter, CSV export</span></td>
           </tr>
           <tr>
-            <td><b>TweetClean Pro</b><small><span class="ja">X過去ポスト</span><span class="en">X posts</span></small></td>
+            <td><b>TweetClean Pro</b><small><span class="ja">Chrome拡張・X過去ポスト</span><span class="en">Extension · X posts</span></small></td>
             <td class="t-price">¥1,480</td>
-            <td><span class="t-price">$6<span style="font-size:12px">/mo</span> · $39<span style="font-size:12px">/yr</span></span> <span class="pending" data-pending><span class="ja">準備中</span><span class="en">soon</span></span></td>
+            <td><span class="t-price">$6<span style="font-size:12px">/mo</span> · $39<span style="font-size:12px">/yr</span></span></td>
+            <td><span class="st st-review"><span class="ja">審査中</span><span class="en">in review</span></span></td>
             <td><span class="ja">過去ポストの一括削除</span><span class="en">Bulk deletion with backup</span></td>
+          </tr>
+          <tr>
+            <td><b>XVideo One</b><small><span class="ja">Chrome拡張・X動画の保存</span><span class="en">Extension · saving X video</span></small></td>
+            <td class="t-price">¥1,480</td>
+            <td><span class="t-price">$5<span style="font-size:12px">/mo</span> · $29<span style="font-size:12px">/yr</span></span></td>
+            <td><span class="st st-none"><span class="ja">対象外（直販のみ）</span><span class="en">direct only</span></span></td>
+            <td><span class="ja">Xの動画・GIFのワンクリック保存</span><span class="en">One-click save of X video</span></td>
+          </tr>
+          <tr>
+            <td><b>ClipDeck</b><small><span class="ja">デスクトップアプリ・Win/Mac/Linux</span><span class="en">Desktop app · Win/Mac/Linux</span></small></td>
+            <td class="t-price">¥3,980</td>
+            <td><span class="t-price">$29 <span style="font-size:12px">one-time</span></span></td>
+            <td><span class="st st-none"><span class="ja">—</span><span class="en">—</span></span></td>
+            <td><span class="ja">動画の範囲切り抜き＋SRT字幕</span><span class="en">Clipping video, SRT subtitles</span></td>
+          </tr>
+          <tr>
+            <td><b>KoeNote</b><small><span class="ja">デスクトップアプリ・Win/Mac/Linux</span><span class="en">Desktop app · Win/Mac/Linux</span></small></td>
+            <td class="t-price">¥6,980</td>
+            <td><span class="t-price">$49 <span style="font-size:12px">one-time</span></span></td>
+            <td><span class="st st-none"><span class="ja">—</span><span class="en">—</span></span></td>
+            <td><span class="ja">日本語の文字起こし・字幕・議事録</span><span class="en">Japanese transcription and minutes</span></td>
           </tr>
         </tbody>
       </table>
     </div>
     <p style="margin-top:16px;font-size:13px;color:var(--muted);max-width:60em">
-      <span class="ja">BOOTH版：買い切り・ライセンスキー不要・日本語マニュアル付き。Gumroad版：月額または年額のサブスクで、無料枠から始められます。表示価格は税の扱いがチャネルごとに異なります。最新の価格と条件は各商品ページでご確認ください。</span>
-      <span class="en">BOOTH edition: one payment, no licence key, Japanese manual. Gumroad edition: monthly or yearly subscription starting from a free tier, English documentation. Note that the BOOTH editions are sold with a Japanese manual; the English editions arrive with the Gumroad releases. Tax treatment differs by channel; check each product page for current prices and terms.</span>
+      <span class="ja">BOOTH版：買い切り・日本語マニュアル付き（拡張はライセンスキー不要、アプリは解除済み）。Gumroad版：Chrome拡張5本は月額または年額のサブスクで無料枠あり、ClipDeckとKoeNoteは買い切りです。表示価格は税の扱いがチャネルごとに異なります。最新の価格と条件は各商品ページでご確認ください。</span>
+      <span class="en">BOOTH edition: one payment, Japanese manual (extensions need no key; apps are pre-activated). Gumroad edition: the five extensions are monthly or yearly subscriptions with a free tier; ClipDeck and KoeNote are one-time purchases. Tax treatment differs by channel; check each product page for current prices and terms.</span>
     </p>
   </div>
 </section>
@@ -896,43 +1179,50 @@
       <details open>
         <summary><span class="ja">買い切り版とGumroad版は何が違いますか？</span><span class="en">What's the difference between the BOOTH and Gumroad editions?</span></summary>
         <p>
-          <span class="ja">中身の機能は同じです。BOOTH版は買い切りでライセンスキーが不要、日本語マニュアル付き。Gumroad版はサブスクリプションで、無料枠から試せます（Link Guardは50本までスキャン、Notion Clip Proは月20クリップ、CommentScopeは動画あたり300コメント、TweetClean Proは50件削除）。Gumroad版は公開中です。</span>
-          <span class="en">The functionality is the same. The BOOTH edition is a one-off payment with no licence key and a Japanese manual. The Gumroad edition is a subscription with a free tier (Link Guard: 50 videos scanned; Notion Clip Pro: 20 clips a month; CommentScope: 300 comments per video; TweetClean Pro: 50 deletions). The Gumroad editions are live.</span>
+          <span class="ja">中身の機能は同じです。BOOTH版は買い切りで、ライセンスキーが不要、日本語マニュアル付き。Gumroad版は、Chrome拡張5本がサブスクリプション（無料枠あり：Link Guardは50本スキャン、Notion Clip Proは月20クリップ、CommentScopeは動画あたり300コメント、TweetClean Proは50件削除、XVideo Oneは無料枠）、ClipDeckとKoeNoteが買い切り（$29 / $49）です。</span>
+          <span class="en">The functionality is the same. The BOOTH edition is one payment with no licence key and a Japanese manual. On Gumroad, the five extensions are subscriptions with a free tier (Link Guard: 50 videos scanned; Notion Clip Pro: 20 clips a month; CommentScope: 300 comments per video; TweetClean Pro: 50 deletions; XVideo One: free tier), while ClipDeck and KoeNote are one-time purchases ($29 / $49).</span>
+        </p>
+      </details>
+      <details>
+        <summary><span class="ja">Chrome Web Storeに載っているのはどれですか？</span><span class="en">Which ones are on the Chrome Web Store?</span></summary>
+        <p>
+          <span class="ja">Link Guard（<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">ストアのページ</a>）とNotion Clip Pro（<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">ストアのページ</a>）が公開中で、無料枠から試せます。CommentScope for YouTubeとTweetClean Proは審査枠の関係で審査中、それまではZIP版をお届けしています。XVideo Oneはストアに出す予定がなく、BOOTH・Gumroadでの直販のみです。ClipDeckとKoeNoteはデスクトップアプリなのでストアの対象外です。</span>
+          <span class="en">Link Guard (<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">store page</a>) and Notion Clip Pro (<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">store page</a>) are live, with a free tier. CommentScope and TweetClean Pro are in review (a submission-slot limit); until they clear, the ZIP is how you get them. XVideo One is not going to the store — sold directly on BOOTH and Gumroad. ClipDeck and KoeNote are desktop apps, so the store doesn't apply.</span>
         </p>
       </details>
       <details>
         <summary><span class="ja">複数のPCで使えますか？</span><span class="en">Can I use it on more than one computer?</span></summary>
         <p>
           <span class="ja">ご本人が使うPCであれば、何台でも使えます。買い切り版はライセンス認証がないため、同じZIPを読み込むだけです。再配布・再販売はご遠慮ください。</span>
-          <span class="en">On as many machines as you personally use. The buy-once edition has no activation: load the same ZIP. Please don't redistribute or resell it.</span>
+          <span class="en">On as many machines as you personally use. The buy-once editions have no activation: load the same ZIP. Please don't redistribute or resell them.</span>
         </p>
       </details>
       <details>
         <summary><span class="ja">返金はできますか？</span><span class="en">What is the refund policy?</span></summary>
         <p>
-          <span class="ja">Link Guardは、購入から14日以内に、商品説明どおりに動かなかった場合に返金します。ほかの3商品はデジタル商品の性質上、ダウンロード後の返金を原則お受けしていませんが、動作しない場合はご連絡ください。個別に対応します。Gumroad版は各商品ページの表記（14日）に従います。</span>
-          <span class="en">Link Guard is refunded within 14 days if it doesn't do what its page says. For the other three, downloaded digital goods aren't refunded as a rule — but write to us if it doesn't work and we'll sort it out case by case. The Gumroad editions follow the 14-day policy on their product pages.</span>
+          <span class="ja">Link GuardとXVideo Oneは、購入から14日以内に、商品説明どおりに動かなかった場合に返金します。ほかの商品はデジタル商品の性質上、ダウンロード後の返金を原則お受けしていませんが、動作しない場合はご連絡ください。個別に対応します。Gumroad版は各商品ページの表記（14日）に従います。</span>
+          <span class="en">Link Guard and XVideo One are refunded within 14 days if they don't do what their page says. For the rest, downloaded digital goods aren't refunded as a rule — but write to us if something doesn't work and we'll sort it out case by case. The Gumroad editions follow the 14-day policy on their product pages.</span>
         </p>
       </details>
       <details>
-        <summary><span class="ja">Chrome ウェブストアにないのはなぜですか？</span><span class="en">Why isn't it on the Chrome Web Store?</span></summary>
+        <summary><span class="ja">デスクトップアプリに必要なものは？</span><span class="en">What do the desktop apps need?</span></summary>
         <p>
-          <span class="ja">現在審査前です。それまではZIPの手動インストールでお届けしています。手順はマニュアルに画面の順番で書いてあり、5分ほどで終わります。ストア掲載後も、購入済みのZIPはそのまま使えます。</span>
-          <span class="en">A store listing hasn't been submitted yet. Until then, the ZIP is installed by hand — the manual follows the screens and takes about five minutes. A copy you already bought keeps working after a store listing appears.</span>
+          <span class="ja">Python 3.10以上と、初回の導入・取得のためのインターネット接続です。Windows 10/11、macOS 13以降、Linuxで動きます。初回にClipDeckはyt-dlpとFFmpeg、KoeNoteはFFmpegと音声モデル（smallで約500MB、大きいモデルは数GB）を自動で導入します。画面はブラウザで開きますが、処理はすべてPCの中です。</span>
+          <span class="en">Python 3.10+ and an internet connection for the first-run installs. They run on Windows 10/11, macOS 13+ and Linux. The first run installs yt-dlp and FFmpeg for ClipDeck, FFmpeg and a speech model for KoeNote (about 500 MB for small, a few GB for the larger ones). The window opens in your browser, but all the work happens on your machine.</span>
         </p>
       </details>
       <details>
         <summary><span class="ja">データはどこかに送られますか？</span><span class="en">Where does my data go?</span></summary>
         <p>
-          <span class="ja">当方のサーバーには何も送られません。送信先は、Notion Clip ProのNotion API、各ツールが使うサイト（YouTube / X）への通常のリクエスト、Gumroad版のライセンス確認だけです。広告・解析・トラッキングはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>に書いています。</span>
-          <span class="en">Nothing reaches a server of ours. The only destinations are the Notion API (Notion Clip Pro), the sites the tools work on (YouTube, X) using your existing session, and Gumroad for licence checks in the subscription editions. No ads, no analytics, no tracking. The <a href="privacy.html">privacy policy</a> has the full list.</span>
+          <span class="ja">当方のサーバーには何も送られません。送信先は、Notion Clip ProのNotion API、各ツールが使うサイト（YouTube / X）への通常のリクエスト、Gumroad版のライセンス確認、KoeNoteでOpenAIエンジンを選んだ場合のOpenAIだけです。広告・解析・トラッキングはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>に書いています。</span>
+          <span class="en">Nothing reaches a server of ours. The only destinations are the Notion API (Notion Clip Pro), the sites the tools work on (YouTube, X) using your existing session, Gumroad for licence checks in the subscription editions, and OpenAI if you choose that engine in KoeNote. No ads, no analytics, no tracking. The <a href="privacy.html">privacy policy</a> has the full list.</span>
         </p>
       </details>
       <details>
         <summary><span class="ja">動かないときは？</span><span class="en">What if it doesn't work?</span></summary>
         <p>
-          <span class="ja">サポート（murafumiya+linkguard@gmail.com）までご連絡ください。Chromeのバージョン、商品名、症状（止まった場合は画面に出たエラー文）を添えていただけると早く解決できます。</span>
-          <span class="en">Write to murafumiya+linkguard@gmail.com with your Chrome version, the product, and what happens (including any error text shown). That's usually enough to fix it quickly.</span>
+          <span class="ja">サポート（murafumiya+linkguard@gmail.com）までご連絡ください。商品名、OSとChromeのバージョン、症状（止まった場合は画面に出たエラー文）を添えていただけると早く解決できます。</span>
+          <span class="en">Write to murafumiya+linkguard@gmail.com with the product, your OS and Chrome version, and what happens (including any error text shown). That's usually enough to fix it quickly.</span>
         </p>
       </details>
     </div>
@@ -955,10 +1245,10 @@
       </div>
     </div>
     <ul class="privacy-list">
-      <li><span class="ja">保存されるのは、設定・履歴・バックアップ・（Gumroad版のみ）ライセンス情報。すべてChromeの中です。</span><span class="en">Settings, history, backups, and — in the subscription editions only — licence state. All inside Chrome.</span></li>
+      <li><span class="ja">保存されるのは、設定・履歴・バックアップ・（Gumroad版のみ）ライセンス情報。すべてChromeか、あなたのPCの中です。</span><span class="en">Settings, history, backups, and — in the Gumroad editions only — licence state. All inside Chrome or on your computer.</span></li>
       <li><span class="ja">ページの内容を読むのは、ボタンを押したときだけ。裏でブラウジング履歴を集めることはしません。</span><span class="en">Page content is read only when you press the button. Browsing history is never collected in the background.</span></li>
       <li><span class="ja">広告・解析・トラッキングのコードは入っていません。第三者に販売することもありません。</span><span class="en">No ad, analytics or tracking code, and nothing sold to third parties.</span></li>
-      <li><span class="ja">アンインストールすれば、ブラウザ内のデータは消えます（Notionに保存済みのページは残ります）。</span><span class="en">Uninstalling removes the browser-side data; pages already saved in Notion stay there.</span></li>
+      <li><span class="ja">アンインストール・フォルダ削除で、手元のデータは消えます（Notionに保存済みのページは残ります）。</span><span class="en">Uninstalling — or deleting the app's folder — removes the local data; pages already saved in Notion stay there.</span></li>
     </ul>
   </div>
 </section>
@@ -979,8 +1269,8 @@
           <span class="logo-name">PocketKit</span>
         </div>
         <p>
-          <span class="ja">配信者と、大量のページを扱う人の「過去のメンテナンス」だけを専門にした小さなツールを作っています。ブラウザの中で完結して、外部にデータを送らないものだけ。</span>
-          <span class="en">Small tools for the maintenance work that piles up behind you — built local-first, with no server of ours in the middle.</span>
+          <span class="ja">配信者と、大量のページや動画・音声を扱う人の「過去のメンテナンス」だけを専門にした小さな道具を作っています。ブラウザとPCの中で完結して、外部にデータを送らないものだけ。</span>
+          <span class="en">Small tools for the maintenance work that piles up behind you — built to run on your own machine, with no server of ours in the middle.</span>
         </p>
       </div>
       <div>
@@ -990,6 +1280,9 @@
           <li><a href="#notion-clip-pro">Notion Clip Pro</a></li>
           <li><a href="#commentscope">CommentScope</a></li>
           <li><a href="#tweetclean">TweetClean Pro</a></li>
+          <li><a href="#xvideo-one">XVideo One</a></li>
+          <li><a href="#clipdeck">ClipDeck</a></li>
+          <li><a href="#koenote">KoeNote</a></li>
         </ul>
       </div>
       <div>
@@ -997,6 +1290,8 @@
         <ul>
           <li><a href="https://linkguard.booth.pm/" target="_blank" rel="noopener">BOOTH</a></li>
           <li><a href="https://linkguard.gumroad.com/" target="_blank" rel="noopener">Gumroad</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener"><span class="ja">Chrome Web Store（Link Guard）</span><span class="en">Chrome Web Store · Link Guard</span></a></li>
+          <li><a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener"><span class="ja">Chrome Web Store（Notion Clip Pro）</span><span class="en">Chrome Web Store · Notion Clip Pro</span></a></li>
           <li><a href="privacy.html"><span class="ja">プライバシーポリシー</span><span class="en">Privacy policy</span></a></li>
           <li><a href="terms.html"><span class="ja">利用条件・特商法表記</span><span class="en">Terms &amp; legal</span></a></li>
           <li><a href="mailto:murafumiya+linkguard@gmail.com">murafumiya+linkguard@gmail.com</a></li>
@@ -1004,8 +1299,8 @@
       </div>
     </div>
     <p class="disclaimer">
-      <span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。掲載内容は予告なく変更されることがあります。</span>
-      <span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube and TweetClean Pro are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp. Details may change without notice.</span>
+      <span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro / XVideo One / ClipDeck / KoeNote は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。掲載内容は予告なく変更されることがあります。</span>
+      <span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One, ClipDeck and KoeNote are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp. Details may change without notice.</span>
       <br><span class="ja">© 2026 PocketKit</span><span class="en">© 2026 PocketKit</span>
     </p>
   </div>
@@ -1015,10 +1310,10 @@
   /* -------------------------------------------------------------------
      Language
      ---------------------------------------------------------------- */
-  var JA_TITLE = 'PocketKit — ブラウザの中で終わる、4つの小さな道具（Chrome拡張）';
-  var EN_TITLE = 'PocketKit — four small Chrome extensions that finish in your browser';
-  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除。ブラウザの中で完結するChrome拡張4本。BOOTHで買い切り販売中。';
-  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup. Four Chrome extensions that finish inside your browser. Buy once on BOOTH.';
+  var JA_TITLE = 'PocketKit — ブラウザとPCの中で終わる、7つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本）';
+  var EN_TITLE = 'PocketKit — seven small tools that finish on your own machine';
+  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。';
+  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup, save X videos in one click — five Chrome extensions — plus ClipDeck (clip video, keep the subtitles) and KoeNote (Japanese transcription and minutes), two desktop apps. No server, no account. Buy once on BOOTH; Link Guard and Notion Clip Pro are also live on the Chrome Web Store.';
 
   function setLang(lang, remember) {
     lang = (lang === 'en') ? 'en' : 'ja';
@@ -1051,10 +1346,10 @@
 
   /* -------------------------------------------------------------------
      Gumroad links.
-     All four Gumroad products went live on 2026-11-29, so this is true:
-     the buttons are live links, the "準備中 / coming soon" tags are hidden,
-     and the price table no longer labels them pending. Set it back to false
-     if the products are ever unpublished.
+     All seven Gumroad products are live (last published 2026-11-29), so
+     the buttons link straight through and the "準備中" tags stay hidden.
+     Set it to false if a product is ever unpublished: the buttons stop
+     navigating and the tags come back.
      ---------------------------------------------------------------- */
   var GUMROAD_LIVE = true;
 

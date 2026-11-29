@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>プライバシーポリシー / Privacy Policy — PocketKit</title>
-<meta name="description" content="PocketKitの4つのChrome拡張と本サイトのプライバシーポリシー。保存されるデータ、送信先、削除方法を一覧で記載しています。">
+<meta name="description" content="PocketKitの7つの道具（Chrome拡張5本・デスクトップアプリ2本）と本サイトのプライバシーポリシー。保存されるデータ、送信先、削除方法を一覧で記載しています。">
 <meta name="theme-color" content="#0d0e12">
 <style>
   :root {
@@ -43,7 +43,6 @@
   .note { background:#fff; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:8px; padding:14px 17px; margin:20px 0; }
   .note p { margin:0; }
   footer { border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; padding-top:22px; margin-top:56px; }
-  .fill { background:#fff2e0; border-radius:3px; padding:0 3px; }
 </style>
 </head>
 <body>
@@ -62,27 +61,27 @@
 <main>
   <h1><span class="ja">プライバシーポリシー</span><span class="en">Privacy Policy</span></h1>
   <p class="meta">
-    <span class="ja">PocketKit（個人事業）／ 最終更新 2026年11月29日 ／ 対象：Link Guard・Notion Clip Pro・CommentScope for YouTube・TweetClean Pro と本サイト</span>
-    <span class="en">PocketKit (sole proprietor) · Last updated 29 November 2026 · Covers: Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro and this website</span>
+    <span class="ja">PocketKit（個人事業）／ 最終更新 2026年11月30日 ／ 対象：Link Guard・Notion Clip Pro・CommentScope for YouTube・TweetClean Pro・XVideo One（Chrome拡張5本）、ClipDeck・KoeNote（デスクトップアプリ2本）、および本サイト</span>
+    <span class="en">PocketKit (sole proprietor) · Last updated 30 November 2026 · Covers: Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro and XVideo One (five Chrome extensions), ClipDeck and KoeNote (two desktop apps), and this website</span>
   </p>
 
   <div class="note">
     <p>
-      <span class="ja"><strong>1行でいうと：</strong>当方のサーバーは存在しません。拡張機能が覚えているのは、あなたのChromeの中に保存される設定・履歴・バックアップだけで、外部に送られるのは、あなたが自分で指定した保存先（Notion）や、操作しているサイト（YouTube / X）への通常のリクエストだけです。</span>
-      <span class="en"><strong>In one sentence:</strong> there is no server of ours. The extensions remember settings, history and backups inside your Chrome, and the only external requests are the ones the tool makes to the destination you chose (Notion) or to the site you are working on (YouTube or X).</span>
+      <span class="ja"><strong>1行でいうと：</strong>当方のサーバーは存在しません。Chrome拡張が覚えているのはあなたのChromeの中、デスクトップアプリが覚えているのはあなたのPCの中だけです。外部に送られるのは、あなたが自分で指定した保存先（Notion）や、操作しているサイト（YouTube / X）への通常のリクエスト、任意で選んだエンジン（OpenAI）だけです。</span>
+      <span class="en"><strong>In one sentence:</strong> there is no server of ours. The extensions remember things inside your Chrome; the desktop apps remember things on your computer. The only external requests are to the destination you chose (Notion), to the site you are working on (YouTube or X), and — only if you opt in — an engine you selected (OpenAI).</span>
     </p>
   </div>
 
   <h2><span class="ja">1. このポリシーの対象</span><span class="en">1. Scope</span></h2>
   <p>
-    <span class="ja">本ポリシーは、当方が配布する4つのChrome拡張（以下「本ソフトウェア」）と、本サイト（ストアページ）に適用されます。Notion、YouTube、X、Gumroad、BOOTHなど、本ソフトウェアが接続する外部サービスには適用されません。それぞれのサービスのプライバシーポリシーをご確認ください。</span>
-    <span class="en">This policy applies to the four Chrome extensions we distribute (the “Software”) and to this website. It does not cover Notion, YouTube, X, Gumroad, BOOTH or any other service the Software connects to; those services have their own policies.</span>
+    <span class="ja">本ポリシーは、当方が配布する7つの道具（Chrome拡張5本・デスクトップアプリ2本。以下「本ソフトウェア」）と、本サイト（ストアページ）に適用されます。Notion、YouTube、X、Gumroad、BOOTH、OpenAIなど、本ソフトウェアが接続する外部サービスには適用されません。それぞれのサービスのプライバシーポリシーをご確認ください。</span>
+    <span class="en">This policy applies to the seven tools we distribute (five Chrome extensions, two desktop apps; the “Software”) and to this website. It does not cover Notion, YouTube, X, Gumroad, BOOTH, OpenAI or any other service the Software connects to; those services have their own policies.</span>
   </p>
 
   <h2><span class="ja">2. 端末の中に保存されるもの</span><span class="en">2. What is stored on your device</span></h2>
   <p>
-    <span class="ja">本ソフトウェアが覚えている情報は、すべて <code>chrome.storage.local</code>（あなたのChromeプロファイル）に保存されます。当方がそれを読み取ることはできません。</span>
-    <span class="en">Everything the Software remembers is stored in <code>chrome.storage.local</code>, inside your Chrome profile. We cannot read it.</span>
+    <span class="ja">Chrome拡張が覚えている情報は <code>chrome.storage.local</code>（あなたのChromeプロファイル）に、デスクトップアプリが覚えている情報はOSのアプリデータフォルダ（例：Windows <code>%APPDATA%\ClipDeck</code>、macOS <code>~/Library/Application Support/ClipDeck</code>）に保存されます。当方がそれを読み取ることはできません。</span>
+    <span class="en">What a Chrome extension remembers lives in <code>chrome.storage.local</code> (your Chrome profile); what a desktop app remembers lives in the OS app-data folder (for example <code>%APPDATA%\ClipDeck</code> on Windows, <code>~/Library/Application Support/ClipDeck</code> on macOS). We cannot read either.</span>
   </p>
   <table>
     <thead>
@@ -94,49 +93,76 @@
     </thead>
     <tbody>
       <tr>
-        <td><b>Link Guard</b></td>
+        <td><b>Link Guard</b><br><small><span class="ja">Chrome拡張</span><span class="en">extension</span></small></td>
         <td><span class="ja">動画・リンクの一覧、変更前テキストのバックアップ、実行状態、設定、（Gumroad版のみ）ライセンス情報</span><span class="en">Catalogue of videos and links, backups of original text, job state, settings, and licence state (Gumroad edition only)</span></td>
         <td><span class="ja">プレビュー・Undo・中断からの再開のため</span><span class="en">Preview, undo, and resuming an interrupted batch</span></td>
       </tr>
       <tr>
-        <td><b>Notion Clip Pro</b></td>
+        <td><b>Notion Clip Pro</b><br><small><span class="ja">Chrome拡張</span><span class="en">extension</span></small></td>
         <td><span class="ja">Notionのインテグレーショントークン、保存先データベースと列の割り当て、クリップ履歴（直近60件）、無料枠のカウント、（Gumroad版のみ）ライセンス情報</span><span class="en">Notion integration token, chosen database and property mapping, clip history (last 60), free-plan counter, licence state (Gumroad edition only)</span></td>
         <td><span class="ja">あなたの代わりにNotionへ保存し、失敗を再試行するため</span><span class="en">Saving to Notion on your behalf and retrying a failed clip</span></td>
       </tr>
       <tr>
-        <td><b>CommentScope</b></td>
+        <td><b>CommentScope</b><br><small><span class="ja">Chrome拡張</span><span class="en">extension</span></small></td>
         <td><span class="ja">パネルの表示状態、設定、（Gumroad版のみ）ライセンス情報。コメント本文は保存しません（タブを閉じると消えます）</span><span class="en">Panel state, settings, licence state (Gumroad edition only). Comment text is not stored; it is gone when the tab closes</span></td>
         <td><span class="ja">画面の状態を保つため</span><span class="en">Keeping the panel as you left it</span></td>
       </tr>
       <tr>
-        <td><b>TweetClean Pro</b></td>
+        <td><b>TweetClean Pro</b><br><small><span class="ja">Chrome拡張</span><span class="en">extension</span></small></td>
         <td><span class="ja">削除計画、設定、バックアップ（JSON/CSV）、進捗、失敗一覧、（Gumroad版のみ）ライセンス情報</span><span class="en">Deletion plan, settings, backup (JSON/CSV), progress, failure list, licence state (Gumroad edition only)</span></td>
         <td><span class="ja">削除前の記録、停止・再開、失敗の再試行のため</span><span class="en">A record before deletion, pause/resume, and retrying failures</span></td>
+      </tr>
+      <tr>
+        <td><b>XVideo One</b><br><small><span class="ja">Chrome拡張</span><span class="en">extension</span></small></td>
+        <td><span class="ja">設定（ファイル名テンプレート、画質の上限）、（Gumroad版のみ）ライセンス情報。保存した動画そのものは、あなたが選んだダウンロードフォルダに置かれます</span><span class="en">Settings (filename template, quality cap) and licence state (Gumroad edition only). Saved videos themselves go to the download folder you chose</span></td>
+        <td><span class="ja">次の保存でも同じ設定を使うため</span><span class="en">Reusing your settings on the next save</span></td>
+      </tr>
+      <tr>
+        <td><b>ClipDeck</b><br><small><span class="ja">デスクトップアプリ</span><span class="en">desktop app</span></small></td>
+        <td><span class="ja">設定、直近50件の履歴、ライセンスキー（Gumroad版）、1日のお試し回数、任意で指定したCookie設定</span><span class="en">Settings, the last 50 history entries, licence key (Gumroad edition), daily trial counter, and any cookie setting you choose</span></td>
+        <td><span class="ja">同じ設定で次の動画を処理するため、履歴を見返すため</span><span class="en">Processing the next video with the same settings, and looking back at history</span></td>
+      </tr>
+      <tr>
+        <td><b>KoeNote</b><br><small><span class="ja">デスクトップアプリ</span><span class="en">desktop app</span></small></td>
+        <td><span class="ja">設定、置換辞書、直近50件の履歴、ライセンスキー（Gumroad版）、任意のOpenAI APIキー、1日のお試し回数。処理中の音声のコピーは作業フォルダに一時的に置かれ、終了時に削除されます</span><span class="en">Settings, the replacement dictionary, the last 50 history entries, licence key (Gumroad edition), an optional OpenAI API key, and the daily trial counter. A working copy of the audio is placed in the app's work folder and deleted when the job finishes</span></td>
+        <td><span class="ja">同じ語の誤変換を直すため、処理の再開と履歴のため</span><span class="en">Fixing the same misheard words, resuming a job, and keeping history</span></td>
       </tr>
     </tbody>
   </table>
   <p>
-    <span class="ja">拡張機能を削除（アンインストール）すると、これらのデータも削除されます。Notionに保存済みのページ、X上で削除したポストなど、外部サービス側のデータは影響を受けません。</span>
-    <span class="en">Uninstalling the extension deletes this data. Data held by external services — pages already saved in Notion, posts already deleted on X — is not affected.</span>
+    <span class="ja">Chrome拡張を削除（アンインストール）するか、アプリのデータフォルダを削除すると、これらのデータも削除されます。Notionに保存済みのページ、X上で削除したポスト、保存した動画、書き出した文字起こしなど、あなたが指定した場所のファイルは影響を受けません。</span>
+    <span class="en">Uninstalling the extension, or deleting the app's data folder, deletes this data. Files you chose the location of — pages already saved in Notion, posts already deleted on X, videos you saved, transcripts you exported — are not affected.</span>
   </p>
 
-  <h2><span class="ja">3. 外部に送られるもの</span><span class="en">3. What leaves your browser</span></h2>
+  <h2><span class="ja">3. 外部に送られるもの</span><span class="en">3. What leaves your device</span></h2>
   <ul>
     <li>
       <span class="ja"><strong>Notion（<code>api.notion.com</code>）</strong>／Notion Clip Pro のみ：あなたが保存を指示したページの内容と、そこから作ったプロパティ、認証のためのトークン。これが製品の目的そのものです。</span>
       <span class="en"><strong>Notion (<code>api.notion.com</code>)</strong> — Notion Clip Pro only: the page you asked to save, the properties built from it, and your token for authorisation. That is the product.</span>
     </li>
     <li>
-      <span class="ja"><strong>YouTube（<code>youtube.com</code>, <code>studio.youtube.com</code>）</strong>／Link Guard・CommentScope：あなたがログイン済みのセッションで、画面の読み取りや、あなたが開始した操作を行う通常のリクエスト。Link Guardのリンクチェックは、あなたが開始したときにだけ、概要欄に載っているURLへアクセスします。</span>
-      <span class="en"><strong>YouTube (<code>youtube.com</code>, <code>studio.youtube.com</code>)</strong> — Link Guard and CommentScope: ordinary requests made with the session you are already signed in to, to read the page or perform an action you started. Link Guard's link check contacts the URLs in your descriptions only when you start it.</span>
+      <span class="ja"><strong>YouTube（<code>youtube.com</code>, <code>studio.youtube.com</code>）</strong>／Link Guard・CommentScope・ClipDeck：あなたがログイン済みのセッションで、画面の読み取りや、あなたが開始した操作を行う通常のリクエスト。Link Guardのリンクチェックは、あなたが開始したときにだけ、概要欄に載っているURLへアクセスします。</span>
+      <span class="en"><strong>YouTube (<code>youtube.com</code>, <code>studio.youtube.com</code>)</strong> — Link Guard, CommentScope and ClipDeck: ordinary requests made with the session you are already signed in to, to read the page or perform an action you started. Link Guard's link check contacts the URLs in your descriptions only when you start it.</span>
     </li>
     <li>
-      <span class="ja"><strong>X（<code>x.com</code>）</strong>／TweetClean Pro：あなたのログイン済みセッションで、ポストの読み取りと、あなたが指定した削除を行う通常のリクエスト。Xの公式アーカイブZIPはブラウザ内で解析され、アップロードされません。</span>
-      <span class="en"><strong>X (<code>x.com</code>)</strong> — TweetClean Pro: ordinary requests with your existing session to read posts and delete the ones you selected. Your official archive ZIP is parsed in the browser and never uploaded.</span>
+      <span class="ja"><strong>X（<code>x.com</code>, 動画配信元 <code>video.twimg.com</code>）</strong>／TweetClean Pro・XVideo One・ClipDeck：ポストと動画の読み取り、あなたが指定した削除、あなたが押した保存を行う通常のリクエスト。Xの公式アーカイブZIPはブラウザ内で解析され、アップロードされません。XVideo Oneがダウンロードするのは <code>video.twimg.com</code> のMP4だけです。</span>
+      <span class="en"><strong>X (<code>x.com</code>, video host <code>video.twimg.com</code>)</strong> — TweetClean Pro, XVideo One and ClipDeck: ordinary requests to read posts and video, to delete what you selected, and to save what you pressed. Your official archive ZIP is parsed in the browser and never uploaded. XVideo One downloads only MP4s from <code>video.twimg.com</code>.</span>
     </li>
     <li>
-      <span class="ja"><strong>Gumroad（<code>api.gumroad.com</code>）</strong>／サブスク版のみ：ライセンスキーの確認。BOOTH版（買い切り）では呼ばれません。</span>
-      <span class="en"><strong>Gumroad (<code>api.gumroad.com</code>)</strong> — subscription editions only: verifying a licence key. The BOOTH buy-once edition never calls it.</span>
+      <span class="ja"><strong>動画サイトの画像サーバー</strong>／ClipDeck：設定でサムネイル表示をオンにしたときだけ、サムネイル画像を取得します。</span>
+      <span class="en"><strong>A video site's image host</strong> — ClipDeck: thumbnail images, only when “Load thumbnails” is on in Settings.</span>
+    </li>
+    <li>
+      <span class="ja"><strong>モデル配布元（Hugging Face）</strong>／KoeNote：ローカルの音声認識モデルを初めてダウンロードするときだけ。送られるのはダウンロード要求で、あなたの音声は送られません。</span>
+      <span class="en"><strong>The model host (Hugging Face)</strong> — KoeNote, only when a local model is downloaded for the first time. That is a download request; your audio is not sent.</span>
+    </li>
+    <li>
+      <span class="ja"><strong>OpenAI（<code>api.openai.com</code>）</strong>／KoeNoteでOpenAIエンジンを選び、APIキーを保存した場合のみ：その処理の音声とAPIキー。ローカルの faster-whisper を使う限り、音声はどこにも送られません。</span>
+      <span class="en"><strong>OpenAI (<code>api.openai.com</code>)</strong> — only if you choose the OpenAI engine in KoeNote and save a key: that job's audio and your key. With the local faster-whisper engine, the audio never leaves your computer.</span>
+    </li>
+    <li>
+      <span class="ja"><strong>Gumroad（<code>api.gumroad.com</code>）</strong>／Gumroad版のみ：ライセンスキーの確認（ClipDeck・KoeNoteは14日ごとに再確認）。BOOTH版（買い切り）では呼ばれません。</span>
+      <span class="en"><strong>Gumroad (<code>api.gumroad.com</code>)</strong> — Gumroad editions only: verifying a licence key (re-checked every 14 days in ClipDeck and KoeNote). The BOOTH buy-once editions never call it.</span>
     </li>
   </ul>
   <p>
@@ -146,30 +172,36 @@
 
   <h2><span class="ja">4. 本サイトについて</span><span class="en">4. This website</span></h2>
   <p>
-    <span class="ja">本サイトは静的ページで、Cookieを設定せず、アクセス解析も入れていません。言語の選択だけを、あなたのブラウザの <code>localStorage</code> に保存します（キー名 <code>lg-lang</code>）。サーバーのアクセスログは、ホスティング事業者（GitHub Pages / Cloudflare Pages など）の管理下で、同社のポリシーに従って扱われます。</span>
-    <span class="en">This site is a static page: no cookies, no analytics. Only your language choice is kept in your browser's <code>localStorage</code> (key <code>lg-lang</code>). Server access logs, if any, are handled by the hosting provider (such as GitHub Pages or Cloudflare Pages) under its own policy.</span>
+    <span class="ja">本サイトは静的ページで、Cookieを設定せず、アクセス解析も入れていません。言語の選択だけを、あなたのブラウザの <code>localStorage</code> に保存します（キー名 <code>lg-lang</code>）。サーバーのアクセスログは、ホスティング事業者（GitHub Pages など）の管理下で、同社のポリシーに従って扱われます。</span>
+    <span class="en">This site is a static page: no cookies, no analytics. Only your language choice is kept in your browser's <code>localStorage</code> (key <code>lg-lang</code>). Server access logs, if any, are handled by the hosting provider (such as GitHub Pages) under its own policy.</span>
   </p>
 
   <h2><span class="ja">5. 保管期間と削除</span><span class="en">5. Retention and deletion</span></h2>
   <p>
-    <span class="ja">当方は、あなたの端末内のデータを保持しません。端末内のデータは、拡張機能のアンインストール、または各製品の設定画面からの削除で消えます。購入記録は、販売プラットフォーム（BOOTH / Gumroad）側に、同社のポリシーに従って保管されます。</span>
-    <span class="en">We hold none of your device data. It is removed when you uninstall the extension or clear it from a product's settings. Purchase records live with the sales platform (BOOTH or Gumroad) under their policies.</span>
+    <span class="ja">当方は、あなたの端末内のデータを保持しません。端末内のデータは、拡張機能のアンインストール、アプリのデータフォルダの削除、または各製品の設定画面からの削除で消えます。購入記録は、販売プラットフォーム（BOOTH / Gumroad）側に、同社のポリシーに従って保管されます。</span>
+    <span class="en">We hold none of your device data. It is removed when you uninstall the extension, delete the app's data folder, or clear it from a product's settings. Purchase records live with the sales platform (BOOTH or Gumroad) under their policies.</span>
   </p>
 
-  <h2><span class="ja">6. お問い合わせ</span><span class="en">6. Contact</span></h2>
+  <h2><span class="ja">6. 他人の情報を含むデータの扱い</span><span class="en">6. Data about other people</span></h2>
+  <p>
+    <span class="ja">CommentScopeは他の視聴者が書いたコメントを、ClipDeckとKoeNoteは動画や音声に含まれる第三者の発言や声を扱うことがあります。これらはあなたの端末の中だけで処理され、当方には送られません。取得・保存・共有してよいかどうかの判断と、その人への説明・同意の取得、お住まいの地域の法令への適合は、利用者の責任となります。</span>
+    <span class="en">CommentScope handles comments other viewers wrote; ClipDeck and KoeNote handle third-party speech and voices inside video and audio. All of it is processed on your device and never sent to us. Deciding whether you may collect, keep or share it — informing those people, getting their consent, and following the law where you live — is your responsibility.</span>
+  </p>
+
+  <h2><span class="ja">7. お問い合わせ</span><span class="en">7. Contact</span></h2>
   <p>
     <span class="ja">本ポリシーに関するお問い合わせ、データの扱いについての確認は <a href="mailto:murafumiya+linkguard@gmail.com">murafumiya+linkguard@gmail.com</a> までご連絡ください。</span>
     <span class="en">Questions about this policy or how data is handled: <a href="mailto:murafumiya+linkguard@gmail.com">murafumiya+linkguard@gmail.com</a>.</span>
   </p>
 
-  <h2><span class="ja">7. 変更</span><span class="en">7. Changes</span></h2>
+  <h2><span class="ja">8. 変更</span><span class="en">8. Changes</span></h2>
   <p>
     <span class="ja">本ポリシーを変更する場合は、このページの最終更新日を更新します。データの送信先が増えるなど重要な変更がある場合は、商品ページでもお知らせします。</span>
     <span class="en">When this policy changes, the date at the top changes with it. Material changes — a new destination for data, for example — are also announced on the product pages.</span>
   </p>
 
   <footer>
-    <p><span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。</span><span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube and TweetClean Pro are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp.</span></p>
+    <p><span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro / XVideo One / ClipDeck / KoeNote は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。</span><span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One, ClipDeck and KoeNote are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp.</span></p>
     <p><a href="index.html">← <span class="ja">ストアに戻る</span><span class="en">Back to the store</span></a> ／ <a href="terms.html"><span class="ja">利用条件・特商法表記</span><span class="en">Terms &amp; legal</span></a></p>
   </footer>
 </main>
