@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PocketKit — ブラウザとPCの中で終わる、7つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本）</title>
-<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。">
+<title>PocketKit — ブラウザとPCの中で終わる、8つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本＋WordPressプラグイン1本）</title>
+<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本、WooCommerceの注文から適格請求書・納品書・領収書を発行するWordPressプラグイン（InvoiceKit）。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PocketKit — ブラウザとPCの中で終わる、7つの小さな道具">
-<meta property="og:description" content="概要欄のリンク切れ、抜けるクリップ、読めないコメント、消したい過去ポスト、保存したいXの動画。プラス、動画の切り抜きと字幕、録音の文字起こし。7つの面倒を、あなたの機械の中だけで片づける小さな道具。">
+<meta property="og:title" content="PocketKit — ブラウザとPCの中で終わる、8つの小さな道具">
+<meta property="og:description" content="概要欄のリンク切れ、抜けるクリップ、読めないコメント、消したい過去ポスト、保存したいXの動画。プラス、動画の切り抜きと字幕、録音の文字起こし、WooCommerceの注文から出す適格請求書。8つの面倒を、あなたの機械の中だけで片づける小さな道具。">
 <meta name="theme-color" content="#0d0e12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
 <style>
@@ -305,7 +305,7 @@
   @media (max-width: 760px) { .grid-4 { grid-template-columns: 1fr; } }
 
   /* ------------------------------------------------------------- install */
-  .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 38px; align-items: start; }
+  .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 38px; align-items: start; }
   .track {
     background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 26px 28px;
   }
@@ -412,7 +412,7 @@
       <span class="logo-name">PocketKit</span>
     </a>
     <nav class="nav-links" aria-label="Page">
-      <a href="#tools"><span class="ja">7つの道具</span><span class="en">The tools</span></a>
+      <a href="#tools"><span class="ja">8つの道具</span><span class="en">The tools</span></a>
       <a href="#principles"><span class="ja">共通の設計</span><span class="en">How they're built</span></a>
       <a href="#install"><span class="ja">インストール</span><span class="en">Install</span></a>
       <a href="#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
@@ -433,16 +433,16 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">
-        <span class="ja">Chrome拡張5本 ＋ デスクトップアプリ2本</span>
-        <span class="en">five Chrome extensions · two desktop apps</span>
+        <span class="ja">Chrome拡張5本 ＋ デスクトップアプリ2本 ＋ WordPressプラグイン1本</span>
+        <span class="en">five Chrome extensions · two desktop apps · one WordPress plugin</span>
       </p>
       <h1>
-        <span class="ja">ブラウザとPCの中で<br><span class="thin">終わる、7つの小さな道具。</span></span>
-        <span class="en">Seven small tools that<br><span class="thin">finish on your own machine.</span></span>
+        <span class="ja">ブラウザとPCの中で<br><span class="thin">終わる、8つの小さな道具。</span></span>
+        <span class="en">Eight small tools that<br><span class="thin">finish on your own machine.</span></span>
       </h1>
       <p class="hero-lead">
-        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。保存したいXの動画。さらに、動画の切り抜きと字幕、録音の文字起こし。毎週のように発生して、毎回手で片づけている7つの作業を、いま使っているChromeと、あなたのPCの中だけで終わらせます。アカウント登録も、当方のサーバーもありません。</span>
-        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. A video you want to keep. Then the same chores again in video and audio: cutting a clip, writing subtitles, turning a recording into text. Seven extensions and apps that finish each one inside the Chrome and the computer you already use — no account of ours, no server of ours.</span>
+        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。保存したいXの動画。さらに、動画の切り抜きと字幕、録音の文字起こし、そしてWooCommerceの注文から出す適格請求書。毎週のように発生して、毎回手で片づけている8つの作業を、いま使っているChromeと、あなたのPCの中だけで終わらせます。アカウント登録も、当方のサーバーもありません。</span>
+        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. A video you want to keep. Then the same chores again in video, audio and shop paperwork: cutting a clip, writing subtitles, turning a recording into text, turning a WooCommerce order into a Japanese qualified invoice. Eight extensions, apps and plugins that finish each one inside the Chrome and the computer you already use — no account of ours, no server of ours.</span>
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://linkguard.booth.pm/" target="_blank" rel="noopener">
@@ -450,8 +450,8 @@
           <span class="en">Browse on BOOTH <small>from ¥1,280</small></span>
         </a>
         <a class="btn btn-ghost" href="#tools">
-          <span class="ja">7つの道具を見る ↓</span>
-          <span class="en">See the seven tools ↓</span>
+          <span class="ja">8つの道具を見る ↓</span>
+          <span class="en">See the eight tools ↓</span>
         </a>
       </div>
       <ul class="chips">
@@ -504,6 +504,11 @@
           <div><b>KoeNote</b><small>audio → text + minutes</small></div>
           <span class="hc-state app">0:42</span>
         </div>
+        <div class="hc-row">
+          <span class="hc-ico" style="background:#0f766e">IK</span>
+          <div><b>InvoiceKit</b><small>order → qualified invoice</small></div>
+          <span class="hc-state app">INV-0001</span>
+        </div>
       </div>
       <div class="hc-foot">local only · 0 network calls to us</div>
     </div>
@@ -536,14 +541,14 @@
 <section id="tools">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow"><span class="ja">7つの道具</span><span class="en">The seven tools</span></p>
+      <p class="eyebrow"><span class="ja">8つの道具</span><span class="en">The eight tools</span></p>
       <h2>
         <span class="ja">どれも「毎回手でやっている地味な作業」だけを狙っています。</span>
         <span class="en">Each one targets a single boring chore you keep doing by hand.</span>
       </h2>
       <p>
-        <span class="ja">大きなことをする道具ではありません。1つの作業を、確認できる形で、最後まで自動でやるだけ。Chrome拡張5本（Link Guard・Notion Clip Pro・CommentScope for YouTube・TweetClean Pro・XVideo One）と、デスクトップアプリ2本（ClipDeck・KoeNote）です。</span>
-        <span class="en">None of them is a big product. Each takes one chore and carries it through, with the checks you would want. Five Chrome extensions (Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One) and two desktop apps (ClipDeck, KoeNote).</span>
+        <span class="ja">大きなことをする道具ではありません。1つの作業を、確認できる形で、最後まで自動でやるだけ。Chrome拡張5本（Link Guard・Notion Clip Pro・CommentScope for YouTube・TweetClean Pro・XVideo One）、デスクトップアプリ2本（ClipDeck・KoeNote）、そしてWooCommerceの帳票を作るWordPressプラグイン1本（InvoiceKit）です。</span>
+        <span class="en">None of them is a big product. Each takes one chore and carries it through, with the checks you would want. Five Chrome extensions (Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One), two desktop apps (ClipDeck, KoeNote), and one WordPress plugin for WooCommerce paperwork (InvoiceKit).</span>
       </p>
     </div>
 
@@ -982,6 +987,66 @@
         </div>
       </article>
 
+      <!-- 08 InvoiceKit -->
+      <article class="product" id="invoicekit" style="--accent:#0f766e">
+        <div class="product-head">
+          <span class="product-no">08</span>
+          <div>
+            <p class="product-cat"><span class="ja">WordPressプラグイン ／ WooCommerce ／ 帳票</span><span class="en">WordPress plugin · WooCommerce · invoices</span></p>
+            <h3>InvoiceKit</h3>
+            <p class="product-tag">
+              <span class="ja">注文画面のボタンひとつで、適格請求書・納品書・領収書。</span>
+              <span class="en">Qualified invoices, delivery notes and receipts from the order screen.</span>
+            </p>
+          </div>
+        </div>
+        <div class="product-body">
+          <div>
+            <p class="pain">
+              <span class="ja">インボイス制度が始まって、請求書には登録番号、税率ごとの内訳、端数処理の決まりが付いて回るようになりました。WooCommerceの注文は決済の記録としては残っているのに、お客さんに渡す帳票だけは毎回Excelで作り直している——という店が、まだたくさんあります。</span>
+              <span class="en">Japan's invoice system put a registration number, a per-rate tax breakdown and a rounding rule into every document a shop hands out. WooCommerce already holds the order, yet the document itself is still rebuilt by hand in a spreadsheet.</span>
+            </p>
+            <ul class="feats">
+              <li><span class="ja">注文を開いてボタンを押すと、適格請求書・納品書・領収書・適格返還請求書がA4の印刷ページで開く。印刷画面の「PDFに保存」でPDFになる</span><span class="en">Open an order and press a button: a qualified invoice, delivery note, receipt or credit note opens as an A4 print page, and the browser's print dialog saves it as PDF.</span></li>
+              <li><span class="ja">登録番号（T＋13桁）は入力時に整形・検査。10%と8%軽減税率の区分、税率ごとに1回の端数処理、送料の税率まで扱う</span><span class="en">The registration number (T + 13 digits) is normalised and checked as you type, with 10% and 8% reduced-rate lines, one rounding per rate and shipping at the right rate.</span></li>
+              <li><span class="ja">書類ごとの連番は注文に固定。発行履歴を日付・取引先・番号・金額で検索し、同じ番号のまま再発行できる（電子帳簿保存法の検索要件を意識した一覧）</span><span class="en">Numbering is sequential and fixed per order; every issue is logged and searchable by date, customer, number or amount, and re-issued with the same number.</span></li>
+              <li><span class="ja">購入者はマイページの「帳票」タブから自分の領収書を印刷できる。外部SaaSもAPIキーも不要で、注文データはサイトの外に出ない</span><span class="en">Customers print their own receipts from a 帳票 tab in My Account. No external SaaS, no API keys — the order data never leaves your site.</span></li>
+            </ul>
+            <p class="honest">
+              <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
+              <span class="ja">帳票作成を補助するもので、法令への適合を保証するものではありません。PDFはサーバーでは作らず、ブラウザの印刷で作ります（日本語フォントの埋め込み事故を避けるため）。請求書のメール自動送信はv0.1.0では未対応、Peppol送信や会計ソフト連携もありません。記載事項は税理士・税務署にご確認ください。</span>
+              <span class="en">It helps you produce documents; it does not guarantee legal compliance. PDFs come from the browser's print dialog rather than server-side generation, which avoids Japanese font-embedding failures. v0.1.0 does not email invoices, transmit Peppol e-invoices or connect to accounting software. Check the wording with your accountant.</span>
+            </p>
+          </div>
+          <aside class="buy">
+            <p class="store-state"><span class="badge badge-app"><span class="ja">WordPressプラグイン（WooCommerce）</span><span class="en">WordPress plugin · WooCommerce</span></span></p>
+            <div class="mock" aria-hidden="true">
+              <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">invoice · order #1024</span></div>
+              <div class="mock-body">
+                <div class="mrow"><span class="t">適格請求書 · INV-2026-0001</span><span class="new">print</span></div>
+                <div class="mrow"><span class="t">10% ¥4,800 · 8% ¥1,200</span><span class="pill">rate split</span></div>
+                <div class="mrow"><span class="t">端数処理 · 税率ごとに1回</span><span class="new">✓</span></div>
+              </div>
+            </div>
+            <div>
+              <p class="price-ja">¥4,980</p>
+              <p class="price-sub"><span class="ja">買い切り・1サイト・キー不要（BOOTH版）</span><span class="en">Buy once · one site · no key (BOOTH edition)</span></p>
+            </div>
+            <a class="btn btn-booth" href="https://linkguard.booth.pm/items/9261838" target="_blank" rel="noopener">
+              <span class="ja">BOOTHで購入する</span><span class="en">Buy on BOOTH</span>
+            </a>
+            <a class="btn btn-gum" href="https://linkguard.gumroad.com/l/invoicekit" target="_blank" rel="noopener">
+              <span class="ja">Gumroad（$39 買い切り）</span><span class="en">Gumroad · $39 one-time</span>
+              <span class="pending-tag" data-pending><span class="ja">準備中</span><span class="en">soon</span></span>
+            </a>
+            <p class="buy-note">
+              <span class="ja">WordPress 6.4以上 / WooCommerce 8.0以上 / PHP 7.4以上。管理画面は日本語。ZIPを「プラグイン → 新規追加 → プラグインのアップロード」で入れて有効化します。</span>
+              <span class="en">WordPress 6.4+, WooCommerce 8.0+, PHP 7.4+; the admin UI is in Japanese. Install via Plugins → Add New → Upload Plugin, then activate.</span>
+            </p>
+          </aside>
+        </div>
+      </article>
+
     </div>
   </div>
 </section>
@@ -990,10 +1055,10 @@
 <section class="principles" id="principles">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow"><span class="ja">7つに共通していること</span><span class="en">Shared by all seven</span></p>
+      <p class="eyebrow"><span class="ja">8つに共通していること</span><span class="en">Shared by all eight</span></p>
       <h2>
         <span class="ja">同じ設計方針で作っています。</span>
-        <span class="en">One design stance, seven times.</span>
+        <span class="en">One design stance, eight times.</span>
       </h2>
       <p>
         <span class="ja">機能より先に、失敗したときのことを決めています。取り返しのつかない操作を扱う道具ほど、その順番が大事だからです。</span>
@@ -1027,12 +1092,12 @@
     <div class="sec-head">
       <p class="eyebrow"><span class="ja">インストール</span><span class="en">Install</span></p>
       <h2>
-        <span class="ja">Chrome拡張は1分、デスクトップアプリは10分。</span>
-        <span class="en">A minute for an extension, ten for an app.</span>
+        <span class="ja">Chrome拡張は1分、デスクトップアプリは10分、WordPressプラグインは5分。</span>
+        <span class="en">A minute for an extension, ten for an app, five for the plugin.</span>
       </h2>
       <p>
-        <span class="ja">Chrome拡張5本のうち、Link GuardとNotion Clip ProはChrome Web Storeから追加できます。CommentScope for YouTubeとTweetClean Proは審査中、XVideo Oneは直販のみのため、ZIPを手動で読み込みます。デスクトップアプリ2本はPython 3.10以上が前提です。</span>
-        <span class="en">Two of the five extensions — Link Guard and Notion Clip Pro — install from the Chrome Web Store. CommentScope and TweetClean Pro are in review and XVideo One is sold directly, so those three load from a ZIP by hand. The two desktop apps need Python 3.10+.</span>
+        <span class="ja">Chrome拡張5本のうち、Link GuardとNotion Clip ProはChrome Web Storeから追加できます。CommentScope for YouTubeとTweetClean Proは審査中、XVideo Oneは直販のみのため、ZIPを手動で読み込みます。デスクトップアプリ2本はPython 3.10以上が前提です。InvoiceKitは、WooCommerceを入れたWordPressにZIPをアップロードして有効化するだけです。</span>
+        <span class="en">Two of the five extensions — Link Guard and Notion Clip Pro — install from the Chrome Web Store. CommentScope and TweetClean Pro are in review and XVideo One is sold directly, so those three load from a ZIP by hand. The two desktop apps need Python 3.10+. InvoiceKit is a ZIP upload on the WordPress site that already runs WooCommerce.</span>
       </p>
     </div>
     <div class="install-grid">
@@ -1079,6 +1144,23 @@
         </p>
       </div>
 
+      <div class="track">
+        <h3><span class="ja">WordPressプラグイン（1本）</span><span class="en">WordPress plugin (one)</span></h3>
+        <p class="track-sub"><span class="ja">InvoiceKitは、WooCommerceを入れたWordPressサイトにプラグインとして入れるだけです。</span><span class="en">InvoiceKit installs as a plugin on the WordPress site that already runs WooCommerce.</span></p>
+        <ol class="steps">
+          <li><span class="ja">ダウンロードしたZIPを手元に用意する（BOOTH版はライセンスキー不要）</span><span class="en">Keep the downloaded ZIP to hand (the BOOTH edition needs no licence key).</span></li>
+          <li><span class="ja">管理画面の「プラグイン」→「新規追加」→「プラグインのアップロード」でZIPを選び、「今すぐインストール」</span><span class="en">In the admin, go to Plugins → Add New → Upload Plugin, choose the ZIP and press Install Now.</span></li>
+          <li><span class="ja">「プラグインを有効化」を押す</span><span class="en">Press Activate Plugin.</span></li>
+          <li><span class="ja">「WooCommerce」→「InvoiceKit」で事業者名と登録番号（T＋13桁）を入力する</span><span class="en">Open WooCommerce → InvoiceKit and enter your business name and registration number (T + 13 digits).</span></li>
+          <li><span class="ja">注文を開いて「適格請求書」「納品書」「領収書」のボタンを押し、印刷またはPDF保存</span><span class="en">Open an order, press 適格請求書 / 納品書 / 領収書, then print or save as PDF.</span></li>
+        </ol>
+        <div class="note-box">
+          <b><span class="ja">動作環境</span><span class="en">Requirements</span></b><br>
+          <span class="ja">WordPress 6.4以上、WooCommerce 8.0以上、PHP 7.4以上（PHP 8.3 / WooCommerce 9.5で検証）。HPOSと従来の注文保存方式の両方に対応し、管理画面は日本語です。Gumroad版は1サイトをキーで解除し、約1週間ごとに確認（14日間のオフライン猶予）。</span>
+          <span class="en">WordPress 6.4+, WooCommerce 8.0+, PHP 7.4+ (tested on PHP 8.3 and WooCommerce 9.5). Works with HPOS and classic order storage; the admin UI is in Japanese. The Gumroad edition unlocks one site with a key, re-checked about weekly with 14 days of offline grace.</span>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
@@ -1089,8 +1171,8 @@
     <div class="sec-head">
       <p class="eyebrow"><span class="ja">価格</span><span class="en">Pricing</span></p>
       <h2>
-        <span class="ja">BOOTHは買い切り。Gumroadは拡張がサブスク、アプリが買い切り。</span>
-        <span class="en">Buy once on BOOTH; on Gumroad, subscriptions for extensions and one-time for apps.</span>
+        <span class="ja">BOOTHは買い切り。Gumroadは拡張がサブスク、アプリとプラグインが買い切り。</span>
+        <span class="en">Buy once on BOOTH; on Gumroad, subscriptions for extensions and one-time for apps and the plugin.</span>
       </h2>
       <p>
         <span class="ja">同じ中身を、販売チャネルに合わせて2つの形で出しています。日本からはBOOTHの買い切り版が最短です。Link GuardとNotion Clip ProはChrome Web Storeでも配布中で、無料枠はそこで試せます（Pro機能はGumroadのライセンスで解除）。</span>
@@ -1158,12 +1240,19 @@
             <td><span class="st st-none"><span class="ja">—</span><span class="en">—</span></span></td>
             <td><span class="ja">日本語の文字起こし・字幕・議事録</span><span class="en">Japanese transcription and minutes</span></td>
           </tr>
+          <tr>
+            <td><b>InvoiceKit</b><small><span class="ja">WordPressプラグイン・WooCommerce帳票</span><span class="en">WordPress plugin · WooCommerce invoices</span></small></td>
+            <td class="t-price">¥4,980</td>
+            <td><span class="t-price">$39 <span style="font-size:12px">one-time</span></span></td>
+            <td><span class="st st-none"><span class="ja">—</span><span class="en">—</span></span></td>
+            <td><span class="ja">適格請求書・領収書の発行と履歴</span><span class="en">Invoices, receipts, issuance log</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
     <p style="margin-top:16px;font-size:13px;color:var(--muted);max-width:60em">
-      <span class="ja">BOOTH版：買い切り・日本語マニュアル付き（拡張はライセンスキー不要、アプリは解除済み）。Gumroad版：Chrome拡張5本は月額または年額のサブスクで、有料のProライセンスを発行する窓口です。ClipDeckとKoeNoteは買い切りです。無料枠で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン）とNotion Clip Pro（月20クリップ）だけです。表示価格は税の扱いがチャネルごとに異なります。最新の価格と条件は各商品ページでご確認ください。</span>
-      <span class="en">BOOTH edition: one payment, Japanese manual (extensions need no key; apps are pre-activated). Gumroad edition: the five extensions are monthly or yearly subscriptions, and Gumroad is where the paid Pro licence is issued; ClipDeck and KoeNote are one-time purchases. The only place to try a free tier is the Chrome Web Store editions of Link Guard (50 videos scanned) and Notion Clip Pro (20 clips a month). Tax treatment differs by channel; check each product page for current prices and terms.</span>
+      <span class="ja">BOOTH版：買い切り・日本語マニュアル付き（拡張はライセンスキー不要、アプリは解除済み、プラグインはキー不要）。Gumroad版：Chrome拡張5本は月額または年額のサブスクで、有料のProライセンスを発行する窓口です。ClipDeck・KoeNote・InvoiceKitは買い切りです。無料枠で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン）とNotion Clip Pro（月20クリップ）だけです。表示価格は税の扱いがチャネルごとに異なります。最新の価格と条件は各商品ページでご確認ください。</span>
+      <span class="en">BOOTH edition: one payment, Japanese manual (extensions need no key; apps are pre-activated; the plugin needs none either). Gumroad edition: the five extensions are monthly or yearly subscriptions, and Gumroad is where the paid Pro licence is issued; ClipDeck, KoeNote and InvoiceKit are one-time purchases. The only place to try a free tier is the Chrome Web Store editions of Link Guard (50 videos scanned) and Notion Clip Pro (20 clips a month). Tax treatment differs by channel; check each product page for current prices and terms.</span>
     </p>
   </div>
 </section>
@@ -1179,15 +1268,22 @@
       <details open>
         <summary><span class="ja">買い切り版とGumroad版は何が違いますか？</span><span class="en">What's the difference between the BOOTH and Gumroad editions?</span></summary>
         <p>
-          <span class="ja">中身の機能は同じです。BOOTH版は買い切りで、ライセンスキーが不要、日本語マニュアル付き。Gumroad版は、Chrome拡張5本がサブスクリプション（有料のProライセンスを発行する窓口で、Link Guardは$9/月・$79/年、Notion Clip Proは$6/月・$49/年、CommentScopeは$5/月・$39/年、TweetClean Proは$6/月・$39/年、XVideo Oneは$5/月・$29/年）、ClipDeckとKoeNoteが買い切り（$29 / $49）です。無料枠で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン・1回10本の適用）とNotion Clip Pro（月20クリップ）で、Pro機能はGumroadのライセンスで解除します。</span>
-          <span class="en">The functionality is the same. The BOOTH edition is one payment with no licence key and a Japanese manual. On Gumroad, the five extensions are subscriptions and Gumroad is where the paid Pro licence is issued (Link Guard $9/mo · $79/yr; Notion Clip Pro $6/mo · $49/yr; CommentScope $5/mo · $39/yr; TweetClean Pro $6/mo · $39/yr; XVideo One $5/mo · $29/yr), while ClipDeck and KoeNote are one-time purchases ($29 / $49). The free tier to try is on the Chrome Web Store editions of Link Guard (50 videos scanned, 10 applied per batch) and Notion Clip Pro (20 clips a month); Pro features unlock with a Gumroad licence.</span>
+          <span class="ja">中身の機能は同じです。BOOTH版は買い切りで、ライセンスキーが不要、日本語マニュアル付き。Gumroad版は、Chrome拡張5本がサブスクリプション（有料のProライセンスを発行する窓口で、Link Guardは$9/月・$79/年、Notion Clip Proは$6/月・$49/年、CommentScopeは$5/月・$39/年、TweetClean Proは$6/月・$39/年、XVideo Oneは$5/月・$29/年）、ClipDeck・KoeNote・InvoiceKitが買い切り（$29 / $49 / $39）です。無料枠で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン・1回10本の適用）とNotion Clip Pro（月20クリップ）で、Pro機能はGumroadのライセンスで解除します。</span>
+          <span class="en">The functionality is the same. The BOOTH edition is one payment with no licence key and a Japanese manual. On Gumroad, the five extensions are subscriptions and Gumroad is where the paid Pro licence is issued (Link Guard $9/mo · $79/yr; Notion Clip Pro $6/mo · $49/yr; CommentScope $5/mo · $39/yr; TweetClean Pro $6/mo · $39/yr; XVideo One $5/mo · $29/yr), while ClipDeck, KoeNote and InvoiceKit are one-time purchases ($29 / $49 / $39). The free tier to try is on the Chrome Web Store editions of Link Guard (50 videos scanned, 10 applied per batch) and Notion Clip Pro (20 clips a month); Pro features unlock with a Gumroad licence.</span>
         </p>
       </details>
       <details>
         <summary><span class="ja">Chrome Web Storeに載っているのはどれですか？</span><span class="en">Which ones are on the Chrome Web Store?</span></summary>
         <p>
-          <span class="ja">Link Guard（<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">ストアのページ</a>）とNotion Clip Pro（<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">ストアのページ</a>）が公開中で、無料枠から試せます（Pro機能はGumroadのライセンスで解除）。CommentScope for YouTubeとTweetClean Proは審査枠の関係で審査中、それまではZIP版をお届けしています。XVideo Oneはストアに出す予定がなく、BOOTH・Gumroadでの直販のみです。ClipDeckとKoeNoteはデスクトップアプリなのでストアの対象外です。</span>
-          <span class="en">Link Guard (<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">store page</a>) and Notion Clip Pro (<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">store page</a>) are live, with a free tier (Pro features unlock with a Gumroad licence). CommentScope and TweetClean Pro are in review (a submission-slot limit); until they clear, the ZIP is how you get them. XVideo One is not going to the store — sold directly on BOOTH and Gumroad. ClipDeck and KoeNote are desktop apps, so the store doesn't apply.</span>
+          <span class="ja">Link Guard（<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">ストアのページ</a>）とNotion Clip Pro（<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">ストアのページ</a>）が公開中で、無料枠から試せます（Pro機能はGumroadのライセンスで解除）。CommentScope for YouTubeとTweetClean Proは審査枠の関係で審査中、それまではZIP版をお届けしています。XVideo Oneはストアに出す予定がなく、BOOTH・Gumroadでの直販のみです。ClipDeckとKoeNoteはデスクトップアプリなのでストアの対象外です。InvoiceKitはWordPressプラグインなので、これもストアの対象外です。</span>
+          <span class="en">Link Guard (<a href="https://chromewebstore.google.com/detail/acpjoaadfmjhchnkgipglagefmbnphfa" target="_blank" rel="noopener">store page</a>) and Notion Clip Pro (<a href="https://chromewebstore.google.com/detail/ijpjkejlblhggefjpkhhlllbehboobjf" target="_blank" rel="noopener">store page</a>) are live, with a free tier (Pro features unlock with a Gumroad licence). CommentScope and TweetClean Pro are in review (a submission-slot limit); until they clear, the ZIP is how you get them. XVideo One is not going to the store — sold directly on BOOTH and Gumroad. ClipDeck and KoeNote are desktop apps, so the store doesn't apply. InvoiceKit is a WordPress plugin, so it isn't in the store either.</span>
+        </p>
+      </details>
+      <details>
+        <summary><span class="ja">WooCommerceを使っていないWordPressでも使えますか？</span><span class="en">Does InvoiceKit work without WooCommerce?</span></summary>
+        <p>
+          <span class="ja">いいえ。InvoiceKitはWooCommerceの注文から帳票を作るプラグインで、WooCommerce 8.0以上が前提です。WooCommerceを入れていないサイトでは動きません。ライセンスは1つのWordPressサイト分で、マルチサイトは1サイトにつき1本必要です。</span>
+          <span class="en">No. InvoiceKit builds documents from WooCommerce orders and needs WooCommerce 8.0+. It does nothing on a site without WooCommerce. The licence covers one WordPress site; a multisite network needs one per site.</span>
         </p>
       </details>
       <details>
@@ -1214,8 +1310,8 @@
       <details>
         <summary><span class="ja">データはどこかに送られますか？</span><span class="en">Where does my data go?</span></summary>
         <p>
-          <span class="ja">当方のサーバーには何も送られません。送信先は、Notion Clip ProのNotion API、各ツールが使うサイト（YouTube / X）への通常のリクエスト、Gumroad版のライセンス確認、KoeNoteでOpenAIエンジンを選んだ場合のOpenAIだけです。広告・解析・トラッキングはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>に書いています。</span>
-          <span class="en">Nothing reaches a server of ours. The only destinations are the Notion API (Notion Clip Pro), the sites the tools work on (YouTube, X) using your existing session, Gumroad for licence checks in the subscription editions, and OpenAI if you choose that engine in KoeNote. No ads, no analytics, no tracking. The <a href="privacy.html">privacy policy</a> has the full list.</span>
+          <span class="ja">当方のサーバーには何も送られません。送信先は、Notion Clip ProのNotion API、各ツールが使うサイト（YouTube / X）への通常のリクエスト、Gumroad版のライセンス確認、KoeNoteでOpenAIエンジンを選んだ場合のOpenAIだけです。InvoiceKitも、ライセンス確認以外にはどこにも送りません（BOOTH版は外部リクエストなし）。広告・解析・トラッキングはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>に書いています。</span>
+          <span class="en">Nothing reaches a server of ours. The only destinations are the Notion API (Notion Clip Pro), the sites the tools work on (YouTube, X) using your existing session, Gumroad for licence checks in the subscription editions, and OpenAI if you choose that engine in KoeNote. InvoiceKit adds nothing beyond its licence check (its BOOTH edition makes no external requests). No ads, no analytics, no tracking. The <a href="privacy.html">privacy policy</a> has the full list.</span>
         </p>
       </details>
       <details>
@@ -1283,6 +1379,7 @@
           <li><a href="#xvideo-one">XVideo One</a></li>
           <li><a href="#clipdeck">ClipDeck</a></li>
           <li><a href="#koenote">KoeNote</a></li>
+          <li><a href="#invoicekit">InvoiceKit</a></li>
         </ul>
       </div>
       <div>
@@ -1299,8 +1396,8 @@
       </div>
     </div>
     <p class="disclaimer">
-      <span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro / XVideo One / ClipDeck / KoeNote は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。掲載内容は予告なく変更されることがあります。</span>
-      <span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One, ClipDeck and KoeNote are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp. Details may change without notice.</span>
+      <span class="ja">Link Guard / Notion Clip Pro / CommentScope for YouTube / TweetClean Pro / XVideo One / ClipDeck / KoeNote / InvoiceKit は独立した製品です。YouTube・Google・Notion Labs, Inc.・X Corp. とは提携・承認・後援の関係にありません。InvoiceKitは、WooCommerce・WordPress Foundation・Automattic とも関係のない独立した製品です。掲載内容は予告なく変更されることがあります。</span>
+      <span class="en">Link Guard, Notion Clip Pro, CommentScope for YouTube, TweetClean Pro, XVideo One, ClipDeck, KoeNote and InvoiceKit are independent products, not affiliated with, endorsed by or sponsored by YouTube, Google, Notion Labs, Inc. or X Corp. InvoiceKit is likewise independent of WooCommerce, the WordPress Foundation and Automattic. Details may change without notice.</span>
       <br><span class="ja">© 2026 PocketKit</span><span class="en">© 2026 PocketKit</span>
     </p>
   </div>
@@ -1310,10 +1407,10 @@
   /* -------------------------------------------------------------------
      Language
      ---------------------------------------------------------------- */
-  var JA_TITLE = 'PocketKit — ブラウザとPCの中で終わる、7つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本）';
-  var EN_TITLE = 'PocketKit — seven small tools that finish on your own machine';
-  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。';
-  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup, save X videos in one click — five Chrome extensions — plus ClipDeck (clip video, keep the subtitles) and KoeNote (Japanese transcription and minutes), two desktop apps. No server, no account. Buy once on BOOTH; Link Guard and Notion Clip Pro are also live on the Chrome Web Store.';
+  var JA_TITLE = 'PocketKit — ブラウザとPCの中で終わる、8つの小さな道具（Chrome拡張5本＋デスクトップアプリ2本＋WordPressプラグイン1本）';
+  var EN_TITLE = 'PocketKit — eight small tools that finish on your own machine';
+  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）のデスクトップアプリ2本、WooCommerceの注文から適格請求書・納品書・領収書を出すWordPressプラグイン（InvoiceKit）。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。';
+  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup, save X videos in one click — five Chrome extensions — plus ClipDeck (clip video, keep the subtitles) and KoeNote (Japanese transcription and minutes), two desktop apps, and InvoiceKit (qualified Japanese invoices from WooCommerce orders), a WordPress plugin. No server, no account. Buy once on BOOTH; Link Guard and Notion Clip Pro are also live on the Chrome Web Store.';
 
   function setLang(lang, remember) {
     lang = (lang === 'en') ? 'en' : 'ja';
@@ -1346,7 +1443,7 @@
 
   /* -------------------------------------------------------------------
      Gumroad links.
-     All seven Gumroad products are live (last published 2026-11-29), so
+     All eight Gumroad products are live (last published 2026-11-30), so
      the buttons link straight through and the "準備中" tags stay hidden.
      Set it to false if a product is ever unpublished: the buttons stop
      navigating and the tags come back.
