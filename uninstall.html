@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketKit — アンインストールの理由をひとつだけ</title>
+<meta name="description" content="PocketKit のツールを外した理由をひとつ選んでください。自由記述はメールで送れます。計測タグもCookieもありません。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #0d0e12;
+    --ink-2: #2f323b;
+    --muted: #6b7080;
+    --line: #e6e7ee;
+    --line-2: #f0f1f5;
+    --bg: #fafafb;
+    --card: #ffffff;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(13,14,18,.05), 0 14px 40px rgba(13,14,18,.06);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  ::selection { background: var(--ink); color: #fff; }
+
+  /* language: every string is a .ja / .en pair */
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 22px; }
+
+  header.top { border-bottom: 1px solid var(--line); background: rgba(250,250,251,.9); }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; letter-spacing: -.02em; }
+  .mark {
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12); color: #ffcd6e; font-size: 15px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .langs { display: flex; gap: 4px; }
+  .langs button {
+    font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer;
+  }
+  .langs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  main { padding: 40px 0 56px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h1 { font-size: 27px; line-height: 1.25; letter-spacing: -.03em; margin: 0 0 12px; }
+  .lede { color: var(--ink-2); margin: 0 0 8px; }
+  .lede.small { font-size: 14.5px; color: var(--muted); }
+
+  form { margin-top: 26px; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend {
+    font-weight: 700; font-size: 15px; padding: 0; margin-bottom: 10px;
+  }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; transition: border-color .12s ease, background .12s ease;
+  }
+  .opt:hover { border-color: #cfd2dc; }
+  .opt input { margin: 4px 0 0; accent-color: var(--ink); flex: none; }
+  .opt input:checked + span { font-weight: 600; }
+  .opt:has(input:checked) { border-color: var(--ink); background: #fff; }
+
+  .free { display: block; margin: 22px 0 8px; font-weight: 700; font-size: 15px; }
+  .free small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  textarea {
+    width: 100%; min-height: 116px; resize: vertical;
+    font: inherit; font-size: 15px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  textarea:focus { outline: 2px solid #e5e7f2; border-color: var(--ink); }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 12px;
+    border: 1px solid transparent; transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #23262e; }
+  .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: #cfd2dc; }
+
+  .fine { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+  .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+  .app-line { margin: 0 0 14px; font-size: 14px; color: var(--ink-2); }
+  .app-line b { font-weight: 700; }
+
+  footer { border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--muted); }
+  @media (max-width: 520px) {
+    h1 { font-size: 23px; }
+    main { padding: 28px 0 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="https://linkguard-tools.github.io/">
+      <span class="mark" aria-hidden="true">PK</span>
+      <span>PocketKit</span>
+    </a>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="eyebrow">
+    <span class="ja">アンインストールのあとで</span>
+    <span class="en">After uninstalling</span>
+  </p>
+  <h1>
+    <span class="ja">外した理由を、ひとつだけ教えてください</span>
+    <span class="en">One question: why did you remove it?</span>
+  </h1>
+  <p class="lede">
+    <span class="ja">短い答えが、次の版をましにします。この画面には計測タグもCookieもなく、何も自動では送られません。</span>
+    <span class="en">A short answer makes the next version better. There are no analytics and no cookies on this page, and nothing is sent by itself.</span>
+  </p>
+  <p class="app-line" id="appLine" hidden>
+    <span class="ja">対象のツール：<b id="appNameJa"></b></span>
+    <span class="en">Tool: <b id="appNameEn"></b></span>
+  </p>
+
+  <form id="survey" novalidate>
+    <fieldset>
+      <legend>
+        <span class="ja">いちばん近いものはどれですか</span>
+        <span class="en">Which is closest?</span>
+      </legend>
+      <div class="opts">
+        <label class="opt">
+          <input type="radio" name="reason" value="not-enough-use">
+          <span><span class="ja">あまり使わなかった・入れたまま忘れていた</span><span class="en">I didn't use it enough / forgot it was there</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="missing-feature">
+          <span><span class="ja">欲しかった機能がなかった</span><span class="en">It didn't do what I needed</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="hard-setup">
+          <span><span class="ja">設定が分かりにくかった</span><span class="en">Setting it up was confusing</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="hit-limit">
+          <span><span class="ja">無料の上限に当たって、続けられなかった</span><span class="en">I hit the free limit and couldn't go on</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="broken-page">
+          <span><span class="ja">ページが重くなった・表示が崩れた</span><span class="en">It slowed a page down or broke the layout</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="not-what-expected">
+          <span><span class="ja">思っていたものと違った</span><span class="en">It wasn't what I expected</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="reason" value="other">
+          <span><span class="ja">その他</span><span class="en">Something else</span></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <label class="free" for="note">
+      <span class="ja">よければ、もう少しだけ</span>
+      <span class="en">If you have a moment, tell us more</span>
+      <small>
+        <span class="ja">任意です。メールで送るかどうかは、次のボタンを押したときだけ決まります。800字まで。</span>
+        <span class="en">Optional. Nothing leaves until you press the button — it opens your own mail app. 800 characters.</span>
+      </small>
+    </label>
+    <textarea id="note" maxlength="800" spellcheck="false" placeholder=""></textarea>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="send" href="mailto:pocketkit.support@gmail.com?subject=PocketKit%20uninstall%20%E2%80%94%20feedback">
+        <span class="ja">メールで送る</span>
+        <span class="en">Send by email</span>
+      </a>
+      <a class="btn btn-ghost" href="https://linkguard-tools.github.io/">
+        <span class="ja">ツール一覧へ戻る</span>
+        <span class="en">Back to the tools</span>
+      </a>
+    </div>
+
+    <p class="fine">
+      <span class="ja">送信先は <b>pocketkit.support@gmail.com</b> だけです。返信が要るときは本文に連絡先を書いてください。書かなければ、こちらから連絡することはありません。</span>
+      <span class="en">The only recipient is <b>pocketkit.support@gmail.com</b>. Add a reply address in the message if you would like an answer — otherwise we won't be able to write back.</span>
+    </p>
+    <p class="note">
+      <span class="ja">アプリ内のデータは、アンインストールでこの端末から消えています。こちらのサーバーには何も残っていません。</span>
+      <span class="en">Anything the tool stored lived in your browser and went with the uninstall. We keep no copy on any server.</span>
+    </p>
+  </form>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="ja">© 2026 PocketKit</span><span class="en">© 2026 PocketKit</span>
+    <br>
+    <span class="ja">このページはアンインストール後の任意のフィードバック用です。外部のスクリプト・フォント・画像は読み込んでいません。</span>
+    <span class="en">This page is optional feedback after an uninstall. It loads no external scripts, fonts or images.</span>
+  </div>
+</footer>
+
+<script>
+  /* ---------------------------------------------------------------- i18n */
+  var JA_TITLE = 'PocketKit — アンインストールの理由をひとつだけ';
+  var EN_TITLE = 'PocketKit — one question about your uninstall';
+  var JA_DESC = 'PocketKit のツールを外した理由をひとつ選んでください。自由記述はメールで送れます。計測タグもCookieもありません。';
+  var EN_DESC = 'Tell us the one reason you removed a PocketKit tool. Free text goes by email if you choose to send it. No analytics, no cookies.';
+  var TO = 'pocketkit.support@gmail.com';
+
+  /* The uninstall URL can name the product, e.g. uninstall.html?app=notion-clip-pro
+     — that way the visitor is not asked a second question. */
+  var APPS = {
+    'link-guard': { ja: 'Link Guard', en: 'Link Guard' },
+    'notion-clip-pro': { ja: 'Notion Clip Pro', en: 'Notion Clip Pro' },
+    'commentscope': { ja: 'CommentScope for YouTube', en: 'CommentScope for YouTube' },
+    'tweetclean': { ja: 'TweetClean Pro', en: 'TweetClean Pro' },
+    'xvideo-one': { ja: 'XVideo One', en: 'XVideo One' },
+    'clipdeck': { ja: 'ClipDeck', en: 'ClipDeck' },
+    'koenote': { ja: 'KoeNote', en: 'KoeNote' },
+    'invoicekit': { ja: 'InvoiceKit', en: 'InvoiceKit' },
+    'notion-export-rescue': { ja: 'Notion Export Rescue', en: 'Notion Export Rescue' }
+  };
+
+  var REASONS = {
+    'not-enough-use': { ja: 'あまり使わなかった', en: "didn't use it enough" },
+    'missing-feature': { ja: '欲しかった機能がなかった', en: "didn't do what I needed" },
+    'hard-setup': { ja: '設定が分かりにくかった', en: 'setup was confusing' },
+    'hit-limit': { ja: '無料の上限に当たった', en: 'hit the free limit' },
+    'broken-page': { ja: 'ページが重くなった・崩れた', en: 'slowed a page down or broke it' },
+    'not-what-expected': { ja: '思っていたものと違った', en: "wasn't what I expected" },
+    'other': { ja: 'その他', en: 'something else' }
+  };
+
+  var appKey = '';
+  var app = null;
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function setLang(next, remember) {
+    var value = next === 'en' ? 'en' : 'ja';
+    document.documentElement.lang = value;
+    document.title = value === 'en' ? EN_TITLE : JA_TITLE;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', value === 'en' ? EN_DESC : JA_DESC);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === value));
+    }
+    if (remember) {
+      try { localStorage.setItem('lg-lang', value); } catch (error) { /* private mode */ }
+    }
+    describePlaceholder();
+    buildMail();
+  }
+
+  function describePlaceholder() {
+    var box = document.getElementById('note');
+    if (!box) return;
+    box.setAttribute('placeholder', lang() === 'en'
+      ? 'What were you trying to do when it got in the way?'
+      : 'どんなことをしようとして、どこで困りましたか。');
+  }
+
+  function buildMail() {
+    var current = lang();
+    var picked = document.querySelector('input[name="reason"]:checked');
+    var key = picked ? picked.value : '';
+    var reason = key && REASONS[key] ? REASONS[key][current] : (current === 'en' ? '(no reason chosen)' : '（未選択）');
+    var product = app ? app[current] : (current === 'en' ? '(not specified)' : '（指定なし）');
+    var text = document.getElementById('note').value.slice(0, 800).trim();
+
+    var subject = current === 'en'
+      ? 'PocketKit uninstall — ' + product + ' — ' + reason
+      : 'PocketKit アンインストール — ' + product + ' — ' + reason;
+    var body = [
+      (current === 'en' ? 'Tool: ' : 'ツール: ') + product,
+      (current === 'en' ? 'Reason: ' : '理由: ') + reason,
+      '',
+      (current === 'en' ? 'What happened:' : '状況:'),
+      text || (current === 'en' ? '(nothing written)' : '（記入なし）'),
+      '',
+      (current === 'en' ? '— sent from the PocketKit uninstall page' : '— PocketKit のアンインストールページから')
+    ].join('\n');
+
+    document.getElementById('send').setAttribute(
+      'href',
+      'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+    );
+
+    /* the app line is only worth showing when the URL named the tool */
+    var line = document.getElementById('appLine');
+    if (app) {
+      document.getElementById('appNameJa').textContent = app.ja;
+      document.getElementById('appNameEn').textContent = app.en;
+      line.hidden = false;
+    } else {
+      line.hidden = true;
+    }
+  }
+
+  (function init() {
+    var params = new URLSearchParams(location.search);
+    var raw = (params.get('app') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    appKey = raw && APPS[raw] ? raw : '';
+    app = appKey ? APPS[appKey] : null;
+
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (error) { /* private mode */ }
+    var fromUrl = params.get('lang');
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener('click', function () {
+        setLang(this.getAttribute('data-lang'), true);
+      });
+    }
+
+    var reasons = document.querySelectorAll('input[name="reason"]');
+    for (var j = 0; j < reasons.length; j += 1) {
+      reasons[j].addEventListener('change', buildMail);
+    }
+    document.getElementById('note').addEventListener('input', buildMail);
+    buildMail();
+  })();
+</script>
+
+</body>
+</html>
