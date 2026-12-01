@@ -235,6 +235,10 @@
     background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 11px 13px;
   }
   .honest b { color: var(--ink-2); font-weight: 600; }
+  .honest.hard-limit {
+    background: #fffaf3; border-color: #f4e3c8;
+  }
+  .honest.hard-limit b { color: #8a5a12; }
 
   .buy {
     border: 1px solid var(--line); border-radius: 16px; background: #fcfcfe;
@@ -626,8 +630,8 @@
             <p class="product-cat"><span class="ja">Chrome拡張 ／ Notion ／ Webクリップ</span><span class="en">Chrome extension · Notion · web clipping</span></p>
             <h3>Notion Clip Pro</h3>
             <p class="product-tag">
-              <span class="ja">本文が抜けない、Notionクリッパー。</span>
-              <span class="en">A clipper that keeps the whole article.</span>
+              <span class="ja">公式クリッパーで消える本文・コード・表を、そのままNotionのブロックに。</span>
+              <span class="en">The official clipper drops the body, the code and the tables. This one keeps them.</span>
             </p>
           </div>
         </div>
@@ -647,6 +651,11 @@
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
               <span class="ja">ログインが必要なページ、PDF、chrome:// のページは保存できません。1ページあたり1,500ブロックで区切ります。NotionのトークンはあなたのChromeに保存され、送信先はNotion APIだけです。</span>
               <span class="en">Login-gated pages, PDFs and chrome:// pages can't be clipped. One page is capped at 1,500 blocks. Your Notion token stays in your browser; the only destination is the Notion API.</span>
+            </p>
+            <p class="honest hard-limit">
+              <b><span class="ja">Notion無料プランの上限にご注意：</span><span class="en">Before you start — Notion's Free plan:</span></b>
+              <span class="ja">Notionの無料プランは<b>生涯5,000ブロック</b>が上限です（2026年12月時点の仕様）。ブロックは削除してもゴミ箱を空にしても戻らず、クリップやAPIで追加した分も消費するため、記事を十数本保存すると上限に達します。無料プランの人は、まず数記事で試してみてください。なお、1ページ1,500ブロックの上限は制限ではなく、1つの重いページがワークスペースを食いつぶさないための安全弁です。</span>
+              <span class="en">Notion's Free plan is capped at <b>5,000 blocks for life</b> (as of December 2026). Deleting blocks does not give them back, even after emptying the trash, and blocks added by clipping or through the API count too — so a dozen or so saved articles reach the limit. On the Free plan, try a few articles first. The 1,500-block cap per page is not a restriction but a safety valve: it stops one heavy page from eating the workspace.</span>
             </p>
           </div>
           <aside class="buy">
