@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PocketKit — ブラウザとPCの中で終わる、10の小さな道具（Chrome拡張5本＋デスクトップアプリ4本＋WordPressプラグイン1本）</title>
-<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）・SRT字幕の一括整形（SubStyle）・Notionのエクスポートを整ったMarkdownに変換する（Notion Export Rescue）デスクトップアプリ4本、WooCommerceの注文から適格請求書・納品書・領収書を発行するWordPressプラグイン（InvoiceKit）。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。動画づくり4点セット（¥11,980）もBOOTHで販売中。">
+<meta name="description" content="YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）・SRT字幕の一括整形（SubStyle）・Notionのエクスポートを整ったMarkdownに変換する（Notion Export Rescue）デスクトップアプリ4本、WooCommerceの注文から適格請求書・納品書・領収書を発行するWordPressプラグイン（InvoiceKit）。10本とも100%ローカル完結（当方の外部サーバー送信なし・トラッキングなし）、アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。動画づくり4点セット（¥11,980）もBOOTHで販売中。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PocketKit — ブラウザとPCの中で終わる、10の小さな道具">
 <meta property="og:description" content="概要欄のリンク切れ、抜けるクリップ、読めないコメント、消したい過去ポスト、保存したいXの動画。プラス、動画の切り抜きと字幕、録音の文字起こし、読めないSRT字幕の整形、Notionのエクスポートの整理、WooCommerceの注文から出す適格請求書。10の面倒を、あなたの機械の中だけで片づける小さな道具。">
@@ -216,6 +216,23 @@
   .product-cat { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
   .product h3 { font-size: 27px; margin-top: 6px; letter-spacing: -0.035em; }
   .product-tag { margin-top: 6px; font-size: 17px; color: var(--ink-2); font-weight: 500; }
+  .local-first {
+    margin-top: 10px; display: flex; align-items: baseline; gap: 8px;
+    font-size: 13.2px; color: #12803f; background: #eef9f2;
+    border: 1px solid #d6efdf; border-radius: 10px; padding: 8px 12px;
+    line-height: 1.55;
+  }
+  .local-first b { color: #0f6b36; font-weight: 700; }
+  @media (max-width: 860px) { .local-first { flex-wrap: wrap; } }
+  .differentiator {
+    margin-top: 14px; font-size: 13.6px; color: #26356b; line-height: 1.65;
+    background: #f2f5ff; border: 1px solid #dde5ff; border-left: 3px solid #4f46e5;
+    border-radius: 10px; padding: 11px 13px;
+  }
+  .differentiator b { color: #1f2a5a; font-weight: 600; }
+  .honest ul.limit-list { margin: 8px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; }
+  .honest ul.limit-list li { font-size: 12.8px; color: var(--ink-2); }
+  .honest p + p { margin-top: 8px; }
 
   .product-body {
     display: grid; grid-template-columns: 1.25fr .75fr; gap: 34px;
@@ -445,8 +462,8 @@
         <span class="en">Ten small tools that<br><span class="thin">finish on your own machine.</span></span>
       </h1>
       <p class="hero-lead">
-        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。保存したいXの動画。さらに、動画の切り抜き、録音の文字起こし、行頭に句読点が来る読めないSRT字幕の整形、Notionのエクスポートの整理、そしてWooCommerceの注文から出す適格請求書。毎週のように発生して、毎回手で片づけている10の作業を、いま使っているChromeと、あなたのPCの中だけで終わらせます。アカウント登録も、当方のサーバーもありません。</span>
-        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. A video you want to keep. Then the same chores again in video, audio, captions and shop paperwork: cutting a clip, writing subtitles, tidying an SRT whose lines start with commas, turning a recording into text, turning a Notion export into a vault you can open, turning a WooCommerce order into a Japanese qualified invoice. Ten extensions, apps and plugins that finish each one inside the Chrome and the computer you already use — no account of ours, no server of ours.</span>
+        <span class="ja">概要欄のリンク切れ。本文が抜けるクリップ。読めないコメント4,000件。消したい過去ポスト。保存したいXの動画。さらに、動画の切り抜き、録音の文字起こし、行頭に句読点が来る読めないSRT字幕の整形、Notionのエクスポートの整理、そしてWooCommerceの注文から出す適格請求書。毎週のように発生して、毎回手で片づけている10の作業を、いま使っているChromeと、あなたのPCの中だけで終わらせます。10本とも100%ローカル完結 — 当方の外部サーバー送信なし・トラッキングなし、アカウント登録もありません。</span>
+        <span class="en">A dead link in a two-year-old description. A Notion clip with the article missing. Four thousand comments you cannot search. Old posts you would rather not leave public. A video you want to keep. Then the same chores again in video, audio, captions and shop paperwork: cutting a clip, writing subtitles, tidying an SRT whose lines start with commas, turning a recording into text, turning a Notion export into a vault you can open, turning a WooCommerce order into a Japanese qualified invoice. Ten extensions, apps and plugins that finish each one inside the Chrome and the computer you already use — 100% local: no server of ours, no tracking, no account.</span>
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://linkguard.booth.pm/" target="_blank" rel="noopener">
@@ -459,7 +476,7 @@
         </a>
       </div>
       <ul class="chips">
-        <li class="chip"><span class="ja">サーバーなし</span><span class="en">No server</span></li>
+        <li class="chip"><span class="ja">100%ローカル完結</span><span class="en">100% local</span></li>
         <li class="chip"><span class="ja">登録なし</span><span class="en">No sign-up</span></li>
         <li class="chip"><span class="ja">Chrome Web Store 2本公開中</span><span class="en">2 live on the Chrome Web Store</span></li>
         <li class="chip"><span class="ja">Windows / macOS</span><span class="en">Windows / macOS</span></li>
@@ -533,8 +550,8 @@
 <div class="promise">
   <div class="wrap promise-inner">
     <div class="promise-item">
-      <b><span class="ja">データは外に出ない</span><span class="en">Your data stays put</span></b>
-      <span><span class="ja">処理も保存も、あなたのChromeとPCの中。</span><span class="en">Processing and storage happen on your machine.</span></span>
+      <b><span class="ja">100%ローカル完結</span><span class="en">100% local</span></b>
+      <span><span class="ja">当方の外部サーバー送信なし・トラッキングなし。処理も保存も、あなたのChromeとPCの中。</span><span class="en">No server of ours, no tracking: processing and storage happen on your machine.</span></span>
     </div>
     <div class="promise-item">
       <b><span class="ja">操作は止められる</span><span class="en">Every run can be stopped</span></b>
@@ -578,6 +595,10 @@
             <p class="product-tag">
               <span class="ja">概要欄のリンク切れを、チャンネルごと直す。</span>
               <span class="en">Bulk find &amp; replace across every description.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。リンクの確認は、あなたのブラウザから各URLへ直接アクセスするだけです。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. Link checks are plain requests from your browser to each URL.</span>
             </p>
           </div>
         </div>
@@ -640,8 +661,12 @@
             <p class="product-cat"><span class="ja">Chrome拡張 ／ Notion ／ Webクリップ</span><span class="en">Chrome extension · Notion · web clipping</span></p>
             <h3>Notion Clip Pro</h3>
             <p class="product-tag">
-              <span class="ja">公式クリッパーで消える本文・コード・表を、そのままNotionのブロックに。</span>
-              <span class="en">The official clipper drops the body, the code and the tables. This one keeps them.</span>
+              <span class="ja">本文も、コードの言語も、画像も、本物のNotionブロックとして。</span>
+              <span class="en">The body, the code's language, the images — as real Notion blocks.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。記事の解析はChromeの中で、保存先はあなた自身のNotionワークスペースだけです。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The page is parsed in Chrome, and the only destination is your own Notion workspace.</span>
             </p>
           </div>
         </div>
@@ -652,21 +677,33 @@
               <span class="en">The official Notion Web Clipper has been dropping article text since mid-2026: headings arrive, paragraphs don't, code blocks fall apart, images go missing. The more you save, the more unreadable inventory you keep.</span>
             </p>
             <ul class="feats">
-              <li><span class="ja">見出し・箇条書き・引用・コード（言語名つき）・表・画像・リンクを、Notionのブロックとして再現</span><span class="en">Headings, lists, quotes, code (with its language), tables, images and links saved as real Notion blocks — not a wall of text.</span></li>
+              <li><span class="ja">見出し・箇条書き・引用・コード（言語名つき）・表・画像・リンクを、ただのテキストではなく<b>本物のNotionブロック</b>として再現。あとからNotion上で見出し階層・コードの言語・表の列がそのまま使える</span><span class="en">Headings, lists, quotes, code (with its language), tables, images and links arrive as <b>real Notion blocks</b> — not one wall of text — so the heading levels, code language and table columns still work inside Notion.</span></li>
               <li><span class="ja">ナビ、広告、シェアボタン、コメント欄、関連記事は保存前に自動で除去</span><span class="en">Navigation, ads, share bars, comments and related-post boxes are removed before saving.</span></li>
-              <li><span class="ja">Notionを開かずに、タイトル・URL・日付・サイト名・タグまで入れて保存</span><span class="en">Saves without opening Notion, with title, URL, date, site and tags already filled in.</span></li>
+              <li><span class="ja">保存先データベースのプロパティ（タイトル・URL・日付・サイト名・タグ）まで埋めて、Notionを開かずに保存</span><span class="en">Fills the database properties too — title, URL, date, site and tags — and saves without opening Notion.</span></li>
               <li><span class="ja">同じURLの二重保存を防ぎ、途中で失敗したクリップはページを増やさず再試行</span><span class="en">Skips duplicates, and retries a failed clip without creating a second page.</span></li>
             </ul>
+            <p class="differentiator">
+              <span class="ja"><b>表だけをCSVやスプレッドシートに落とす道具は、ほかにもあります。</b>この商品が狙うのはそこではなく、記事を「1年後に読み返せる形」でNotionに置くこと。だから本文だけでなく、見出しの階層・コードの言語・画像・データベースのプロパティまで、Notion側の構造として残します。保存したあとにNotion上で並べ替え・検索・フィルタができる状態で入る、ということです。</span>
+              <span class="en"><b>Plenty of tools will drop a table into CSV or a spreadsheet.</b> This one is not aiming at that: it puts the article into Notion in a shape you can still read a year later. So it keeps not just the text but the heading levels, the code language, the images and the database properties as Notion's own structure — which means you can sort, search and filter it inside Notion afterwards.</span>
+            </p>
             <p class="honest">
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
               <span class="ja">ログインが必要なページ、PDF、chrome:// のページは保存できません。1ページあたり1,500ブロックで区切ります。NotionのトークンはあなたのChromeに保存され、送信先はNotion APIだけです。</span>
               <span class="en">Login-gated pages, PDFs and chrome:// pages can't be clipped. One page is capped at 1,500 blocks. Your Notion token stays in your browser; the only destination is the Notion API.</span>
             </p>
-            <p class="honest hard-limit">
-              <b><span class="ja">Notion無料プランの上限にご注意：</span><span class="en">Before you start — Notion's Free plan:</span></b>
-              <span class="ja">Notionの無料プランは<b>生涯5,000ブロック</b>が上限です（2026年12月時点の仕様）。ブロックは削除してもゴミ箱を空にしても戻らず、クリップやAPIで追加した分も消費するため、記事を十数本保存すると上限に達します。無料プランの人は、まず数記事で試してみてください。なお、1ページ1,500ブロックの上限は制限ではなく、1つの重いページがワークスペースを食いつぶさないための安全弁です。</span>
-              <span class="en">Notion's Free plan is capped at <b>5,000 blocks for life</b> (as of December 2026). Deleting blocks does not give them back, even after emptying the trash, and blocks added by clipping or through the API count too — so a dozen or so saved articles reach the limit. On the Free plan, try a few articles first. The 1,500-block cap per page is not a restriction but a safety valve: it stops one heavy page from eating the workspace.</span>
-            </p>
+            <div class="honest hard-limit">
+              <b><span class="ja">Notion無料プランの5,000ブロック上限（公式情報のまとめ）：</span><span class="en">Notion's 5,000-block Free plan limit — what the official help says:</span></b>
+              <span class="ja">Notionの公式ヘルプで2026年12月時点に確認できるのは、次の4点です。</span>
+              <span class="en">As of December 2026, Notion's own help pages say four things:</span>
+              <ul class="limit-list">
+                <li><span class="ja">無料プランは<b>1人で5,000ブロック</b>（2人以上は1,000ブロック、有料プランは無制限）。</span><span class="en">The Free plan allows <b>5,000 blocks for one person</b> (1,000 for two or more; paid plans are unlimited).</span></li>
+                <li><span class="ja">適用が明記されているのは<b>2026年11月23日以降に作成したワークスペース</b>だけ。それ以前に作ったワークスペースにいつから適用されるかは、Notionは公表していません。</span><span class="en">The only date stated is <b>workspaces created on or after 23 November 2026</b>. Notion has not published when — or whether — the limit reaches older workspaces.</span></li>
+                <li><span class="ja">ブロックは<b>削除してもゴミ箱を空にしても減りません</b>。クリッパーやAPIなど接続ツール経由で増やした分もカウントされます。</span><span class="en">Deleting blocks <b>does not give them back</b>, even after emptying the trash, and blocks added by a clipper or through the API count too.</span></li>
+                <li><span class="ja">上限に達しても<b>閲覧・編集・移動・エクスポート・削除は可能</b>。新規追加だけが止まり、3日間の猶予があります。</span><span class="en">At the limit you can still <b>view, edit, move, export and delete</b>; only new blocks stop, with a three-day grace period.</span></li>
+              </ul>
+              <span class="ja">つまり、記事を十数本保存すると上限に達することがあります。無料プランなら、まず数記事で試してください。上限が近づいたら、<a href="#notion-export-rescue">Notion Export Rescue</a>でエクスポートして手元に退避できます（上限後もエクスポートは可能です）。出典：<a href="https://www.notion.com/help/understanding-block-usage" target="_blank" rel="noopener">Understanding block usage</a>／<a href="https://www.notion.com/help/file-storage-limits-in-notion" target="_blank" rel="noopener">File storage limits in Notion</a>。なお、1ページ1,500ブロックの上限は制限ではなく、1つの重いページがワークスペースを食いつぶさないための安全弁です。</span>
+              <span class="en">So a dozen or so saved articles can reach the limit: on the Free plan, try a few first. When you get close, export with <a href="#notion-export-rescue">Notion Export Rescue</a> and keep a copy on your machine (exporting still works after the limit). Sources: <a href="https://www.notion.com/help/understanding-block-usage" target="_blank" rel="noopener">Understanding block usage</a> / <a href="https://www.notion.com/help/file-storage-limits-in-notion" target="_blank" rel="noopener">File storage limits in Notion</a>. The 1,500-block cap per page is not a restriction but a safety valve: it stops one heavy page from eating the workspace.</span>
+            </div>
           </div>
           <aside class="buy">
             <p class="store-state"><span class="badge badge-live"><span class="ja">Chrome Web Store 公開中</span><span class="en">Live on the Chrome Web Store</span></span></p>
@@ -711,6 +748,10 @@
             <p class="product-tag">
               <span class="ja">4,000件のコメントを、検索できるデータに。</span>
               <span class="en">Turn a comment pile into something you can search.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。取得から検索・CSV書き出しまでChromeの中で完結し、通信先はYouTubeだけです。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. Fetching, searching and CSV export all happen in Chrome, and the only destination is YouTube.</span>
             </p>
           </div>
         </div>
@@ -773,6 +814,10 @@
               <span class="ja">過去ポストを、条件で選んで、バックアップしてから消す。</span>
               <span class="en">Delete old posts by condition, with a backup first.</span>
             </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。通信先はXだけで、削除計画もバックアップもChromeの中に保存します。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The only destination is X; plans and backups stay inside Chrome.</span>
+            </p>
           </div>
         </div>
         <div class="product-body">
@@ -833,6 +878,10 @@
             <p class="product-tag">
               <span class="ja">Xの動画ポストに、保存ボタンを。</span>
               <span class="en">A save button on every video post.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。動画ファイルはX（video.twimg.com）から直接ダウンロードフォルダへ。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The file goes straight from X (video.twimg.com) to your downloads folder.</span>
             </p>
           </div>
         </div>
@@ -895,6 +944,10 @@
               <span class="ja">リンクを貼って、範囲を決めて、字幕まで。</span>
               <span class="en">Paste a link, mark the range, keep the subtitles.</span>
             </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。解析も切り抜きも字幕の切り出しもPCの中で、動画はどこにもアップロードしません。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. Analysis, cutting and subtitle handling all run on your PC; nothing is uploaded.</span>
+            </p>
           </div>
         </div>
         <div class="product-body">
@@ -955,6 +1008,10 @@
             <p class="product-tag">
               <span class="ja">録音を放り込むだけで、文字起こし・SRT字幕・議事録まで。</span>
               <span class="en">Drop in a recording; get text, SRT and minutes.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。音声はPCの外に出しません（OpenAIエンジンを自分で選んだ場合を除く）。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The audio never leaves your PC (unless you choose the OpenAI engine yourself).</span>
             </p>
           </div>
         </div>
@@ -1017,6 +1074,10 @@
               <span class="ja">注文画面のボタンひとつで、適格請求書・納品書・領収書。</span>
               <span class="en">Qualified invoices, delivery notes and receipts from the order screen.</span>
             </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。あなたのWordPressサイトの中で完結し、注文データを外部SaaSに渡しません。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. It runs inside your own WordPress site; order data never goes to an external SaaS.</span>
+            </p>
           </div>
         </div>
         <div class="product-body">
@@ -1077,6 +1138,10 @@
               <span class="ja">Notionのエクスポートを、Obsidianで開けるMarkdownに。</span>
               <span class="en">Your Notion export, turned into a vault Obsidian can open.</span>
             </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。エクスポートの解析も変換もPCの中。Notionへのログインもアップロードもありません。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The export is read and converted on your PC; no Notion login, no upload.</span>
+            </p>
           </div>
         </div>
         <div class="product-body">
@@ -1135,6 +1200,10 @@
             <p class="product-tag">
               <span class="ja">読めないSRT字幕を、一括で整える。タイミングはそのまま。</span>
               <span class="en">Tidy an unreadable SRT in one pass — timing untouched.</span>
+            </p>
+            <p class="local-first">
+              <span class="ja"><b>100%ローカル完結</b> 当方の外部サーバー送信なし・トラッキングなし。字幕ファイルはPCの中だけで読み書きし、アップロードはありません。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. Subtitle files are read and written on your PC only; nothing is uploaded.</span>
             </p>
           </div>
         </div>
@@ -1484,6 +1553,13 @@
         </p>
       </details>
       <details>
+        <summary><span class="ja">Notionの無料プランの5,000ブロック上限は、いつから適用されますか？</span><span class="en">When does Notion's 5,000-block Free plan limit apply?</span></summary>
+        <p>
+          <span class="ja">2026年12月3日時点でNotionの公式ヘルプに書かれているのは、「<b>2026年11月23日以降に作成したワークスペースなら、無料プランの制限が適用されることがある</b>」という一文だけです。それ以前に作ったワークスペースにいつから適用されるか（そもそも適用されるのか）は公表されていません。あわせて公式に確認できるのは、無料プランは1人で5,000ブロック・2人以上で1,000ブロック（有料は無制限）、ブロックは削除してもゴミ箱を空にしても減らない、クリッパーやAPIなど接続ツール経由の追加もカウントされる、上限に達しても閲覧・編集・移動・エクスポート・削除はできる（新規追加だけが止まり3日間の猶予がある）、の4点です。上限が近づいたら<a href="#notion-export-rescue">Notion Export Rescue</a>でエクスポートしておくと安全です（上限後もエクスポートは可能です）。出典：<a href="https://www.notion.com/help/understanding-block-usage" target="_blank" rel="noopener">Understanding block usage</a>／<a href="https://www.notion.com/help/file-storage-limits-in-notion" target="_blank" rel="noopener">File storage limits in Notion</a>。</span>
+          <span class="en">As of 3 December 2026, the only dated statement in Notion's official help is that “<b>if you created your Notion workspace after November 23, 2026, free plan limits may apply</b>.” When — or whether — the limit reaches older workspaces has not been published. The help also confirms four things: the Free plan allows 5,000 blocks for one person (1,000 for two or more; paid plans are unlimited); deleted blocks never come back, even after emptying the trash; blocks added by a clipper or through the API count too; and at the limit you can still view, edit, move, export and delete, with new blocks stopped and a three-day grace period. When you get close, exporting with <a href="#notion-export-rescue">Notion Export Rescue</a> keeps a copy on your machine (exporting still works after the limit). Sources: <a href="https://www.notion.com/help/understanding-block-usage" target="_blank" rel="noopener">Understanding block usage</a> / <a href="https://www.notion.com/help/file-storage-limits-in-notion" target="_blank" rel="noopener">File storage limits in Notion</a>.</span>
+        </p>
+      </details>
+      <details>
         <summary><span class="ja">動かないときは？</span><span class="en">What if it doesn't work?</span></summary>
         <p>
           <span class="ja">サポート（pocketkit.support@gmail.com）までご連絡ください。商品名、OSとChromeのバージョン、症状（止まった場合は画面に出たエラー文）を添えていただけると早く解決できます。</span>
@@ -1580,8 +1656,8 @@
      ---------------------------------------------------------------- */
   var JA_TITLE = 'PocketKit — ブラウザとPCの中で終わる、10の小さな道具（Chrome拡張5本＋デスクトップアプリ4本＋WordPressプラグイン1本）';
   var EN_TITLE = 'PocketKit — ten small tools that finish on your own machine';
-  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）・SRT字幕の一括整形（SubStyle）・Notionのエクスポートの変換（Notion Export Rescue）のデスクトップアプリ4本、WooCommerceの注文から適格請求書・納品書・領収書を出すWordPressプラグイン（InvoiceKit）。サーバーなし・アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。';
-  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup, save X videos in one click — five Chrome extensions — plus ClipDeck (clip video, keep the subtitles), KoeNote (Japanese transcription and minutes), SubStyle (tidy SRT subtitles without touching timing) and Notion Export Rescue, four desktop apps, and InvoiceKit (qualified Japanese invoices from WooCommerce orders), a WordPress plugin. No server, no account. Buy once on BOOTH; Link Guard and Notion Clip Pro are also live on the Chrome Web Store.';
+  var JA_DESC  = 'YouTube概要欄の一括置換、本文が抜けないNotionクリッパー、YouTubeコメントの全件検索・CSV出力、Xの過去ポスト一括削除、X動画のワンクリック保存のChrome拡張5本と、動画の切り抜き＋字幕（ClipDeck）・日本語の文字起こしと議事録（KoeNote）・SRT字幕の一括整形（SubStyle）・Notionのエクスポートの変換（Notion Export Rescue）のデスクトップアプリ4本、WooCommerceの注文から適格請求書・納品書・領収書を出すWordPressプラグイン（InvoiceKit）。10本とも100%ローカル完結（当方の外部サーバー送信なし・トラッキングなし）、アカウント不要。BOOTHは買い切り、Link GuardとNotion Clip ProはChrome Web Storeでも公開中。';
+  var EN_DESC  = 'Bulk-fix YouTube descriptions, clip whole articles into Notion, search and export every YouTube comment, delete old X posts with a backup, save X videos in one click — five Chrome extensions — plus ClipDeck (clip video, keep the subtitles), KoeNote (Japanese transcription and minutes), SubStyle (tidy SRT subtitles without touching timing) and Notion Export Rescue, four desktop apps, and InvoiceKit (qualified Japanese invoices from WooCommerce orders), a WordPress plugin. All ten are 100% local (no server of ours, no tracking), with no account. Buy once on BOOTH; Link Guard and Notion Clip Pro are also live on the Chrome Web Store.';
 
   function setLang(lang, remember) {
     lang = (lang === 'en') ? 'en' : 'ja';
