@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRT字幕チェッカー — 文字数・CPS・改行をブラウザで一括チェック（アップロードなし） | PocketKit</title>
+<meta name="description" content="SRT / VTT 字幕の行数・文字数・1秒あたりの文字数（CPS）・行頭の句読点・重複・タイミングの重なりを、ブラウザの中だけで一括チェック。ファイルはアップロードされません。登録不要・無料。SubStyleやKotobaProofの前の下読みに。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/srt-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="SRT字幕チェッカー — 文字数・CPS・改行をブラウザで一括チェック（アップロードなし） | PocketKit">
+<meta property="og:description" content="SRT / VTT 字幕の行数・文字数・1秒あたりの文字数（CPS）・行頭の句読点・重複・タイミングの重なりを、ブラウザの中だけで一括チェック。ファイルはアップロードされません。登録不要・無料。SubStyleやKotobaProofの前の下読みに。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/srt-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="SRT subtitle checker — line length, CPS and timing, in your browser | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">12の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">その字幕、本当に<br><span class="thin">読める速さですか。</span></span>
+        <span class="en">Is that subtitle<br><span class="thin">actually readable?</span></span></h1>
+    <p class="lead"><span class="ja">文字起こしや切り抜きツールが吐いたSRTは、動画に載せる前にだいたい直しが要ります。1行が長すぎる、1秒に30文字出ている、行頭に「、」が来る、キューが重なって二重に出る。このページにファイルをドロップすると、そういう「読めない」原因を一覧にして、キューごとの文字数・秒数・CPSを表で出します。ファイルはどこにも送りません。</span>
+        <span class="en">A generated SRT usually needs fixing before it goes on video: lines too long, thirty characters a second, a Japanese comma starting a line, cues that overlap and double up on screen. Drop the file here and this page lists every reason it reads badly, with per-cue characters, duration and CPS in a table. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="cols">
+  <div>
+    <div class="field">
+      <span class="lbl" id="filelbl"><span class="ja">字幕ファイル（.srt / .vtt）</span><span class="en">Subtitle file (.srt / .vtt)</span></span>
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept=".srt,.vtt,text/plain" aria-labelledby="filelbl">
+        <p><span class="ja">ここにドロップ、またはクリックして選択</span><span class="en">Drop a file here, or click to choose one</span></p>
+        <p class="tiny"><span class="ja">UTF-8 / UTF-16 / Shift_JIS を自動判定 · 4MBまで</span><span class="en">Detects UTF-8 / UTF-16 / Shift_JIS · up to 4 MB</span></p>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="input"><span class="ja">または、そのまま貼り付け</span><span class="en">Or paste the subtitle text</span></label>
+      <textarea id="input" spellcheck="false" placeholder="1&#10;00:00:01,000 --&gt; 00:00:03,200&#10;ここに字幕の本文"></textarea>
+    </div>
+    <div class="field">
+      <span class="lbl"><span class="ja">判定の目安</span><span class="en">Your limits</span></span>
+      <div class="optgrid">
+        <label><span class="ja">1秒あたりの文字数（CPS）</span><span class="en">Characters per second</span><input type="number" id="maxCps" value="20" min="5" max="60" step="1"></label>
+        <label><span class="ja">1行の文字数（日本語）</span><span class="en">Line length (Japanese)</span><input type="number" id="maxLineJa" value="20" min="5" max="80" step="1"></label>
+        <label><span class="ja">1行の文字数（英語）</span><span class="en">Line length (English)</span><input type="number" id="maxLineEn" value="42" min="10" max="120" step="1"></label>
+        <label><span class="ja">1キューあたりの行数</span><span class="en">Lines per cue</span><input type="number" id="maxLines" value="2" min="1" max="6" step="1"></label>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-primary" id="run"><span class="ja">チェックする</span><span class="en">Check</span></button>
+      <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルを入れる</span><span class="en">Load sample</span></button>
+      <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+    </div>
+    <p class="status" id="status" role="status"><span class="ja">まだ何も読み込んでいません。</span><span class="en">Nothing loaded yet.</span></p>
+  </div>
+  <div>
+    <div class="stats" id="summary">
+      <div class="stat"><b>—</b><span><span class="ja">キュー数</span><span class="en">cues</span></span></div>
+      <div class="stat"><b>—</b><span><span class="ja">要確認</span><span class="en">to fix</span></span></div>
+      <div class="stat"><b>—</b><span><span class="ja">平均CPS</span><span class="en">avg CPS</span></span></div>
+      <div class="stat"><b>—</b><span><span class="ja">文字数</span><span class="en">characters</span></span></div>
+    </div>
+    <div class="find" id="findings"></div>
+    <div id="tablewrap"></div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn btn-ghost" id="csv" disabled><span class="ja">指摘をCSVで保存</span><span class="en">Export findings as CSV</span></button>
+    </div>
+  </div>
+</div>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">判定は目安です。放送局・配信先の規定（Netflix / 各社の納品基準）ではありません。最終的な可否は、実際の画面で確認してください。0.7秒未満の表示・7秒超の表示・3秒超の空白も参考として出します。</span><span class="en">These limits are guides, not a broadcaster's delivery specification (Netflix or otherwise). Check the final result on screen. Very short cues (under 0.7 s), very long ones (over 7 s) and gaps over 3 s are reported as reference too.</span></p>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">このチェックを、毎回・全件・書き出しまでやるなら。</span><span class="en">When you need this on every file, with the export.</span></h2>
+    <p>
+      <span class="ja">SubStyle（¥2,480）は、タイミングを変えずに字幕を一括整形して、SRT・Shift_JIS SRT・WebVTT・ASS（Premiere Pro / DaVinci Resolve用）で書き出します。KotobaProof（¥4,980）は、翻訳つき字幕の数字・タグ・用語・訳ゆれまで納品前に検査します。どちらも手元のPCの中だけで動きます。</span>
+      <span class="en">SubStyle (¥2,480) tidies subtitles in one pass without touching timing and writes SRT, Shift_JIS SRT, WebVTT or ASS for Premiere Pro and DaVinci Resolve. KotobaProof (¥4,980) checks translated subtitles — numbers, tags, glossary, inconsistencies — before delivery. Both run entirely on your computer.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="../../index.html#substyle"><span class="ja">SubStyle を見る（¥2,480）</span><span class="en">See SubStyle · ¥2,480</span></a>
+      <a class="btn btn-ghost" href="../../index.html#kotobaproof"><span class="ja">KotobaProof を見る（¥4,980）</span><span class="en">See KotobaProof · ¥4,980</span></a>
+    </div>
+    <small><span class="ja">この無料ツールは、有料版の前の下読み用です。判定の基準は放送局・配信先の規定ではなく、読めるかどうかの目安です。</span><span class="en">The free tool is the pre-read before the paid one. Its limits are readability guides, not a broadcaster's delivery specification.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">描画とNotionブロック数の概算</span><span class="en">render and estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+function stNum(v, d) { var n = parseFloat(v); return isFinite(n) ? n : d; }
+function stIsJapanese(s) { return /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/.test(String(s)); }
+function stCharCount(s) { return Array.from(String(s)).length; }
+function stStripBom(s) { return String(s).replace(/^\uFEFF/, ''); }
+
+function stParseTimecode(v) {
+  var s = String(v == null ? '' : v).trim().replace(',', '.');
+  var m = /^(?:(\d+):)?(\d{1,3}):(\d{1,2})(?:\.(\d{1,3}))?$/.exec(s);
+  if (!m) return null;
+  var h = m[1] ? parseInt(m[1], 10) : 0;
+  var mi = parseInt(m[2], 10);
+  var se = parseInt(m[3], 10);
+  var frac = m[4] ? (m[4] + '00').slice(0, 3) : '0';
+  if (se > 59) return null;
+  if (m[1] && mi > 59) return null;
+  return h * 3600 + mi * 60 + se + parseInt(frac, 10) / 1000;
+}
+
+function stFormatTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  var ms = Math.round(sec * 1000);
+  var h = Math.floor(ms / 3600000); ms -= h * 3600000;
+  var m = Math.floor(ms / 60000); ms -= m * 60000;
+  var s = Math.floor(ms / 1000); ms -= s * 1000;
+  function p(n, w) { var t = String(n); while (t.length < w) t = '0' + t; return t; }
+  return p(h, 2) + ':' + p(m, 2) + ':' + p(s, 2) + '.' + p(ms, 3);
+}
+
+function stDetectFormat(text) {
+  var t = stStripBom(String(text == null ? '' : text)).replace(/\r\n?/g, '\n');
+  if (/^WEBVTT/m.test(t)) return 'vtt';
+  if (/\d{1,3}:\d{1,2}:\d{1,2}[,.]\d{1,3}\s*-->\s*\d{1,3}:\d{1,2}:\d{1,2}[,.]\d{1,3}/.test(t)) return 'srt';
+  if (/\d{1,3}:\d{1,2}[,.]\d{1,3}\s*-->\s*\d{1,3}:\d{1,2}/.test(t)) return 'vtt';
+  return 'unknown';
+}
+
+function stParse(text) {
+  var raw = stStripBom(String(text == null ? '' : text)).replace(/\r\n?/g, '\n');
+  var format = stDetectFormat(raw);
+  var blocks = raw.split(/\n{2,}/);
+  var cues = [];
+  var errors = [];
+  for (var i = 0; i < blocks.length; i++) {
+    var lines = blocks[i].split('\n');
+    while (lines.length && lines[0].trim() === '') lines.shift();
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    if (!lines.length) continue;
+    if (/^WEBVTT/.test(lines[0].trim())) {
+      var hasTiming = false;
+      for (var w = 0; w < lines.length; w++) { if (lines[w].indexOf('-->') >= 0) { hasTiming = true; break; } }
+      if (!hasTiming) continue;
+      lines.shift();
+      while (lines.length && lines[0].trim() === '') lines.shift();
+      if (!lines.length) continue;
+    }
+    if (/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0].trim())) continue;
+    if (/^\d+$/.test(lines[0].trim()) && lines.length > 1 && lines[1].indexOf('-->') >= 0) lines.shift();
+    var ti = -1;
+    for (var j = 0; j < lines.length && j < 3; j++) {
+      if (lines[j].indexOf('-->') >= 0) { ti = j; break; }
+    }
+    if (ti < 0) {
+      errors.push({ cue: null, message: 'タイミング行（-->）がないブロックを読み飛ばしました', detail: lines[0].trim().slice(0, 80) });
+      continue;
+    }
+    var timing = lines[ti];
+    var arrow = timing.split('-->');
+    var startStr = arrow[0].trim().split(/\s+/)[0];
+    var endStr = (arrow[1] || '').trim().split(/\s+/)[0];
+    var start = stParseTimecode(startStr);
+    var end = stParseTimecode(endStr);
+    var body = lines.slice(ti + 1);
+    var plain = body.join('\n').replace(/<[^>]*>/g, '').replace(/\{[^}]*\}/g, '');
+    if (start === null || end === null) {
+      errors.push({ cue: cues.length + 1, message: '時刻を読めません: ' + timing.trim().slice(0, 60), detail: '' });
+      continue;
+    }
+    cues.push({ n: cues.length + 1, start: start, end: end, lines: body, plain: plain });
+  }
+  return { format: format, cues: cues, errors: errors };
+}
+
+function stAnalyze(cues, opts) {
+  opts = opts || {};
+  var maxCps = stNum(opts.maxCps, 20);
+  var maxLineEn = stNum(opts.maxLineEn, 42);
+  var maxLineJa = stNum(opts.maxLineJa, 20);
+  var maxLines = stNum(opts.maxLines, 2);
+  var minDur = stNum(opts.minDur, 0.7);
+  var maxDur = stNum(opts.maxDur, 7);
+  var findings = [];
+  var out = [];
+  var totalChars = 0;
+  var spoken = 0;
+  var lineTotal = 0;
+  var spanFrom = null;
+  var spanTo = null;
+  for (var i = 0; i < cues.length; i++) {
+    var c = cues[i];
+    var issues = [];
+    var dur = c.end - c.start;
+    var textLines = [];
+    for (var k = 0; k < c.lines.length; k++) {
+      if (c.lines[k].trim() !== '') textLines.push(c.lines[k]);
+    }
+    var chars = stCharCount(c.plain.replace(/\s+/g, ''));
+    var cps = dur > 0 ? chars / dur : 0;
+    totalChars += chars;
+    if (dur > 0) spoken += dur;
+    lineTotal += textLines.length;
+    if (spanFrom === null || c.start < spanFrom) spanFrom = c.start;
+    if (spanTo === null || c.end > spanTo) spanTo = c.end;
+
+    if (!c.plain.trim()) issues.push({ sev: 'error', msg: '字幕テキストが空です' });
+    if (dur <= 0) {
+      issues.push({ sev: 'error', msg: '終了時刻が開始時刻以前です' });
+    } else {
+      if (dur < minDur) issues.push({ sev: 'warn', msg: '表示が短すぎます（' + dur.toFixed(2) + '秒、目安' + minDur + '秒以上）' });
+      if (dur > maxDur) issues.push({ sev: 'info', msg: '表示が長すぎます（' + dur.toFixed(2) + '秒）' });
+      if (cps > maxCps) issues.push({ sev: 'warn', msg: '読み速度が速すぎます（' + cps.toFixed(1) + '文字/秒、上限' + maxCps + '）' });
+    }
+    if (textLines.length > maxLines) {
+      issues.push({ sev: 'warn', msg: '行数が多すぎます（' + textLines.length + '行、上限' + maxLines + '行）' });
+    }
+    for (var m = 0; m < textLines.length; m++) {
+      var ln = textLines[m].replace(/^\s+|\s+$/g, '');
+      var jp = stIsJapanese(ln);
+      var lim = jp ? maxLineJa : maxLineEn;
+      var n = stCharCount(ln);
+      if (n > lim) {
+        issues.push({
+          sev: 'warn',
+          msg: (jp ? '日本語' : '英語') + 'の行が長すぎます（' + n + '字、目安' + lim + '字）: ' + ln.slice(0, 22) + (ln.length > 22 ? '…' : '')
+        });
+      }
+      if (/^[、。，．）」』？！ー・：；]/.test(ln)) {
+        issues.push({ sev: 'warn', msg: '行頭に句読点が来ています: ' + ln.slice(0, 26) });
+      }
+      if (/[「（『【]$/.test(ln)) {
+        issues.push({ sev: 'info', msg: '行末に開き括弧が来ています: …' + ln.slice(-12) });
+      }
+    }
+    if (i > 0 && c.plain.trim() !== '' && c.plain.trim() === cues[i - 1].plain.trim()) {
+      issues.push({ sev: 'info', msg: '直前の字幕と本文が同じです' });
+    }
+    var next = cues[i + 1];
+    if (next) {
+      if (c.end > next.start + 0.001) {
+        issues.push({ sev: 'warn', msg: '次の字幕と重なっています（' + (c.end - next.start).toFixed(2) + '秒）' });
+      } else if (next.start - c.end > 3) {
+        issues.push({ sev: 'info', msg: '次の字幕まで' + (next.start - c.end).toFixed(1) + '秒の空白があります' });
+      }
+    }
+    for (var q = 0; q < issues.length; q++) findings.push({ cue: c.n, sev: issues[q].sev, msg: issues[q].msg });
+    out.push({
+      n: c.n, start: c.start, end: c.end, dur: dur, chars: chars, cps: cps,
+      lines: textLines.length, issues: issues, plain: c.plain
+    });
+  }
+  var counts = { error: 0, warn: 0, info: 0 };
+  for (var r = 0; r < findings.length; r++) counts[findings[r].sev]++;
+  return {
+    cueCount: cues.length,
+    findings: findings,
+    counts: counts,
+    cues: out,
+    stats: {
+      chars: totalChars,
+      spoken: spoken,
+      span: spanFrom === null ? 0 : spanTo - spanFrom,
+      avgCps: spoken > 0 ? totalChars / spoken : 0,
+      lines: lineTotal
+    }
+  };
+}
+/*==CORE-END==*/
+
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var inputEl = document.getElementById('input');
+  var runBtn = document.getElementById('run');
+  var sampleBtn = document.getElementById('sample');
+  var clearBtn = document.getElementById('clear');
+  var csvBtn = document.getElementById('csv');
+  var sumEl = document.getElementById('summary');
+  var findEl = document.getElementById('findings');
+  var tableEl = document.getElementById('tablewrap');
+  var statusEl = document.getElementById('status');
+
+  var last = null;
+  var timer = null;
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function readOpts() {
+    return {
+      maxCps: document.getElementById('maxCps').value,
+      maxLineJa: document.getElementById('maxLineJa').value,
+      maxLineEn: document.getElementById('maxLineEn').value,
+      maxLines: document.getElementById('maxLines').value
+    };
+  }
+
+  function decodeBytes(buf) {
+    var b = new Uint8Array(buf);
+    try {
+      if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) {
+        return { text: new TextDecoder('utf-8').decode(buf), encoding: 'UTF-8 (BOM)' };
+      }
+      if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) {
+        return { text: new TextDecoder('utf-16le').decode(buf), encoding: 'UTF-16 LE' };
+      }
+      if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) {
+        return { text: new TextDecoder('utf-16be').decode(buf), encoding: 'UTF-16 BE' };
+      }
+      try {
+        return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), encoding: 'UTF-8' };
+      } catch (e) {
+        return { text: new TextDecoder('shift_jis').decode(buf), encoding: 'Shift_JIS' };
+      }
+    } catch (e2) {
+      return { text: new TextDecoder('utf-8').decode(buf), encoding: 'UTF-8' };
+    }
+  }
+
+  function renderSummary(res, opts) {
+    var fix = res.counts.error + res.counts.warn;
+    var cls1 = res.counts.error ? 'bad' : 'ok';
+    var cls2 = res.counts.error ? 'bad' : (res.counts.warn ? 'warn' : 'ok');
+    var cls3 = res.stats.avgCps > stNum(opts.maxCps, 20) ? 'warn' : '';
+    sumEl.innerHTML =
+      '<div class="stat ' + cls1 + '"><b>' + res.cueCount + '</b><span>' + jp('キュー数', 'cues') + '</span></div>' +
+      '<div class="stat ' + cls2 + '"><b>' + fix + '</b><span>' + jp('要確認', 'to fix') + '</span></div>' +
+      '<div class="stat ' + cls3 + '"><b>' + res.stats.avgCps.toFixed(1) + '</b><span>' + jp('平均CPS', 'avg CPS') + '</span></div>' +
+      '<div class="stat"><b>' + res.stats.chars.toLocaleString() + '</b><span>' + jp('文字数', 'characters') + '</span></div>';
+  }
+
+  function renderFindings(res) {
+    var f = res.findings;
+    var head = '<div class="find-head"><b>' + jp('指摘', 'Findings') + '</b><span>' +
+      'E' + res.counts.error + ' / W' + res.counts.warn + ' / I' + res.counts.info + '</span></div>';
+    if (!f.length) {
+      findEl.innerHTML = '<div class="find">' + head + '<div class="empty">' +
+        jp('指摘はありません。行長・CPS・重なりとも、いまの目安の範囲内です。', 'Nothing found: line length, CPS and overlaps are all within your limits.') +
+        '</div></div>';
+      return;
+    }
+    var limit = 120;
+    var items = [];
+    for (var i = 0; i < f.length && i < limit; i++) {
+      items.push('<li><span class="sev sev-' + f[i].sev + '">' + f[i].sev.toUpperCase() + '</span>' +
+        (f[i].cue ? '<span class="cue">#' + f[i].cue + '</span>' : '<span class="cue">—</span>') +
+        '<span>' + esc(f[i].msg) + '</span></li>');
+    }
+    if (f.length > limit) {
+      items.push('<li><span class="cue">…</span><span>' + jp(('ほか' + (f.length - limit) + '件。CSVで全件出せます。'), ((f.length - limit) + ' more. Export the CSV for everything.')) + '</span></li>');
+    }
+    findEl.innerHTML = '<div class="find">' + head + '<ul>' + items.join('') + '</ul></div>';
+  }
+
+  function renderTable(res) {
+    if (!res.cues.length) { tableEl.innerHTML = ''; return; }
+    var limit = 200;
+    var rows = [];
+    for (var i = 0; i < res.cues.length && i < limit; i++) {
+      var c = res.cues[i];
+      var bad = false;
+      for (var k = 0; k < c.issues.length; k++) { if (c.issues[k].sev !== 'info') { bad = true; break; } }
+      rows.push('<tr' + (bad ? ' class="bad"' : '') + '>' +
+        '<td class="num">' + c.n + '</td>' +
+        '<td class="mono">' + stFormatTime(c.start) + '</td>' +
+        '<td class="num">' + c.dur.toFixed(2) + '</td>' +
+        '<td class="num">' + c.chars + '</td>' +
+        '<td class="num">' + c.cps.toFixed(1) + '</td>' +
+        '<td class="num">' + c.lines + '</td>' +
+        '<td class="cell">' + esc(c.plain.replace(/\n/g, ' / ').slice(0, 90)) + '</td></tr>');
+    }
+    tableEl.innerHTML = '<div class="tablewrap"><table><thead><tr>' +
+      '<th>#</th><th>' + jp('開始', 'start') + '</th><th>' + jp('秒', 'sec') + '</th>' +
+      '<th>' + jp('文字', 'chars') + '</th><th>CPS</th><th>' + jp('行', 'lines') + '</th><th>' + jp('本文', 'text') + '</th>' +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
+      (res.cues.length > limit ? '<p class="mono">' + jp('表は先頭' + limit + '件まで表示しています。', 'Showing the first ' + limit + ' cues.') + '</p>' : '');
+  }
+
+  function analyzeText(text, label) {
+    var parsed = stParse(text);
+    var opts = readOpts();
+    var res = stAnalyze(parsed.cues, opts);
+    res.errors = parsed.errors;
+    for (var e = parsed.errors.length - 1; e >= 0; e--) {
+      var pe = parsed.errors[e];
+      res.findings.unshift({
+        cue: pe.cue,
+        sev: 'error',
+        msg: pe.message + (pe.detail ? '（' + pe.detail + '）' : '')
+      });
+      res.counts.error++;
+    }
+    res.format = parsed.format;
+    last = res;
+    renderSummary(res, opts);
+    renderFindings(res);
+    renderTable(res);
+    csvBtn.disabled = false;
+    var fmt = parsed.format === 'srt' ? 'SRT' : (parsed.format === 'vtt' ? 'WebVTT' : jp('形式不明', 'unknown format'));
+    var msg = jp(
+      label + ' ／ ' + (parsed.format === 'unknown' ? '形式不明' : fmt) + ' ／ ' + res.cueCount + 'キュー ／ 合計' + stFormatTime(res.stats.span),
+      label + ' / ' + (parsed.format === 'unknown' ? 'unknown format' : fmt) + ' / ' + res.cueCount + ' cues / ' + stFormatTime(res.stats.span)
+    );
+    if (parsed.errors.length) {
+      msg += jp(' ／ 読み飛ばし' + parsed.errors.length + '件', ' / skipped ' + parsed.errors.length);
+    }
+    statusEl.innerHTML = msg;
+  }
+
+  function runNow() {
+    var text = inputEl.value;
+    if (!text.trim()) {
+      statusEl.innerHTML = jp('字幕テキストが空です。ファイルを選ぶか、貼り付けてください。', 'Nothing to check yet: pick a file or paste subtitles.');
+      return;
+    }
+    analyzeText(text, jp('貼り付けたテキスト', 'pasted text'));
+  }
+
+  fileEl.addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 4 * 1024 * 1024) {
+      statusEl.innerHTML = jp('4MBを超えるファイルは読み込めません。', 'Files over 4 MB are not read.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dec = decodeBytes(reader.result);
+      inputEl.value = dec.text;
+      analyzeText(dec.text, f.name + ' ／ ' + dec.encoding);
+    };
+    reader.onerror = function () {
+      statusEl.innerHTML = jp('ファイルを読めませんでした。', 'The file could not be read.');
+    };
+    reader.readAsArrayBuffer(f);
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dropEl.addEventListener(ev, function (e) { e.preventDefault(); dropEl.classList.add('hover'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dropEl.addEventListener(ev, function (e) { e.preventDefault(); dropEl.classList.remove('hover'); });
+  });
+  dropEl.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (!dt || !dt.files || !dt.files[0]) return;
+    fileEl.files = dt.files;
+    var evt = document.createEvent('Event');
+    evt.initEvent('change', true, true);
+    fileEl.dispatchEvent(evt);
+  });
+
+  inputEl.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (inputEl.value.trim()) analyzeText(inputEl.value, jp('貼り付けたテキスト', 'pasted text'));
+    }, 350);
+  });
+  ['maxCps', 'maxLineJa', 'maxLineEn', 'maxLines'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () {
+      if (last && inputEl.value.trim()) analyzeText(inputEl.value, jp('貼り付けたテキスト', 'pasted text'));
+    });
+  });
+
+  runBtn.addEventListener('click', runNow);
+
+  clearBtn.addEventListener('click', function () {
+    inputEl.value = '';
+    fileEl.value = '';
+    last = null;
+    sumEl.innerHTML =
+      '<div class="stat"><b>—</b><span>' + jp('キュー数', 'cues') + '</span></div>' +
+      '<div class="stat"><b>—</b><span>' + jp('要確認', 'to fix') + '</span></div>' +
+      '<div class="stat"><b>—</b><span>' + jp('平均CPS', 'avg CPS') + '</span></div>' +
+      '<div class="stat"><b>—</b><span>' + jp('文字数', 'characters') + '</span></div>';
+    findEl.innerHTML = '';
+    tableEl.innerHTML = '';
+    csvBtn.disabled = true;
+    statusEl.innerHTML = jp('まだ何も読み込んでいません。', 'Nothing loaded yet.');
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    var sample = [
+      '1',
+      '00:00:00,000 --> 00:00:02,500',
+      'これはサンプルの字幕です。1行が長すぎる例として、20文字をはるかに超える日本語の文章をここに置いています。',
+      '',
+      '2',
+      '00:00:02,500 --> 00:00:03,000',
+      '、行頭に句読点が来ています。',
+      '',
+      '3',
+      '00:00:03,000 --> 00:00:03,100',
+      '短すぎる表示で、読み速度も速すぎます。',
+      '',
+      '4',
+      '00:00:03,100 --> 00:00:03,100',
+      '終了時刻が開始時刻と同じです。',
+      '',
+      '5',
+      '00:00:04,000 --> 00:00:06,000',
+      'これはサンプルの字幕です。1行が長すぎる例として、20文字をはるかに超える日本語の文章をここに置いています。'
+    ].join('\n');
+    inputEl.value = sample;
+    analyzeText(sample, jp('サンプル', 'sample'));
+  });
+
+  csvBtn.addEventListener('click', function () {
+    if (!last) return;
+    var rows = [['cue', 'start', 'end', 'duration_sec', 'chars', 'cps', 'severity', 'message']];
+    for (var i = 0; i < last.cues.length; i++) {
+      var c = last.cues[i];
+      if (!c.issues.length) continue;
+      for (var k = 0; k < c.issues.length; k++) {
+        rows.push([
+          c.n, stFormatTime(c.start), stFormatTime(c.end), c.dur.toFixed(2),
+          c.chars, c.cps.toFixed(2), c.issues[k].sev, c.issues[k].msg
+        ]);
+      }
+    }
+    for (var e = 0; e < (last.errors || []).length; e++) {
+      rows.push(['', '', '', '', '', '', 'error', last.errors[e].message + ' ' + (last.errors[e].detail || '')]);
+    }
+    var csv = rows.map(function (r) {
+      return r.map(function (v) {
+        var s = String(v == null ? '' : v);
+        if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'subtitle-check-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+})();
+
+</script>
+</body>
+</html>
