@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdownプレビュー＆文字数 — Notionブロック数をその場で概算 | PocketKit</title>
+<meta name="description" content="Markdownを見出し・リスト・コード・表・引用までその場で描画し、文字数・行数・Notionブロック数（概算）を同時に表示。Notionの5,000ブロック上限の確認に。入力はブラウザの中だけで、送信も保存もしません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/notion-markdown/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="Markdownプレビュー＆文字数 — Notionブロック数をその場で概算 | PocketKit">
+<meta property="og:description" content="Markdownを見出し・リスト・コード・表・引用までその場で描画し、文字数・行数・Notionブロック数（概算）を同時に表示。Notionの5,000ブロック上限の確認に。入力はブラウザの中だけで、送信も保存もしません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/notion-markdown/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="Markdown preview and word count — estimate Notion blocks as you write | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">12の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">Markdownを書きながら、<br><span class="thin">Notionに貼った後の形を見る。</span></span>
+        <span class="en">Write Markdown,<br><span class="thin">see the shape it takes in Notion.</span></span></h1>
+    <p class="lead"><span class="ja">見出し・箇条書き・チェックリスト・コード・表・引用をその場で描画し、文字数・行数・Notionのブロック数（概算）を同時に出します。Notionの無料プランは1人5,000ブロックが上限なので、貼る前にどれくらい増えるかを見ておくと安全です。入力はブラウザの中だけ。どこにも送りません。</span>
+        <span class="en">Headings, lists, checklists, code, tables and quotes render as you type, next to a live count of characters, lines and estimated Notion blocks. Notion's Free plan caps a workspace at 5,000 blocks, so it helps to see how much a page will add before you paste it. Your text stays in this tab.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="md">
+  <div>
+    <div class="field">
+      <label class="lbl" for="md"><span class="ja">Markdown</span><span class="en">Markdown</span></label>
+      <textarea id="md" spellcheck="false" placeholder="# 見出し&#10;&#10;- 箇条書き&#10;- **強調**"></textarea>
+    </div>
+    <div class="row">
+      <label class="btn btn-ghost" style="cursor:pointer">
+        <span class="ja">.mdを開く</span><span class="en">Open .md</span>
+        <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" style="display:none">
+      </label>
+      <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプル</span><span class="en">Sample</span></button>
+      <button type="button" class="btn btn-ghost" id="copy"><span class="ja">Markdownをコピー</span><span class="en">Copy Markdown</span></button>
+      <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+    </div>
+    <p class="status" id="status" role="status"><span class="ja">入力はこのタブの中だけ。改行のたびに描画します。</span><span class="en">Input stays in this tab; the preview updates as you type.</span></p>
+  </div>
+  <div>
+    <span class="lbl"><span class="ja">プレビュー</span><span class="en">Preview</span></span>
+    <div class="md-preview" id="preview"></div>
+  </div>
+</div>
+<div class="kv" id="stats"></div>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">ブロック数は概算です。Notionの実際のカウントとは、表の行や空行の扱いで数ブロックずれることがあります。目安として使ってください。Markdownの対応は見出し・リスト・チェックリスト・引用・コード・表・区切り線・強調・リンクまでです（脚注や数式は描画しません）。</span><span class="en">The block count is an estimate: table rows and blank lines can make Notion's own count differ by a few blocks. Supported syntax: headings, lists, checklists, quotes, code, tables, dividers, emphasis and links. Footnotes and maths are not rendered.</span></p>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">Webの記事も、Notionの在庫も、そのまま使える形で。</span><span class="en">Web pages and Notion exports, in a shape you can use.</span></h2>
+    <p>
+      <span class="ja">Notion Clip Pro（¥1,480）は、記事の本文・見出し階層・コードの言語・表・画像を、本物のNotionブロックとして保存します。Notion Export Rescue（¥4,480）は、Notionのエクスポート（ZIP）を、そのまま開けるMarkdownの保管庫に変換します。5,000ブロックの上限が近づいたときの退避にも。</span>
+      <span class="en">Notion Clip Pro (¥1,480) saves an article's body, heading levels, code language, tables and images as real Notion blocks. Notion Export Rescue (¥4,480) turns a Notion export ZIP into a Markdown vault you can open and search. It is also the way to keep a copy when the 5,000-block limit gets close.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="../../index.html#notion-clip-pro"><span class="ja">Notion Clip Pro を見る（¥1,480）</span><span class="en">See Notion Clip Pro · ¥1,480</span></a>
+      <a class="btn btn-ghost" href="../../index.html#notion-export-rescue"><span class="ja">Notion Export Rescue を見る（¥4,480）</span><span class="en">See Notion Export Rescue · ¥4,480</span></a>
+    </div>
+    <small><span class="ja">このページはMarkdownを描画するだけで、保存も同期もしません。画像は外部に取りに行かず、参照として表示します。</span><span class="en">This page only renders Markdown: no saving, no syncing. Images are shown as references, never fetched.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・改行・重なり</span><span class="en">length, CPS, overlaps</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+function mdEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function mdInline(s) {
+  var codes = [];
+  var t = mdEscape(s);
+  t = t.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+  t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt) {
+    return '<span class="imgref">🖼 ' + (alt || 'image') + '</span>';
+  });
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+)\)/g, function (_, label, url) {
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+  });
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  t = t.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  t = t.replace(/\u0001(\d+)\u0001/g, function (_, i) { return '<code>' + codes[parseInt(i, 10)] + '</code>'; });
+  return t;
+}
+
+function mdSplitRow(line) {
+  var t = String(line).replace(/^\s+|\s+$/g, '');
+  if (t.charAt(0) === '|') t = t.slice(1);
+  if (t.charAt(t.length - 1) === '|') t = t.slice(0, -1);
+  return t.split('|').map(function (c) { return c.replace(/^\s+|\s+$/g, ''); });
+}
+
+function mdRender(src) {
+  var lines = String(src == null ? '' : src).replace(/\r\n?/g, '\n').split('\n');
+  var html = [];
+  var i = 0;
+  var n = lines.length;
+  var para = [];
+
+  function flush() {
+    if (!para.length) return;
+    html.push('<p>' + para.map(mdInline).join('<br>') + '</p>');
+    para = [];
+  }
+
+  while (i < n) {
+    var line = lines[i];
+    if (/^\s*```/.test(line)) {
+      flush();
+      var lang = line.replace(/^\s*```/, '').replace(/\s+$/, '');
+      var code = [];
+      i++;
+      while (i < n && !/^\s*```\s*$/.test(lines[i])) { code.push(lines[i]); i++; }
+      i++;
+      html.push('<pre><code>' + mdEscape(code.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if (/^\s*$/.test(line)) { flush(); i++; continue; }
+
+    var h = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (h) {
+      flush();
+      var level = h[1].length;
+      var text = h[2].replace(/\s+#+\s*$/, '');
+      html.push('<h' + level + '>' + mdInline(text) + '</h' + level + '>');
+      i++;
+      continue;
+    }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)) { flush(); html.push('<hr>'); i++; continue; }
+
+    if (/^\s*>/.test(line)) {
+      flush();
+      var quote = [];
+      while (i < n && /^\s*>/.test(lines[i])) { quote.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+      html.push('<blockquote>' + mdRender(quote.join('\n')) + '</blockquote>');
+      continue;
+    }
+
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < n && /^[\s|:-]+$/.test(lines[i + 1]) && lines[i + 1].indexOf('-') >= 0) {
+      flush();
+      var headerCells = mdSplitRow(line);
+      i += 2;
+      var bodyRows = [];
+      while (i < n && /\|/.test(lines[i]) && lines[i].trim() !== '') {
+        bodyRows.push(mdSplitRow(lines[i]));
+        i++;
+      }
+      var th = '';
+      for (var hc = 0; hc < headerCells.length; hc++) th += '<th>' + mdInline(headerCells[hc]) + '</th>';
+      var tb = '';
+      for (var br = 0; br < bodyRows.length; br++) {
+        tb += '<tr>';
+        for (var bc = 0; bc < bodyRows[br].length; bc++) tb += '<td>' + mdInline(bodyRows[br][bc]) + '</td>';
+        tb += '</tr>';
+      }
+      html.push('<table><thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody></table>');
+      continue;
+    }
+
+    var lm = /^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/.exec(line);
+    if (lm) {
+      flush();
+      var ordered = /^\d/.test(lm[2]);
+      var baseIndent = lm[1].length;
+      var items = [];
+      while (i < n) {
+        var m2 = /^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/.exec(lines[i]);
+        if (!m2 || m2[1].length !== baseIndent) break;
+        if (/^\d/.test(m2[2]) !== ordered) break;
+        var itemText = m2[3];
+        var task = /^\[([ xX])\]\s+(.*)$/.exec(itemText);
+        items.push({ done: task ? task[1].toLowerCase() === 'x' : null, text: task ? task[2] : itemText });
+        i++;
+        while (i < n && /^\s{2,}\S/.test(lines[i]) && !/^(\s*)([-*+]|\d{1,3}[.)])\s+/.test(lines[i])) {
+          items[items.length - 1].text += ' ' + lines[i].replace(/^\s+|\s+$/g, '');
+          i++;
+        }
+      }
+      var isTask = false;
+      for (var it = 0; it < items.length; it++) if (items[it].done !== null) isTask = true;
+      var lis = '';
+      for (var li = 0; li < items.length; li++) {
+        if (isTask) {
+          lis += '<li class="task"><input type="checkbox" disabled' + (items[li].done ? ' checked' : '') + '> ' + mdInline(items[li].text) + '</li>';
+        } else {
+          lis += '<li>' + mdInline(items[li].text) + '</li>';
+        }
+      }
+      var tag = ordered ? 'ol' : 'ul';
+      html.push('<' + tag + (isTask ? ' class="tasklist"' : '') + '>' + lis + '</' + tag + '>');
+      continue;
+    }
+
+    para.push(line);
+    i++;
+  }
+  flush();
+  return html.join('\n');
+}
+
+function mdAnalyze(src) {
+  var text = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
+  var lines = text.split('\n');
+  var blocks = { heading: 0, list: 0, code: 0, quote: 0, table: 0, tableRow: 0, paragraph: 0, divider: 0 };
+  var chars = Array.from(text).length;
+  var noSpace = Array.from(text.replace(/\s/g, '')).length;
+  var jp = (text.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+  var words = (text.match(/[A-Za-z][A-Za-z0-9'’_-]*/g) || []).length;
+  var links = (text.match(/\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+)\)/g) || []).length;
+  var images = (text.match(/!\[[^\]]*\]\(/g) || []).length;
+  var nonEmpty = 0;
+  var inCode = false;
+  var paraOpen = false;
+  var lastQuote = false;
+  var inTable = false;
+  var i;
+  for (i = 0; i < lines.length; i++) {
+    var l = lines[i];
+    if (/^\s*```/.test(l)) {
+      inCode = !inCode;
+      if (inCode) blocks.code++;
+      paraOpen = false; lastQuote = false; inTable = false;
+      continue;
+    }
+    if (inCode) continue;
+    if (l.trim() === '') { paraOpen = false; lastQuote = false; inTable = false; continue; }
+    nonEmpty++;
+    if (/^#{1,6}\s+/.test(l)) { blocks.heading++; paraOpen = false; lastQuote = false; inTable = false; continue; }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) { blocks.divider++; paraOpen = false; lastQuote = false; inTable = false; continue; }
+    if (/^\s*>/.test(l)) {
+      if (!lastQuote) blocks.quote++;
+      lastQuote = true; paraOpen = false; inTable = false;
+      continue;
+    }
+    lastQuote = false;
+    if (/^[\s|:-]+$/.test(l) && l.indexOf('-') >= 0 && i > 0 && /\|/.test(lines[i - 1])) {
+      blocks.table++;
+      blocks.tableRow++;
+      inTable = true; paraOpen = false;
+      continue;
+    }
+    if (inTable && /\|/.test(l)) { blocks.tableRow++; continue; }
+    inTable = false;
+    if (/^\s*([-*+]|\d{1,3}[.)])\s+/.test(l)) { blocks.list++; paraOpen = false; continue; }
+    if (!paraOpen) { blocks.paragraph++; paraOpen = true; }
+  }
+  var notion = blocks.heading + blocks.list + blocks.code + blocks.quote + blocks.table +
+    blocks.tableRow + blocks.paragraph + blocks.divider + images;
+  var minutes = (jp / 500) + (words / 200);
+  return {
+    chars: chars, noSpace: noSpace, jp: jp, words: words,
+    lines: lines.length, nonEmpty: nonEmpty,
+    blocks: blocks, notionBlocks: notion,
+    links: links, images: images,
+    reading: chars === 0 ? 0 : Math.max(0.1, Math.round(minutes * 10) / 10)
+  };
+}
+/*==CORE-END==*/
+
+
+(function () {
+  var mdEl = document.getElementById('md');
+  var previewEl = document.getElementById('preview');
+  var statsEl = document.getElementById('stats');
+  var fileEl = document.getElementById('file');
+  var sampleBtn = document.getElementById('sample');
+  var copyBtn = document.getElementById('copy');
+  var clearBtn = document.getElementById('clear');
+  var statusEl = document.getElementById('status');
+  var timer = null;
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+
+  function decodeBytes(buf) {
+    var b = new Uint8Array(buf);
+    try {
+      if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) return new TextDecoder('utf-8').decode(buf);
+      if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
+      if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch (e) { return new TextDecoder('shift_jis').decode(buf); }
+    } catch (e2) { return new TextDecoder('utf-8').decode(buf); }
+  }
+
+  function render() {
+    var src = mdEl.value;
+    previewEl.innerHTML = src.trim() ? mdRender(src) : '<p class="mono">' + jp('左にMarkdownを書くと、ここに描画されます。', 'Write Markdown on the left and it renders here.') + '</p>';
+    var a = mdAnalyze(src);
+    var b = a.blocks;
+    statsEl.innerHTML =
+      '<div><b>' + a.chars.toLocaleString() + '</b><span>' + jp('文字数', 'characters') + '</span></div>' +
+      '<div><b>' + a.notionBlocks.toLocaleString() + '</b><span>' + jp('Notionブロック概算', 'est. Notion blocks') + '</span></div>' +
+      '<div><b>' + a.lines.toLocaleString() + '</b><span>' + jp('行数', 'lines') + '</span></div>' +
+      '<div><b>' + b.heading + '</b><span>' + jp('見出し', 'headings') + '</span></div>' +
+      '<div><b>' + b.list + '</b><span>' + jp('リスト項目', 'list items') + '</span></div>' +
+      '<div><b>' + a.reading + '</b><span>' + jp('読了（分）', 'min read') + '</span></div>';
+  }
+
+  mdEl.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(render, 200);
+  });
+
+  fileEl.addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      mdEl.value = decodeBytes(reader.result);
+      render();
+      statusEl.innerHTML = jp(f.name + ' を読みました。', 'Loaded ' + f.name + '.');
+    };
+    reader.readAsArrayBuffer(f);
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    mdEl.value = [
+      '# 議事録：11月のふりかえり',
+      '',
+      '## 決まったこと',
+      '',
+      '- 動画づくり4点セットをBOOTHで試す',
+      '- サブスクは**やめる**方向で、まずは買い切りを伸ばす',
+      '- 次回は12月3日 17:00',
+      '',
+      '> 引用はこの形で書く。会議メモの原文を残すのに便利。',
+      '',
+      '### やること',
+      '',
+      '- [x] 告知文の下書き',
+      '- [ ] 価格表の更新',
+      '- [ ] スクリーンショットの差し替え',
+      '',
+      '```',
+      'python3 tools/build.py --check',
+      '```',
+      '',
+      '| 商品 | 価格 | 状態 |',
+      '| --- | --- | --- |',
+      '| SubStyle | ¥2,480 | 公開中 |',
+      '| JournalSift | ¥6,980 | 公開中 |',
+      '',
+      '詳しくは[PocketKit](https://linkguard-tools.github.io/)へ。',
+      '',
+      '![スクリーンショット](https://example.com/shot.png)'
+    ].join('\n');
+    render();
+    statusEl.innerHTML = jp('サンプルを入れました。', 'Sample loaded.');
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = mdEl.value;
+    function done() { statusEl.innerHTML = jp('Markdownをコピーしました。', 'Markdown copied.'); }
+    function fallback() {
+      mdEl.focus();
+      mdEl.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (e) {
+        statusEl.innerHTML = jp('コピーできませんでした。選択して手動でコピーしてください。', 'Copy failed: select the text and copy it by hand.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  clearBtn.addEventListener('click', function () {
+    mdEl.value = '';
+    render();
+    fileEl.value = '';
+    statusEl.innerHTML = jp('空にしました。', 'Cleared.');
+  });
+
+  render();
+})();
+
+</script>
+</body>
+</html>
