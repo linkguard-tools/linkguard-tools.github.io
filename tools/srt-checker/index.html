@@ -11,7 +11,10 @@
 <meta property="og:title" content="SRT字幕チェッカー — 文字数・CPS・改行をブラウザで一括チェック（アップロードなし） | PocketKit">
 <meta property="og:description" content="SRT / VTT 字幕の行数・文字数・1秒あたりの文字数（CPS）・行頭の句読点・重複・タイミングの重なりを、ブラウザの中だけで一括チェック。ファイルはアップロードされません。登録不要・無料。SubStyleやKotobaProofの前の下読みに。">
 <meta property="og:url" content="https://linkguard-tools.github.io/tools/srt-checker/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/srt-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0e12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
 
@@ -85,7 +88,9 @@
     font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
   }
   .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
   @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
 
   /* hero */
   .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
@@ -217,6 +222,8 @@
 
   .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
   .toolcard:hover { border-color: #cfd2dc; }
   .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
@@ -238,6 +245,21 @@
   .foot p { font-size: 12px; color: var(--muted); }
   .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
   .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
 
   /* tool specific */
   .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -272,6 +294,47 @@
   .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
   .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
   a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
     outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
   }
@@ -299,6 +362,7 @@
       <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
     </nav>
     <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ja" aria-pressed="true">JA</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -378,6 +442,21 @@
       <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
     </p>
     <p class="toolnote"><span class="ja">判定は目安です。放送局・配信先の規定（Netflix / 各社の納品基準）ではありません。最終的な可否は、実際の画面で確認してください。0.7秒未満の表示・7秒超の表示・3秒超の空白も参考として出します。</span><span class="en">These limits are guides, not a broadcaster's delivery specification (Netflix or otherwise). Check the final result on screen. Very short cues (under 0.7 s), very long ones (over 7 s) and gaps over 3 s are reported as reference too.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=SRT%E5%AD%97%E5%B9%95%E3%80%81%E5%85%AC%E9%96%8B%E5%89%8D%E3%81%AB%E6%96%87%E5%AD%97%E6%95%B0%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%BB%E8%A1%8C%E9%A0%AD%E3%81%AE%E5%8F%A5%E8%AA%AD%E7%82%B9%E3%83%BB%E9%87%8D%E3%81%AA%E3%82%8A%E3%82%92%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%80%82%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-checker%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Check%20an%20SRT%20for%20long%20lines%2C%20punctuation%20at%20line%20start%20and%20overlaps%20before%20you%20publish%20%E2%80%94%20free%2C%20in%20your%20browser.%20Made%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-checker%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
   </div>
 </section>
 
@@ -436,16 +515,50 @@
         <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
         <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
       </a>
+      <a class="rellink" href="../exif-remover/">
+        <b><span class="ja">写真の位置情報削除</span><span class="en">EXIF & GPS remover</span></b>
+        <span><span class="ja">撮影場所・機材を消して保存</span><span class="en">strip GPS and camera data</span></span>
+      </a>
+      <a class="rellink" href="../image-redactor/">
+        <b><span class="ja">スクショ黒塗り・モザイク</span><span class="en">Screenshot redactor</span></b>
+        <span><span class="ja">名前・アイコン・金額を隠す</span><span class="en">hide names, avatars, amounts</span></span>
+      </a>
+      <a class="rellink" href="../qr-maker/">
+        <b><span class="ja">QRコードメーカー</span><span class="en">QR code maker</span></b>
+        <span><span class="ja">オフライン生成・PNG/SVG保存</span><span class="en">offline, PNG/SVG</span></span>
+      </a>
+      <a class="rellink" href="../tax-calculator/">
+        <b><span class="ja">消費税・源泉徴収計算</span><span class="en">Tax & withholding</span></b>
+        <span><span class="ja">10%/8%・端数・源泉徴収</span><span class="en">10%/8%, rounding, withholding</span></span>
+      </a>
+      <a class="rellink" href="../pii-scanner/">
+        <b><span class="ja">個人情報・秘密情報チェック</span><span class="en">PII & secret scanner</span></b>
+        <span><span class="ja">メール・カード・APIキーの混入</span><span class="en">emails, cards, API keys</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・追跡パラメータの削除</span><span class="en">strip UTM and tracking</span></span>
+      </a>
+      <a class="rellink" href="../password-maker/">
+        <b><span class="ja">パスワード生成</span><span class="en">Password maker</span></b>
+        <span><span class="ja">オフライン乱数・APIキー形式</span><span class="en">offline random, API key formats</span></span>
+      </a>
+      <a class="rellink" href="../timestamp-converter/">
+        <b><span class="ja">日時・Unix変換</span><span class="en">Timestamp converter</span></b>
+        <span><span class="ja">Unix・ISO・JSTの相互変換</span><span class="en">Unix, ISO, JST</span></span>
+      </a>
     </div>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap foot">
-    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span></p>
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
     <p>
       <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
       <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=SRT%E5%AD%97%E5%B9%95%E3%80%81%E5%85%AC%E9%96%8B%E5%89%8D%E3%81%AB%E6%96%87%E5%AD%97%E6%95%B0%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%BB%E8%A1%8C%E9%A0%AD%E3%81%AE%E5%8F%A5%E8%AA%AD%E7%82%B9%E3%83%BB%E9%87%8D%E3%81%AA%E3%82%8A%E3%82%92%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%80%82%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-checker%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
       <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
       <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
     </p>
