@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写真の位置情報・EXIF削除 — SNS投稿前にブラウザだけで消す（アップロード0） | PocketKit</title>
+<meta name="description" content="スマホ写真に埋め込まれた撮影場所・機材・日時を、ブラウザだけで一括削除。JPEG/PNG/WebPを選ぶと位置情報を表示し、再エンコードして保存します。ファイルはアップロードされません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/exif-remover/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="写真の位置情報・EXIF削除 — SNS投稿前にブラウザだけで消す（アップロード0） | PocketKit">
+<meta property="og:description" content="スマホ写真に埋め込まれた撮影場所・機材・日時を、ブラウザだけで一括削除。JPEG/PNG/WebPを選ぶと位置情報を表示し、再エンコードして保存します。ファイルはアップロードされません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/exif-remover/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/exif-remover/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="Remove photo GPS & EXIF — in your browser, before you post | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">12の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">その写真、<br><span class="thin">どこで撮ったかまで上げていませんか。</span></span>
+        <span class="en">That photo may still say<br><span class="thin">exactly where you took it.</span></span></h1>
+    <p class="lead"><span class="ja">スマホの写真には、撮影場所（GPS）・機材・日時が書き込まれています。SNSに上げると、自宅や子どもの学校まで特定されることがあります。このツールは写真を選ぶだけで位置情報を読み取り、画像を作り直してメタデータを落とします。処理はブラウザの中だけで、写真はどこにも送りません。</span>
+        <span class="en">Phone photos carry the place they were taken, the device and the time. Post one and a home or a school can be worked out from it. Pick the photos here, see what they carry, and save a re-encoded copy without the metadata. Everything happens in this tab; the photos are never uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="drop" id="drop">
+  <p><span class="ja">写真をドロップ（JPEG / PNG / WebP・複数可）</span><span class="en">Drop photos here (JPEG / PNG / WebP, several at once)</span></p>
+  <p class="tiny"><span class="ja">ファイルはこのタブが読むだけ。アップロードはしません。</span><span class="en">This tab reads the files; nothing is uploaded.</span></p>
+  <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
+</div>
+
+<div class="kv" id="summary" style="margin-top:14px"></div>
+<div class="flist" id="list"></div>
+
+<div class="grid2" style="margin-top:16px">
+  <label class="lbl" for="maxSize"><span class="ja">長辺の上限</span><span class="en">Longest side</span>
+    <select id="maxSize">
+      <option value="0">そのまま（縮小しない）</option>
+      <option value="2560">2560 px</option>
+      <option value="2048" selected>2048 px</option>
+      <option value="1600">1600 px</option>
+      <option value="1200">1200 px</option>
+    </select>
+  </label>
+  <label class="lbl" for="format"><span class="ja">保存形式</span><span class="en">Output</span>
+    <select id="format">
+      <option value="image/jpeg" selected>JPEG（軽い・SNS向け）</option>
+      <option value="image/png">PNG（劣化なし・大きい）</option>
+    </select>
+  </label>
+</div>
+<div class="field" id="qualityWrap">
+  <label class="lbl" for="quality"><span class="ja">JPEGの画質</span><span class="en">JPEG quality</span></label>
+  <input type="range" id="quality" min="60" max="98" value="90" step="1">
+</div>
+
+<div class="row" style="margin-top:14px">
+  <button type="button" class="btn btn-primary" id="run" disabled><span class="ja">位置情報を消して保存</span><span class="en">Strip metadata &amp; save</span></button>
+  <button type="button" class="btn btn-ghost" id="clear"><span class="ja">一覧をクリア</span><span class="en">Clear list</span></button>
+</div>
+<p class="status" id="status" role="status"><span class="ja">読み込むと、位置情報・カメラ・撮影日時を表示します。保存は常に新しいファイルで、元ファイルは変更しません。</span><span class="en">On load it shows GPS, camera and capture time. Saving always writes a new file; the original is never modified.</span></p>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">再エンコードで落ちるのは EXIF / GPS / XMP / ICC などのメタデータです。画像そのものに写った住所・表札・画面の文字は消えません。PNG保存では画質は変わりませんが、JPEGは保存のたびに少し劣化します。透明なPNGは白背景になります。HEICはブラウザが読めない場合があります（その場合はJPEGに変換してから）。</span><span class="en">Re-encoding removes EXIF, GPS, XMP and ICC metadata; it does not remove an address, a nameplate or text visible in the picture. PNG keeps the pixels lossless; JPEG loses a little each save. Transparent PNGs come out on white. Some browsers cannot decode HEIC — convert to JPEG first.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E5%86%99%E7%9C%9F%E3%81%AE%E4%BD%8D%E7%BD%AE%E6%83%85%E5%A0%B1%E3%80%81SNS%E3%81%AB%E4%B8%8A%E3%81%92%E3%82%8B%E5%89%8D%E3%81%AB%E6%B6%88%E3%81%97%E3%81%A6%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%9F%20%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7EXIF%E3%82%92%E4%B8%80%E6%8B%AC%E5%89%8A%E9%99%A4%E3%81%A7%E3%81%8D%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fexif-remover%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Your%20phone%20photos%20still%20carry%20GPS.%20This%20free%20tool%20strips%20EXIF%20in%20the%20browser%20%E2%80%94%20no%20upload%2C%20no%20sign-up.%20Made%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fexif-remover%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">写真を「公開できる状態」にする作業を、もっとまとめて。</span><span class="en">When the whole shoot needs the same treatment.</span></h2>
+    <p>
+      <span class="ja">この無料ツールは、選んだ写真の位置情報とEXIFを消して保存するだけです。ClipDeck（¥3,980）は動画の保存と切り抜き、SubStyle（¥2,480）は字幕の整形を、どちらもPCの中だけで行います。撮った素材を外に出さずに仕上げたいときに。</span>
+      <span class="en">This free tool strips GPS and EXIF from the photos you pick. ClipDeck (¥3,980) saves and trims video, SubStyle (¥2,480) tidies subtitles, both on your own machine — for finishing footage without handing it to a service.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="../../index.html#clipdeck"><span class="ja">ClipDeck を見る（¥3,980）</span><span class="en">See ClipDeck · ¥3,980</span></a>
+      <a class="btn btn-ghost" href="../../tools/"><span class="ja">無料ツール一覧</span><span class="en">All free tools</span></a>
+    </div>
+    <small><span class="ja">画像の再エンコードで落ちないもの（スクリーンショット内に写った文字など）は、このツールでは消せません。</span><span class="en">Anything visible in the pixels (text in a screenshot, a reflected address) is not removed by re-encoding.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・改行・重なり</span><span class="en">length, CPS, overlaps</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">描画とNotionブロック数の概算</span><span class="en">render and estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+      <a class="rellink" href="../image-redactor/">
+        <b><span class="ja">スクショ黒塗り・モザイク</span><span class="en">Screenshot redactor</span></b>
+        <span><span class="ja">名前・アイコン・金額を隠す</span><span class="en">hide names, avatars, amounts</span></span>
+      </a>
+      <a class="rellink" href="../qr-maker/">
+        <b><span class="ja">QRコードメーカー</span><span class="en">QR code maker</span></b>
+        <span><span class="ja">オフライン生成・PNG/SVG保存</span><span class="en">offline, PNG/SVG</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E5%86%99%E7%9C%9F%E3%81%AE%E4%BD%8D%E7%BD%AE%E6%83%85%E5%A0%B1%E3%80%81SNS%E3%81%AB%E4%B8%8A%E3%81%92%E3%82%8B%E5%89%8D%E3%81%AB%E6%B6%88%E3%81%97%E3%81%A6%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%9F%20%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7EXIF%E3%82%92%E4%B8%80%E6%8B%AC%E5%89%8A%E9%99%A4%E3%81%A7%E3%81%8D%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fexif-remover%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+function exAscii(u8, off, len) {
+  var s = '';
+  for (var i = 0; i < len && off + i < u8.length; i++) {
+    var c = u8[off + i];
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  return s.replace(/\s+$/, '');
+}
+
+function exU16(u8, off, le) {
+  if (off + 1 >= u8.length) return 0;
+  return le ? (u8[off] | (u8[off + 1] << 8)) : ((u8[off] << 8) | u8[off + 1]);
+}
+
+function exU32(u8, off, le) {
+  if (off + 3 >= u8.length) return 0;
+  if (le) return (u8[off] | (u8[off + 1] << 8) | (u8[off + 2] << 16) | (u8[off + 3] << 24)) >>> 0;
+  return ((u8[off] << 24) | (u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]) >>> 0;
+}
+
+function exDetect(u8) {
+  if (!u8 || u8.length < 4) return 'other';
+  if (u8[0] === 0xFF && u8[1] === 0xD8) return 'jpeg';
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) return 'png';
+  if (u8.length >= 12 && exAscii(u8, 0, 4) === 'RIFF' && exAscii(u8, 8, 4) === 'WEBP') return 'webp';
+  if (u8.length >= 12 && exAscii(u8, 4, 4) === 'ftyp') return 'heic';
+  return 'other';
+}
+
+function exFindTiff(u8) {
+  if (exDetect(u8) !== 'jpeg') return -1;
+  var pos = 2;
+  while (pos + 4 <= u8.length) {
+    if (u8[pos] !== 0xFF) return -1;
+    var marker = u8[pos + 1];
+    if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { pos += 2; continue; }
+    if (marker === 0xDA) return -1;
+    var len = exU16(u8, pos + 2, false);
+    if (len < 2) return -1;
+    if (marker === 0xE1 && exAscii(u8, pos + 4, 4) === 'Exif') return pos + 10;
+    pos += 2 + len;
+  }
+  return -1;
+}
+
+function exIfdEntries(u8, tiff, ifdOff, le) {
+  var out = [];
+  var base = tiff + ifdOff;
+  if (base + 2 > u8.length) return out;
+  var count = exU16(u8, base, le);
+  if (count > 512) return out;
+  for (var i = 0; i < count; i++) {
+    var e = base + 2 + i * 12;
+    if (e + 12 > u8.length) break;
+    out.push({
+      tag: exU16(u8, e, le),
+      type: exU16(u8, e + 2, le),
+      count: exU32(u8, e + 4, le),
+      at: e + 8
+    });
+  }
+  return out;
+}
+
+function exEntryAscii(u8, tiff, entry, le) {
+  var size = entry.count;
+  var off = size <= 4 ? entry.at : tiff + exU32(u8, entry.at, le);
+  return exAscii(u8, off, size);
+}
+
+function exEntryRationals(u8, tiff, entry, le) {
+  var off = tiff + exU32(u8, entry.at, le);
+  var vals = [];
+  for (var i = 0; i < entry.count && i < 4; i++) {
+    var p = off + i * 8;
+    var num = exU32(u8, p, le);
+    var den = exU32(u8, p + 4, le);
+    vals.push(den ? num / den : 0);
+  }
+  return vals;
+}
+
+function exDmsToDeg(vals, ref) {
+  if (!vals || vals.length < 3) return null;
+  var deg = vals[0] + vals[1] / 60 + vals[2] / 3600;
+  if (!isFinite(deg)) return null;
+  if (ref === 'S' || ref === 'W') deg = -deg;
+  return Math.round(deg * 1e6) / 1e6;
+}
+
+function exParseExif(u8) {
+  var tiff = exFindTiff(u8);
+  if (tiff < 0 || tiff + 8 > u8.length) return null;
+  var le;
+  if (u8[tiff] === 0x49 && u8[tiff + 1] === 0x49) le = true;
+  else if (u8[tiff] === 0x4D && u8[tiff + 1] === 0x4D) le = false;
+  else return null;
+  var out = { make: '', model: '', software: '', dateTime: '', dateTimeOriginal: '', gps: null, tags: 0, gpsTags: 0 };
+  var ifd0Off = exU32(u8, tiff + 4, le);
+  var ifd0 = exIfdEntries(u8, tiff, ifd0Off, le);
+  out.tags = ifd0.length;
+  var gpsOff = 0;
+  var exifOff = 0;
+  for (var i = 0; i < ifd0.length; i++) {
+    var e = ifd0[i];
+    if (e.tag === 0x010F) out.make = exEntryAscii(u8, tiff, e, le);
+    else if (e.tag === 0x0110) out.model = exEntryAscii(u8, tiff, e, le);
+    else if (e.tag === 0x0131) out.software = exEntryAscii(u8, tiff, e, le);
+    else if (e.tag === 0x0132) out.dateTime = exEntryAscii(u8, tiff, e, le);
+    else if (e.tag === 0x8769) exifOff = exU32(u8, e.at, le);
+    else if (e.tag === 0x8825) gpsOff = exU32(u8, e.at, le);
+  }
+  if (exifOff) {
+    var exifIfd = exIfdEntries(u8, tiff, exifOff, le);
+    out.tags += exifIfd.length;
+    for (var j = 0; j < exifIfd.length; j++) {
+      if (exifIfd[j].tag === 0x9003) out.dateTimeOriginal = exEntryAscii(u8, tiff, exifIfd[j], le);
+    }
+  }
+  if (gpsOff) {
+    var gpsIfd = exIfdEntries(u8, tiff, gpsOff, le);
+    out.gpsTags = gpsIfd.length;
+    var latRef = 'N', lonRef = 'E', lat = null, lon = null;
+    for (var k = 0; k < gpsIfd.length; k++) {
+      var g = gpsIfd[k];
+      if (g.tag === 0x0001) latRef = exEntryAscii(u8, tiff, g, le) || 'N';
+      else if (g.tag === 0x0002) lat = exEntryRationals(u8, tiff, g, le);
+      else if (g.tag === 0x0003) lonRef = exEntryAscii(u8, tiff, g, le) || 'E';
+      else if (g.tag === 0x0004) lon = exEntryRationals(u8, tiff, g, le);
+    }
+    var la = exDmsToDeg(lat, latRef);
+    var lo = exDmsToDeg(lon, lonRef);
+    if (la != null && lo != null) out.gps = { lat: la, lon: lo };
+  }
+  return out;
+}
+
+function exScanBytes(u8) {
+  /* Find metadata markers in PNG / WebP without decoding the image. */
+  var format = exDetect(u8);
+  var res = { format: format, exif: false, gpsText: false, note: '' };
+  if (format === 'png') {
+    for (var i = 8; i + 4 < u8.length && i < 200000; i++) {
+      if (u8[i] === 0x65 && u8[i + 1] === 0x58 && u8[i + 2] === 0x49 && u8[i + 3] === 0x66) { res.exif = true; break; }
+    }
+    res.note = 'PNG';
+  } else if (format === 'webp') {
+    for (var j = 12; j + 4 < u8.length && j < 200000; j++) {
+      if (u8[j] === 0x45 && u8[j + 1] === 0x58 && u8[j + 2] === 0x49 && u8[j + 3] === 0x46) { res.exif = true; break; }
+    }
+    res.note = 'WebP';
+  } else if (format === 'jpeg') {
+    res.exif = exFindTiff(u8) >= 0;
+    res.note = 'JPEG';
+  } else if (format === 'heic') {
+    res.note = 'HEIC';
+  }
+  return res;
+}
+
+function exFormatCoord(gps) {
+  if (!gps) return '';
+  var ns = gps.lat >= 0 ? 'N' : 'S';
+  var ew = gps.lon >= 0 ? 'E' : 'W';
+  return Math.abs(gps.lat).toFixed(4) + '° ' + ns + ', ' + Math.abs(gps.lon).toFixed(4) + '° ' + ew;
+}
+
+function exCleanName(name, ext) {
+  var n = String(name == null ? '' : name);
+  var dot = n.lastIndexOf('.');
+  if (dot > 0) n = n.slice(0, dot);
+  n = n.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  if (!n) n = 'photo';
+  return n + '-no-exif.' + (ext || 'jpg');
+}
+
+function exFormatSize(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+/*==CORE-END==*/
+
+
+(function () {
+  var input = document.getElementById('files');
+  var drop = document.getElementById('drop');
+  var listEl = document.getElementById('list');
+  var sumEl = document.getElementById('summary');
+  var runBtn = document.getElementById('run');
+  var clearBtn = document.getElementById('clear');
+  var statusEl = document.getElementById('status');
+  var maxEl = document.getElementById('maxSize');
+  var qualityEl = document.getElementById('quality');
+  var formatEl = document.getElementById('format');
+  var qualityWrap = document.getElementById('qualityWrap');
+  var items = [];
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+
+  function badge(text, cls) { return '<span class="pill ' + cls + '">' + text + '</span>'; }
+
+  function render() {
+    if (!items.length) {
+      listEl.innerHTML = '<p class="empty">' + jp('まだ写真が選ばれていません。上の枠にドロップするか、クリックして選んでください。', 'No photos yet. Drop them above or click to choose.') + '</p>';
+      sumEl.innerHTML = '';
+      runBtn.disabled = true;
+      return;
+    }
+    var gps = 0, exif = 0, html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.gps) gps++;
+      if (it.exifFlag) exif++;
+      var marks = [];
+      if (it.gps) marks.push(badge(jp('位置情報あり', 'GPS'), 'bad'));
+      if (it.exifFlag && !it.gps) marks.push(badge('EXIF', 'warn'));
+      if (!it.exifFlag) marks.push(badge(jp('メタデータなし', 'no metadata'), 'ok'));
+      html += '<div class="frow">' +
+        '<div class="fname"><b>' + it.name + '</b><span>' + it.w + '×' + it.h + ' ・ ' + exFormatSize(it.size) + ' ・ ' + it.kind.toUpperCase() + '</span>' +
+        '<span class="mark">' + marks.join(' ') + '</span>' +
+        (it.gps ? '<span class="gpsline">📍 ' + exFormatCoord(it.gps) + '</span>' : '') +
+        (it.make || it.date ? '<span class="camline">' + [it.make, it.model, it.date].filter(Boolean).join(' ・ ') + '</span>' : '') +
+        '</div></div>';
+    }
+    listEl.innerHTML = html;
+    sumEl.innerHTML = '<b>' + items.length + '</b> ' + jp('枚', 'photos') + ' ／ ' +
+      jp('位置情報つき <b>' + gps + '</b> 枚', 'with GPS <b>' + gps + '</b>') + ' ／ ' +
+      jp('EXIFあり <b>' + exif + '</b> 枚', 'with EXIF <b>' + exif + '</b>');
+    runBtn.disabled = false;
+  }
+
+  function readOne(file) {
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var u8 = new Uint8Array(reader.result);
+        var meta = exParseExif(u8);
+        var scan = exScanBytes(u8);
+        var img = document.createElement("img");
+        img.onload = function () {
+          resolve({
+            file: file, name: file.name, size: file.size, kind: scan.format,
+            w: img.naturalWidth, h: img.naturalHeight, img: img,
+            meta: meta, gps: meta && meta.gps ? meta.gps : null,
+            make: meta ? meta.make : '', model: meta ? meta.model : '',
+            date: meta ? (meta.dateTimeOriginal || meta.dateTime) : '',
+            exifFlag: scan.exif
+          });
+        };
+        img.onerror = function () {
+          resolve({ file: file, name: file.name, size: file.size, kind: scan.format, w: 0, h: 0, img: null, meta: meta, gps: null, make: '', model: '', date: '', exifFlag: scan.exif });
+        };
+        img.src = URL.createObjectURL(file);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function addFiles(files) {
+    var arr = [];
+    for (var i = 0; i < files.length; i++) arr.push(files[i]);
+    if (!arr.length) return;
+    statusEl.innerHTML = jp('読み込んでいます…', 'Reading…');
+    Promise.all(arr.map(readOne)).then(function (loaded) {
+      for (var j = 0; j < loaded.length; j++) items.push(loaded[j]);
+      render();
+      statusEl.innerHTML = jp('写真の中身はこのタブで読んだだけです。どこにも送っていません。', 'The photos were read in this tab and sent nowhere.');
+    });
+  }
+
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('hover'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('hover'); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault(); drop.classList.remove('hover');
+    addFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', function () { addFiles(input.files); input.value = ''; });
+
+  formatEl.addEventListener('change', function () {
+    qualityWrap.style.display = formatEl.value === 'image/jpeg' ? 'block' : 'none';
+  });
+
+  function targetSize(w, h) {
+    var max = parseInt(maxEl.value, 10);
+    if (!max) return { w: w, h: h };
+    var scale = Math.min(1, max / Math.max(w, h));
+    return { w: Math.max(1, Math.round(w * scale)), h: Math.max(1, Math.round(h * scale)) };
+  }
+
+  function saveOne(it, index, total) {
+    return new Promise(function (resolve) {
+      if (!it.img) { resolve(false); return; }
+      var size = targetSize(it.img.naturalWidth, it.img.naturalHeight);
+      var canvas = document.createElement('canvas');
+      canvas.width = size.w; canvas.height = size.h;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size.w, size.h);
+      ctx.drawImage(it.img, 0, 0, size.w, size.h);
+      var type = formatEl.value;
+      var q = parseInt(qualityEl.value, 10) / 100;
+      canvas.toBlob(function (blob) {
+        if (!blob) { resolve(false); return; }
+        var ext = type === 'image/png' ? 'png' : 'jpg';
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = exCleanName(it.name, ext);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        statusEl.innerHTML = jp('保存中… ' + (index + 1) + ' / ' + total, 'Saving… ' + (index + 1) + ' / ' + total);
+        resolve(true);
+      }, type, q);
+    });
+  }
+
+  runBtn.addEventListener('click', function () {
+    if (!items.length) return;
+    runBtn.disabled = true;
+    var total = items.length, i = 0, saved = 0;
+    function next() {
+      if (i >= total) {
+        statusEl.innerHTML = jp(saved + '枚を保存しました。元のファイルは変更していません。EXIF・位置情報・撮影機材・撮影日時は、再エンコードで落ちています。', saved + ' photos saved. The originals are untouched; EXIF, GPS, camera and capture time are gone because the pixels were re-encoded.');
+        runBtn.disabled = false;
+        return;
+      }
+      saveOne(items[i], i, total).then(function (ok) {
+        if (ok) saved++;
+        i++;
+        setTimeout(next, 700);
+      }, function () { i++; setTimeout(next, 300); });
+    }
+    next();
+  });
+
+  clearBtn.addEventListener('click', function () {
+    items = [];
+    render();
+    statusEl.innerHTML = jp('一覧を空にしました。', 'Cleared.');
+  });
+
+  render();
+})();
+
+</script>
+</body>
+</html>
