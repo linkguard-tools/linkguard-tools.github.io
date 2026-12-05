@@ -930,8 +930,8 @@
               <span class="en">The body, the code's language, the images — as real Notion blocks.</span>
             </p>
             <p class="local-first">
-              <span class="ja"><b>100%ローカル完結</b> — 当方の外部サーバー送信なし・トラッキングなし。記事の解析はChromeの中で、保存先はあなた自身のNotionワークスペースだけです。</span>
-              <span class="en"><b>100% local</b> — no server of ours, no tracking. The page is parsed in Chrome, and the only destination is your own Notion workspace.</span>
+              <span class="ja"><b>100%ローカル完結</b> — 当方の外部サーバー送信なし・トラッキングなし。記事の解析はChromeの中で、保存先はあなた自身のNotionワークスペースだけです。AIによる要約・言い換えもありません。</span>
+              <span class="en"><b>100% local</b> — no server of ours, no tracking. The page is parsed in Chrome, and the only destination is your own Notion workspace. No AI summary or rewrite either.</span>
             </p>
           </div>
         </div>
@@ -1420,6 +1420,7 @@
               <li><span class="ja">32桁のNotion IDを外し、Windowsで使えない文字を置き換え、同名は「会議メモ (2)」のように解決して、読めるファイル名にする</span><span class="en">Drops the 32-character ID, replaces characters Windows cannot store, and resolves collisions (<code>Meeting Notes (2)</code>) so every name reads like a title again.</span></li>
               <li><span class="ja"><code>%20</code>・<code>../</code>・タイトル変更・notion.soのURL・データベースCSVへのリンクを正しいページにつなぎ直す。Obsidianの<code>[[ウィキリンク]]</code>と標準Markdownを選べる</span><span class="en">Repairs <code>%20</code> paths, <code>../</code> paths, renamed pages, notion.so URLs and links to database CSVs, as Obsidian <code>[[wiki links]]</code> or standard Markdown.</span></li>
               <li><span class="ja">添付は<code>assets/</code>に読みやすい名前でまとめ、データベースはYAML frontmatter付きの表ページに。書き込む前に、切れたリンクと欠損ファイルをレポートで見せる</span><span class="en">Attachments land in one <code>assets/</code> folder with readable names; each database becomes a table page with YAML frontmatter. A dry-run report lists every broken link before anything is written.</span></li>
+              <li><span class="ja">データベースの各行ページには、ステータス・日付・タグ・リレーションをfrontmatterとして残す（リレーションはページ名の値として残り、リンクには変換しません）</span><span class="en">Each database row page keeps its properties — status, dates, tags and relations — as frontmatter. Relation values are kept as text, not rebuilt into page links.</span></li>
             </ul>
             <p class="honest">
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
