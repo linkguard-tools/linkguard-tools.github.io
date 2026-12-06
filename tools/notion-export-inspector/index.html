@@ -1071,7 +1071,7 @@ function nxInspect(files, allPaths, totalBytes) {
   var stats = {
     files: paths.length, pages: ix.pages.length, databases: ix.databases.length,
     assets: ix.assets.length, bytes: totalBytes || 0, folders: {},
-    links: 0, internal: 0, external: 0, anchors: 0, exact: 0, guessed: 0,
+    links: 0, internal: 0, external: 0, anchors: 0, exact: 0, guessed: 0, uuidLinks: 0,
     broken: 0, missingAsset: 0, missingDb: 0, notionUrls: 0, notionMissing: 0,
     withId: 0, dupGroups: 0, dupPages: 0, longPaths: 0, unsafeNames: 0,
     emptyPages: 0, rowPages: 0, maxDepth: 0, multiCols: 0, relCols: 0
@@ -1097,6 +1097,7 @@ function nxInspect(files, allPaths, totalBytes) {
       if (res.kind === 'external') { stats.external++; continue; }
       if (res.kind === 'anchor') { stats.anchors++; continue; }
       stats.internal++;
+      if (/[0-9a-fA-F]{32}/.test(link.target)) stats.uuidLinks++;
       if (res.notion) { stats.notionUrls++; }
       if (res.kind === 'page' || res.kind === 'database') {
         if (res.exact) stats.exact++; else stats.guessed++;
@@ -1204,7 +1205,7 @@ function nxInspect(files, allPaths, totalBytes) {
   if (stats.unsafeNames > 0) add('warn', 'unsafe-names', stats.unsafeNames);
   if (stats.longPaths > 0) add('warn', 'long-paths', stats.longPaths);
   if (stats.relCols > 0) add('warn', 'relation-columns', stats.relCols);
-  if (stats.withId > 0) add('info', 'ids-in-names', stats.withId);
+  if (stats.withId > 0) add('info', 'ids-in-names', stats.withId, String(stats.uuidLinks));
   if (stats.databases > 0) add('info', 'databases', stats.databases);
   if (stats.relCols === 0 && stats.multiCols > 0) add('info', 'multi-columns', stats.multiCols);
   if (stats.assets > 0) add('info', 'assets', stats.assets);
@@ -1372,8 +1373,8 @@ function nxSampleZip() {
       'Columns that look like relations: {n}. The CSV holds the other page\'s title as plain text and no link is exported; in Obsidian you rebuild them with Dataview or by hand.'
     ],
     'ids-in-names': [
-      'ファイル名の末尾に32桁のIDが付いたページが{n}件あります。このままだと一覧も検索も読みにくく、リンクもID込みのパスで書かれています。',
-      'Page names still carrying the 32-character ID: {n}. Lists, search and every link then read as IDs rather than titles.'
+      'ファイル名の末尾に32桁のIDが付いたページが{n}件あります。内部リンク{name}本もID込みのパスで書かれているので、このままだと一覧も検索もリンクも読みにくくなります。',
+      'Page names still carrying the 32-character ID: {n}. Internal links that also carry the ID: {name}. Lists, search and links then all read as IDs rather than titles.'
     ],
     'databases': [
       'データベースが{n}件あります。Notionの表はCSVとして書き出されるので、Obsidianではそのままでは表として開けません。',
