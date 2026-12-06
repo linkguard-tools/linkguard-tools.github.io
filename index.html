@@ -1407,8 +1407,8 @@
             <p class="product-cat"><span class="ja">デスクトップアプリ ／ Notion ／ Markdown変換</span><span class="en">Desktop app · Notion · Markdown conversion</span></p>
             <h3>Notion Export Rescue</h3>
             <p class="product-tag">
-              <span class="ja">Notionのエクスポートを、Obsidianで開けるMarkdownに。</span>
-              <span class="en">Your Notion export, turned into a vault Obsidian can open.</span>
+              <span class="ja">Notionのエクスポートを、リレーションを残したままObsidianへ。</span>
+              <span class="en">Your Notion export, moved into Obsidian with its database rows and relations intact.</span>
             </p>
             <p class="local-first">
               <span class="ja"><b>100%ローカル完結</b> — 当方の外部サーバー送信なし・トラッキングなし。エクスポートの解析も変換もPCの中。Notionへのログインもアップロードもありません。</span>
@@ -1419,15 +1419,16 @@
         <div class="product-body">
           <div>
             <p class="pain">
-              <span class="ja">Notionの「エクスポート」で出てくるのは、<code>プロジェクト計画 1f0c…32桁….md</code> のようなファイル名、<code>%20</code>だらけの相対パス、ときどき欠ける画像、そしてCSVと大量のページに分かれたデータベースです。そのままObsidianに取り込むと、読めないファイル名と切れたリンクだけが残ります。無料プランに5,000ブロックの上限が入り、初めてエクスポートする人が増えているところでもあります。</span>
-              <span class="en">What Notion's Export hands you is a ZIP of files called <code>Project plan 1f0c…32-hex….md</code>, packed with <code>%20</code> paths, images that sometimes never arrive, and databases split into a CSV plus a pile of pages. Import that into Obsidian and you get broken links and names nobody can read — right as Free plans hit their 5,000-block cap and people export for the first time.</span>
+              <span class="ja">Notionを離れる人の移行先はObsidianがほぼ一強（r/Notionの7週間分析で201回、2位の約5倍）。一方でNotionに残る理由の1位は「データベース・リレーション・数式」348回で、そこがエクスポートで最初に失われます。Obsidian公式のインポーターも、ZIPの取り込みは「データベースを保持しない」と明記しています。Notionの「エクスポート」で出てくるのは、<code>プロジェクト計画 1f0c…32桁….md</code> のようなファイル名、<code>%20</code>だらけの相対パス、ときどき欠ける画像、そしてCSVと大量のページに分かれたデータベースです。そのまま取り込むと、読めないファイル名と切れたリンクだけが残ります。同じドメインのゲストが有料メンバー扱いになる、AIが勝手に再有効化される、といった声も増え、持ち出したい人は増えています。</span>
+              <span class="en">Obsidian is where people leaving Notion end up (201 mentions in a seven-week r/Notion analysis, about 5x the next destination) — and the reason people stay is the database, relations and formulas (348 mentions), the part a file export loses first. Obsidian's own importer says its .zip import "does not preserve Databases". What Notion's Export hands you is a ZIP of files called <code>Project plan 1f0c…32-hex….md</code>, packed with <code>%20</code> paths, images that sometimes never arrive, and databases split into a CSV plus a pile of pages. Import that as-is and you get broken links and names nobody can read — while same-domain guests turn into paid seats and AI switches itself back on.</span>
             </p>
             <ul class="feats">
               <li><span class="ja">手元の「Markdown &amp; CSV」ZIP、または展開したフォルダをそのまま読む。Notionへのログイン、APIトークン、アップロードは一切なし</span><span class="en">Reads the "Markdown &amp; CSV" ZIP you already have, or the folder you unzipped it into. No Notion login, no API token, no upload.</span></li>
               <li><span class="ja">32桁のNotion IDを外し、Windowsで使えない文字を置き換え、同名は「会議メモ (2)」のように解決して、読めるファイル名にする</span><span class="en">Drops the 32-character ID, replaces characters Windows cannot store, and resolves collisions (<code>Meeting Notes (2)</code>) so every name reads like a title again.</span></li>
               <li><span class="ja"><code>%20</code>・<code>../</code>・タイトル変更・notion.soのURL・データベースCSVへのリンクを正しいページにつなぎ直す。Obsidianの<code>[[ウィキリンク]]</code>と標準Markdownを選べる</span><span class="en">Repairs <code>%20</code> paths, <code>../</code> paths, renamed pages, notion.so URLs and links to database CSVs, as Obsidian <code>[[wiki links]]</code> or standard Markdown.</span></li>
-              <li><span class="ja">添付は<code>assets/</code>に読みやすい名前でまとめ、データベースはYAML frontmatter付きの表ページに。書き込む前に、切れたリンクと欠損ファイルをレポートで見せる</span><span class="en">Attachments land in one <code>assets/</code> folder with readable names; each database becomes a table page with YAML frontmatter. A dry-run report lists every broken link before anything is written.</span></li>
-              <li><span class="ja">データベースの各行ページには、ステータス・日付・タグ・リレーションをfrontmatterとして残す（リレーションはページ名の値として残り、リンクには変換しません）</span><span class="en">Each database row page keeps its properties — status, dates, tags and relations — as frontmatter. Relation values are kept as text, not rebuilt into page links.</span></li>
+              <li><span class="ja">添付は<code>assets/</code>に読みやすい名前でまとめ、データベースは全列を持つYAML frontmatter付きの表ページに。書き込む前に、切れたリンクと欠損ファイルをレポートで見せる</span><span class="en">Attachments land in one <code>assets/</code> folder with readable names; each database becomes a table page with every column and YAML frontmatter. A dry-run report lists every broken link before anything is written.</span></li>
+              <li><span class="ja">各行ページには、ステータス・日付・タグ・リレーション・ロールアップをfrontmatterとして残す（リレーションはページ名の値として残り、リンクには変換しません）</span><span class="en">Each row page keeps status, dates, tags, relations and rollup values as frontmatter. Relation values are kept as values, not rebuilt into page links.</span></li>
+              <li><span class="ja"><b>実測値：</b>1,953ページ・DB3つ・744行・内部リンク6,959本のエクスポートを0.91秒で変換。ウィキリンク5,911/5,911・埋め込み1,476/1,476を実ファイルに解決、リレーション値1,990/1,990とロールアップ624/624を保持、32桁ID残存0・Windows不可文字0・frontmatterパース失敗0。再実行は0ファイル書き込み</span><span class="en"><b>Measured:</b> a 1,953-page export (3 databases, 744 rows, 6,959 links) converted in 0.91 s — 5,911/5,911 wiki links and 1,476/1,476 embeds resolved, 1,990/1,990 relation values and 624/624 rollups kept, 0 leftover IDs, 0 Windows-invalid names, 0 frontmatter parse errors; a second run writes 0 files.</span></li>
             </ul>
             <p class="honest">
               <b><span class="ja">正直な注意：</span><span class="en">Honest limits:</span></b>
@@ -1441,8 +1442,8 @@
               <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">notion export → vault</span></div>
               <div class="mock-body">
                 <div class="mrow"><span class="t">Getting Started 0123….md</span><span class="new">→ Getting Started.md</span></div>
-                <div class="mrow"><span class="t">links repaired</span><span class="pill">11 / 17</span></div>
-                <div class="mrow"><span class="t">assets/ · Tasks database.md</span><span class="new">✓</span></div>
+                <div class="mrow"><span class="t">wiki links resolved</span><span class="pill">5,911 / 5,911</span></div>
+                <div class="mrow"><span class="t">relations kept · rollups kept</span><span class="new">1,990 · 624</span></div>
               </div>
             </div>
             <div>
