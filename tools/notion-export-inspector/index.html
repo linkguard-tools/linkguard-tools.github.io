@@ -1333,71 +1333,71 @@ function nxSampleZip() {
     ],
     'broken-links': [
       '壊れたリンクが{n}件あります。書き出されていないページを指しているか、パスが変わっています。Obsidianに取り込む前に直さないと、その項目はクリックしても開きません。',
-      '{n} links are broken: they point at pages that were not exported, or at a path that moved. Imported as they are, they simply do not open in Obsidian.'
+      'Broken links: {n}. They point at pages that were not exported, or at a path that moved; imported as they are, they simply do not open in Obsidian.'
     ],
     'notion-missing': [
       'うち{n}件は notion.so のURLで、書き出したZIPの中に対応するページがありません。',
-      '{n} of them are notion.so URLs whose page is not inside this ZIP.'
+      'Of those, notion.so URLs whose page is not inside this ZIP: {n}.'
     ],
     'missing-assets': [
       '添付ファイル{n}件が見つかりません（画像・PDFなど）。リンク先のファイルがZIPに入っていません。',
-      '{n} attachments (images, PDFs) are missing: the linked file is not inside the ZIP.'
+      'Missing attachments (images, PDFs): {n}. The linked file is not inside the ZIP.'
     ],
     'missing-databases': [
       'CSVを指すリンクのうち{n}件が、そのCSVを見つけられませんでした。',
-      '{n} links point at a CSV that is not in the export.'
+      'Links to a CSV that is not in the export: {n}.'
     ],
     'guessed-links': [
       'パスは合っていないが、名前で一致したリンクが{n}件あります。Obsidianでは名前が重なった瞬間に別のページへ飛ぶので、パスの修復が必要です。',
-      '{n} links resolve only by page name, not by path. In Obsidian they jump to the wrong page as soon as two pages share a name.'
+      'Links that resolve only by page name, not by path: {n}. In Obsidian they jump to the wrong page as soon as two pages share a name.'
     ],
     'notion-urls': [
       'notion.so のURL形式のリンクが{n}件あります。Notionの外では開けないため、相対パスかウィキリンクに置き換える必要があります。',
-      '{n} links are notion.so URLs. They do not open outside Notion and have to become relative paths or wiki links.'
+      'Links still written as notion.so URLs: {n}. They do not open outside Notion and have to become relative paths or wiki links.'
     ],
     'duplicate-titles': [
       '同じタイトルのページが{n}組（計{name}ページ）あります。Obsidianの[[ウィキリンク]]は同名を区別できないため、片方が行方不明になります。',
-      '{n} titles are shared by more than one page ({name} pages in all). Obsidian wiki links cannot tell them apart, so one of each pair gets lost.'
+      'Titles shared by more than one page: {n} ({name} pages in all). Obsidian wiki links cannot tell them apart, so one of each pair gets lost.'
     ],
     'unsafe-names': [
       'ファイル名に # ・ | ・ [ ・ ] ・ ^ を含むページが{n}件あります。これらはObsidianのウィキリンクの中で区切り文字として扱われ、リンクが壊れます。',
-      '{n} page names contain #, |, [ ] or ^. Inside Obsidian wiki links those are separators, so the link breaks.'
+      'Page names containing #, |, [ ] or ^: {n}. Inside Obsidian wiki links those are separators, so the link breaks.'
     ],
     'long-paths': [
       'パスが240文字を超える項目が{n}件あります。Windowsの展開・同期で失敗しやすい長さです。',
-      '{n} paths are longer than 240 characters — long enough to fail when unzipping or syncing on Windows.'
+      'Paths longer than 240 characters: {n} — long enough to fail when unzipping or syncing on Windows.'
     ],
     'relation-columns': [
       'リレーションらしい列が{n}件あります。CSVには相手ページのタイトルが文字として入っているだけで、リンクは書き出されません。ObsidianではDataviewで組み直すか、手でリンクにします。',
-      '{n} columns look like relations. The CSV holds the other page\'s title as plain text and no link is exported; in Obsidian you rebuild them with Dataview or by hand.'
+      'Columns that look like relations: {n}. The CSV holds the other page\'s title as plain text and no link is exported; in Obsidian you rebuild them with Dataview or by hand.'
     ],
     'ids-in-names': [
       'ファイル名の末尾に32桁のIDが付いたページが{n}件あります。このままだと一覧も検索も読みにくく、リンクもID込みのパスで書かれています。',
-      '{n} page names still carry the 32-character ID. Lists, search and every link then read as IDs rather than titles.'
+      'Page names still carrying the 32-character ID: {n}. Lists, search and every link then read as IDs rather than titles.'
     ],
     'databases': [
       'データベースが{n}件あります。Notionの表はCSVとして書き出されるので、Obsidianではそのままでは表として開けません。',
-      '{n} databases. Notion exports each as a CSV, which Obsidian cannot open as a table by itself.'
+      'Databases: {n}. Notion exports each as a CSV, which Obsidian cannot open as a table by itself.'
     ],
     'multi-columns': [
       'カンマ区切りの複数値を持つ列が{n}件あります（複数選択かリレーション）。CSVでは両者を区別できません。',
-      '{n} columns hold comma-separated multiple values (multi-select or relation). The CSV cannot tell the two apart.'
+      'Columns holding comma-separated multiple values (multi-select or relation): {n}. The CSV cannot tell the two apart.'
     ],
     'assets': [
       '画像・PDFなどの添付が{n}件あります。Obsidianでは保管庫の中の1つのフォルダにまとめると管理しやすくなります。',
-      '{n} attachments (images, PDFs). In Obsidian they are easier to keep in one folder inside the vault.'
+      'Attachments (images, PDFs): {n}. In Obsidian they are easier to keep in one folder inside the vault.'
     ],
     'block-links': [
       'ページ内アンカー（#ブロックID）のリンクが{n}件あります。Obsidianの見出しリンクとは形式が違うため、そのままでは飛びません。',
-      '{n} links point at a block inside the same page. Obsidian heading links use a different form, so they do not jump as they are.'
+      'Links that point at a block inside the same page: {n}. Obsidian heading links use a different form, so they do not jump as they are.'
     ],
     'empty-pages': [
       '中身が空のページが{n}件あります。取り込み後に空ファイルとして並びます。',
-      '{n} pages have no content and will sit in the vault as empty notes.'
+      'Pages with no content: {n}. They will sit in the vault as empty notes.'
     ],
     'row-pages': [
       'データベースの行として書き出されたページが{n}件あります。行のタイトルとCSVの行が二重に見えるのはこのためです。',
-      '{n} pages are database rows. That is why each row appears both as a note and as a CSV line.'
+      'Pages that are database rows: {n}. That is why each row appears both as a note and as a CSV line.'
     ]
   };
 
@@ -1442,7 +1442,7 @@ function nxSampleZip() {
     var fl = report.findings;
     if (fl.length) {
       findWrap.hidden = false;
-      findCount.innerHTML = jp(fl.length + ' 件', fl.length + ' items');
+      findCount.innerHTML = jp(fl.length + ' 件', fl.length + (fl.length === 1 ? ' item' : ' items'));
       var html = '';
       for (var i = 0; i < fl.length; i++) {
         var f = fl[i];
