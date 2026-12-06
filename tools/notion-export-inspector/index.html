@@ -1475,13 +1475,14 @@ function nxSampleZip() {
       dbWrap.hidden = true;
     }
 
-    var nh = '';
+    var nh = '', noteNo = 0;
     for (var k = 0; k < NOTE.length; k++) {
       var item = NOTE[k];
       var key = item[0];
       var skip = (key === 'rel' && s.relCols === 0) || (key === 'db' && s.databases === 0) || (key === 'attach' && s.assets === 0);
       if (skip) continue;
-      nh += '<li><span class="sev sev-info">' + (k + 1) + '</span>' + jp(item[1], item[2]) + '</li>';
+      noteNo++;
+      nh += '<li><span class="sev sev-info">' + noteNo + '</span>' + jp(item[1], item[2]) + '</li>';
     }
     noteWrap.hidden = false;
     noteList.innerHTML = nh;
