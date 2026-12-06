@@ -1,1 +1,1625 @@
-&lt;!doctype html&gt;&lt;title&gt;placeholder&lt;/title&gt;
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notionエクスポート点検 — 移行前にリンク切れ・リレーション・32桁IDを数える | PocketKit</title>
+<meta name="description" content="Notionの「Markdown & CSV」エクスポート（ZIP）をブラウザの中で解析し、ページ数・データベース数・壊れたリンク・notion.soリンク・32桁ID付きの名前・同名ページ・複数値（リレーション）列・Obsidian移行時の注意点を、100%ローカルで診断します。ZIPはアップロードしません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/notion-export-inspector/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="Notionエクスポート点検 — 移行前にリンク切れ・リレーション・32桁IDを数える | PocketKit">
+<meta property="og:description" content="Notionの「Markdown & CSV」エクスポート（ZIP）をブラウザの中で解析し、ページ数・データベース数・壊れたリンク・notion.soリンク・32桁ID付きの名前・同名ページ・複数値（リレーション）列・Obsidian移行時の注意点を、100%ローカルで診断します。ZIPはアップロードしません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/notion-export-inspector/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/notion-export-inspector/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+<style>
+  .nextstep { margin-top: 20px; background: linear-gradient(180deg, #ffffff, #f4fbf9); border: 1px solid #cfe9e2; border-radius: 16px; padding: 18px 20px; }
+  .nextstep .ns-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #0d9488; }
+  .nextstep b.ns-title { display: block; font-size: 17px; letter-spacing: -0.02em; margin-top: 6px; line-height: 1.35; }
+  .nextstep p { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); max-width: 60em; }
+  .nextstep .row { margin-top: 14px; }
+  .nextstep .btn-primary { background: #0d9488; }
+  .nextstep .btn-primary:hover { background: #0b7f75; }
+  .nextstep .fine { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .dbnote { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .stat b small { font-size: 12px; font-weight: 500; color: var(--muted); }
+</style>
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="Notion export inspector — count broken links, relations and IDs before you migrate | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">12の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">Notionのエクスポート、<br><span class="thin">取り込む前に中身を数える。</span></span>
+        <span class="en">Before you import your Notion export,<br><span class="thin">count what is inside it.</span></span></h1>
+    <p class="lead"><span class="ja">Notionの「Markdown & CSV」エクスポート（ZIP）を選ぶだけで、ページ数・データベース数・添付の数、壊れたリンク、notion.soのままのリンク、32桁IDが付いたファイル名、同名ページ、CSVの中でリンクになっていないリレーション列を数え、Obsidianに取り込む前に何を直すべきかを一覧にします。ZIPはブラウザの中で開いて読むだけで、どこにも送りません。ファイルを選んでも通信は1件も出ません。</span>
+        <span class="en">Pick the ZIP from a Notion "Markdown &amp; CSV" export and it counts what is inside: pages, databases, attachments, broken links, links still pointing at notion.so, file names carrying a 32-character ID, pages sharing a title, and relation columns that arrived as plain text in the CSVs — then lists what to fix before Obsidian imports it. The ZIP is opened and read inside your browser; nothing is uploaded, and choosing a file produces no network request at all.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="field">
+  <div class="drop" id="drop">
+    <input type="file" id="file" accept=".zip,application/zip,application/x-zip-compressed">
+    <p><span class="ja">Notionのエクスポート（.zip）を選ぶ / ここにドロップ</span><span class="en">Choose your Notion export (.zip) or drop it here</span></p>
+    <p class="tiny"><span class="ja">形式は「Markdown &amp; CSV」で書き出したZIP。展開前のままで構いません。</span><span class="en">Use the ZIP from a "Markdown &amp; CSV" export — no need to unzip it.</span></p>
+  </div>
+</div>
+<div class="row">
+  <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルで試す</span><span class="en">Try a sample</span></button>
+  <button type="button" class="btn btn-ghost" id="copy"><span class="ja">レポートをコピー</span><span class="en">Copy the report</span></button>
+  <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+</div>
+<p class="status" id="status" role="status"><span class="ja">ZIPは開くだけで、このタブの外には出ません。解析はブラウザの中だけで終わります。</span><span class="en">The ZIP is only opened here; the analysis finishes inside this tab.</span></p>
+
+<div id="result" hidden>
+  <div class="stats" id="stats"></div>
+  <p class="hint" id="verdict"></p>
+
+  <div class="find" id="findings" hidden>
+    <div class="find-head">
+      <b><span class="ja">Obsidianに取り込む前に直すところ</span><span class="en">What to fix before importing</span></b>
+      <span id="fcount"></span>
+    </div>
+    <ul id="flist"></ul>
+  </div>
+
+  <div class="tablewrap" id="dbwrap" hidden>
+    <table>
+      <thead>
+        <tr>
+          <th><span class="ja">データベース</span><span class="en">Database</span></th>
+          <th><span class="ja">行</span><span class="en">Rows</span></th>
+          <th><span class="ja">列</span><span class="en">Columns</span></th>
+          <th><span class="ja">複数値の列（リレーション候補）</span><span class="en">Multi-value columns (likely relations)</span></th>
+        </tr>
+      </thead>
+      <tbody id="dbtbody"></tbody>
+    </table>
+  </div>
+  <p class="dbnote"><span class="ja">行数は空行を除いた数です。複数値の列は、セルにカンマ区切りで複数の値が入っている列です。NotionのCSVでは、リレーションと複数選択が同じ形で出るため、ここでは区別できません。</span><span class="en">Rows exclude blank lines. A multi-value column is one whose cells hold several comma-separated values; a Notion CSV writes relations and multi-selects the same way, so the two cannot be told apart here.</span></p>
+
+  <div class="find" id="noteswrap" hidden>
+    <div class="find-head">
+      <b><span class="ja">Obsidian移行メモ</span><span class="en">Notes for moving to Obsidian</span></b>
+      <span><span class="ja">このエクスポートの内容に合わせて出しています</span><span class="en">Based on what is in this export</span></span>
+    </div>
+    <ul id="notes"></ul>
+  </div>
+
+  <div class="nextstep" id="nextstep" hidden>
+    <p class="ns-eyebrow"><span class="ja">次の一歩</span><span class="en">Next step</span></p>
+    <b class="ns-title"><span class="ja">壊れたリンク・32桁ID・CSVをまとめて直し、Obsidianの保管庫にするなら</span><span class="en">To repair the broken links, the IDs and the CSVs in one pass, and land a vault Obsidian can open</span></b>
+    <p><span class="ja">上の指摘は、この無料ツールでは<b>見つけるところまで</b>です。Notion Export Rescue は、その修復と変換をPCの中で自動でやります — %20だらけのパスを正しいページにつなぎ直し、32桁IDを外して名前を読みやすくし、同名は「(2)」で分け、画像を assets/ に集め、データベースをYAML付きの表ページにします。Notionへのログインもアップロードもありません。書き込む前に、直せなかったリンクをレポートで見せます。</span><span class="en">This free tool takes the diagnosis as far as <b>finding</b> the problems. Notion Export Rescue does the repair and the conversion on your PC: it relinks the percent-encoded paths to the right pages, drops the 32-character IDs, resolves duplicate titles, gathers images into assets/ and turns each database into a table page with YAML frontmatter. No Notion login, no upload — and a report of every link it could not fix, before anything is written.</span></p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue を見る（$29・POCKET25で25%OFF）</span><span class="en">See Notion Export Rescue · $29, 25% off with POCKET25</span></a>
+      <a class="btn btn-ghost" href="../../index.html#notion-export-rescue"><span class="ja">できることを詳しく</span><span class="en">What it does</span></a>
+    </div>
+    <p class="fine"><span class="ja">Gumroad版 $29（コード POCKET25 で 25%OFF → $21.75、合計100ページまで試用可）／ BOOTH版 ¥4,480（キー不要・ページ数の上限なし）。</span><span class="en">Gumroad $29 (code POCKET25 → $21.75; 100 pages to try) / BOOTH ¥4,480 (no key, no page cap).</span></p>
+  </div>
+</div>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">判定できるのは、ZIPに入っているファイルの名前・パス・中身のテキストだけです。Notionの画面上のビュー（カンバン・カレンダー）や、ワークスペースの権限は分かりません。リレーションと複数選択はCSVでは同じ形なので、「複数値の列」としてまとめて出しています。ZIP64（4GBを超えるZIP）と暗号化ZIPには対応していません。スコアは、壊れたリンク・ID付きの名前・同名ページなどの件数から機械的に出した目安です。</span><span class="en">Only what is inside the ZIP is judged: file names, paths and text. Notion views (kanban, calendar) and workspace permissions are not visible. A relation and a multi-select look identical in a CSV, so both appear as multi-value columns. ZIP64 archives (over 4 GB) and encrypted ZIPs are not read. The score is a mechanical guide built from the counts of broken links, ID-carrying names, duplicate titles and the like.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88ZIP%E3%80%81Obsidian%E3%81%AB%E5%8F%96%E3%82%8A%E8%BE%BC%E3%82%80%E5%89%8D%E3%81%AB%E5%A3%8A%E3%82%8C%E3%81%9F%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%A8%E3%83%AA%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E6%95%B0%E3%81%88%E3%82%89%E3%82%8C%E3%81%BE%E3%81%99%E3%80%82%E5%85%A8%E9%83%A8%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%AE%E4%B8%AD%E3%81%A7%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-export-inspector%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Before%20you%20import%20a%20Notion%20export%20into%20Obsidian%3A%20count%20the%20broken%20links%2C%20the%20IDs%20and%20the%20relation%20columns%20%E2%80%94%20free%2C%20in%20your%20browser.%20Made%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-export-inspector%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">診断の次は、修復と変換まで。</span><span class="en">After the check, the repair.</span></h2>
+    <p>
+      <span class="ja">Notion Export Rescue（$29 / BOOTH ¥4,480）は、この診断で見つかる種類の問題をまとめて直します。32桁IDの削除、%20だらけのパスの修復、同名ページの整理、添付の集約、CSVからYAML frontmatter付きの表ページへの変換まで。変換はPCの中だけで、Notionへのログインもアップロードもありません。Gumroad版は合計100ページまで無料で試せます（コード POCKET25 で25%OFF）。</span>
+      <span class="en">Notion Export Rescue ($29, or ¥4,480 on BOOTH) repairs the problems this check finds, in one pass: 32-character IDs removed, percent-encoded paths relinked, duplicate titles separated, attachments gathered, each CSV turned into a table page with YAML frontmatter. It runs on your PC with no Notion login and no upload, and the Gumroad edition converts 100 pages before you need a licence (25% off with POCKET25).</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="../../index.html#notion-export-rescue"><span class="ja">Notion Export Rescue を見る（$29 / ¥4,480）</span><span class="en">See Notion Export Rescue · $29</span></a>
+      <a class="btn btn-ghost" href="../../index.html#free"><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></a>
+    </div>
+    <small><span class="ja">このページはZIPを読んで数えるだけで、書き換えも保存もしません。ZIPはブラウザの中だけで開き、外部への通信は1件もありません。</span><span class="en">This page reads and counts: it never rewrites or saves anything. The ZIP is opened inside the browser with no network request at all.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・改行・重なり</span><span class="en">length, CPS, overlaps</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">描画とNotionブロック数の概算</span><span class="en">render and estimate Notion blocks</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88ZIP%E3%80%81Obsidian%E3%81%AB%E5%8F%96%E3%82%8A%E8%BE%BC%E3%82%80%E5%89%8D%E3%81%AB%E5%A3%8A%E3%82%8C%E3%81%9F%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%A8%E3%83%AA%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E6%95%B0%E3%81%88%E3%82%89%E3%82%8C%E3%81%BE%E3%81%99%E3%80%82%E5%85%A8%E9%83%A8%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%AE%E4%B8%AD%E3%81%A7%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-export-inspector%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+
+/* ------------------------------------------------------------ core */
+/*==CORE-START==*/
+var NX_LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+var NX_LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+var NX_DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+var NX_DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+
+/* UTF-8 helpers ------------------------------------------------------ */
+function nxUtf8Decode(b, start, len) {
+  var out = '', i = start || 0, end = (len === undefined) ? b.length : start + len, c, c2, c3, c4;
+  while (i < end) {
+    c = b[i++];
+    if (c < 0x80) { out += String.fromCharCode(c); continue; }
+    if (c < 0xc0) { continue; }
+    if (c < 0xe0) { out += String.fromCharCode(((c & 0x1f) << 6) | (b[i++] & 0x3f)); continue; }
+    if (c < 0xf0) {
+      c2 = b[i++] & 0x3f; c3 = b[i++] & 0x3f;
+      out += String.fromCharCode(((c & 0x0f) << 12) | (c2 << 6) | c3);
+      continue;
+    }
+    c2 = b[i++] & 0x3f; c3 = b[i++] & 0x3f; c4 = b[i++] & 0x3f;
+    var cp = (((c & 0x07) << 18) | (c2 << 12) | (c3 << 6) | c4) - 0x10000;
+    out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+  }
+  return out;
+}
+
+function nxUtf8Encode(str) {
+  var out = [], i, c, cp, c2;
+  str = String(str == null ? '' : str);
+  for (i = 0; i < str.length; i++) {
+    c = str.charCodeAt(i);
+    if (c < 0x80) { out.push(c); }
+    else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+      c2 = str.charCodeAt(++i);
+      cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+      out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    } else {
+      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+  }
+  return new Uint8Array(out);
+}
+
+function nxDecodeText(bytes) {
+  var text = nxUtf8Decode(bytes, 0, bytes.length);
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  return text.replace(/\u0000/g, '');
+}
+
+/* CRC32 (needed to build the in-memory sample ZIP) -------------------- */
+function nxCrc32(bytes) {
+  var table = nxCrc32.table;
+  if (!table) {
+    table = nxCrc32.table = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+  }
+  var crc = 0xffffffff;
+  for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xff];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/* Raw DEFLATE (RFC 1951) --------------------------------------------- */
+function nxInflateRaw(src, hint) {
+  var out = new Uint8Array(hint > 0 ? hint : 2048);
+  var op = 0, ip = 0, bb = 0, bc = 0;
+  var litTree = null, distTree = null;
+
+  function grow(need) {
+    if (op + need <= out.length) return;
+    var cap = out.length;
+    while (cap < op + need) cap *= 2;
+    var bigger = new Uint8Array(cap);
+    bigger.set(out.subarray(0, op));
+    out = bigger;
+  }
+  function bits(n) {
+    while (bc < n) {
+      if (ip >= src.length) throw new Error('zip-truncated');
+      bb |= src[ip++] << bc;
+      bc += 8;
+    }
+    var v = bb & ((1 << n) - 1);
+    bb >>>= n;
+    bc -= n;
+    return v;
+  }
+  function build(lens, n) {
+    var counts = [], offs = [], syms = [], i;
+    for (i = 0; i < 16; i++) counts[i] = 0;
+    for (i = 0; i < n; i++) counts[lens[i]]++;
+    counts[0] = 0;
+    offs[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + counts[i - 1];
+    for (i = 0; i < n; i++) if (lens[i]) syms[offs[lens[i]]++] = i;
+    return { counts: counts, syms: syms };
+  }
+  function decode(t) {
+    var code = 0, first = 0, index = 0, len, count;
+    for (len = 1; len < 16; len++) {
+      code |= bits(1);
+      count = t.counts[len];
+      if (code - first < count) return t.syms[index + code - first];
+      index += count;
+      first = (first + count) << 1;
+      code <<= 1;
+    }
+    throw new Error('zip-huffman');
+  }
+  function fixedTrees() {
+    if (!litTree) {
+      var lens = [], i;
+      for (i = 0; i < 288; i++) lens[i] = i < 144 ? 8 : (i < 256 ? 9 : (i < 280 ? 7 : 8));
+      litTree = build(lens, 288);
+      var dl = [];
+      for (i = 0; i < 30; i++) dl[i] = 5;
+      distTree = build(dl, 30);
+    }
+  }
+
+  var last = 0;
+  do {
+    last = bits(1);
+    var type = bits(2);
+    if (type === 0) {
+      bb = 0; bc = 0;
+      if (ip + 4 > src.length) throw new Error('zip-truncated');
+      var len = src[ip] | (src[ip + 1] << 8);
+      ip += 4;
+      if (ip + len > src.length) throw new Error('zip-truncated');
+      grow(len);
+      for (var s = 0; s < len; s++) out[op++] = src[ip++];
+    } else if (type === 1 || type === 2) {
+      var lt, dt;
+      if (type === 1) {
+        fixedTrees();
+        lt = litTree; dt = distTree;
+      } else {
+        var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        var order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+        var clen = [], i;
+        for (i = 0; i < 19; i++) clen[i] = 0;
+        for (i = 0; i < hclen; i++) clen[order[i]] = bits(3);
+        var clTree = build(clen, 19);
+        var lens = [], n = 0, sym, prev, rep;
+        while (n < hlit + hdist) {
+          sym = decode(clTree);
+          if (sym < 16) { lens[n++] = sym; continue; }
+          if (sym === 16) {
+            prev = n > 0 ? lens[n - 1] : 0;
+            rep = 3 + bits(2);
+            while (rep--) lens[n++] = prev;
+          } else if (sym === 17) {
+            rep = 3 + bits(3);
+            while (rep--) lens[n++] = 0;
+          } else {
+            rep = 11 + bits(7);
+            while (rep--) lens[n++] = 0;
+          }
+        }
+        lt = build(lens.slice(0, hlit), hlit);
+        dt = build(lens.slice(hlit, hlit + hdist), hdist);
+      }
+      for (;;) {
+        var sym2 = decode(lt);
+        if (sym2 < 256) { grow(1); out[op++] = sym2; continue; }
+        if (sym2 === 256) break;
+        var li = sym2 - 257;
+        if (li >= 29) throw new Error('zip-length');
+        var length = NX_LBASE[li] + bits(NX_LEXT[li]);
+        var ds = decode(dt);
+        if (ds >= 30) throw new Error('zip-distance');
+        var dist = NX_DBASE[ds] + bits(NX_DEXT[ds]);
+        if (dist > op) throw new Error('zip-distance');
+        grow(length);
+        for (var k = 0; k < length; k++) { out[op] = out[op - dist]; op++; }
+      }
+    } else {
+      throw new Error('zip-block');
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+
+/* ZIP reader ---------------------------------------------------------- */
+function nxZipList(u8) {
+  var total = u8.length, i;
+  var eocd = -1;
+  var floor = total - 65557;
+  if (floor < 0) floor = 0;
+  for (i = total - 22; i >= floor; i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) return { ok: false, error: 'no-end-record', entries: [], zip64: false, encrypted: 0 };
+  function u16(p) { return u8[p] | (u8[p + 1] << 8); }
+  function u32(p) { return (u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16) | (u8[p + 3] << 24)) >>> 0; }
+  var count = u16(eocd + 10);
+  var cdSize = u32(eocd + 12);
+  var cdOff = u32(eocd + 16);
+  var zip64 = (count === 0xffff || cdSize === 0xffffffff || cdOff === 0xffffffff);
+  if (zip64) return { ok: false, error: 'zip64', entries: [], zip64: true, encrypted: 0 };
+
+  var entries = [], p = cdOff, encrypted = 0, skipped = 0;
+  for (i = 0; i < count; i++) {
+    if (p + 46 > total || u32(p) !== 0x02014b50) { skipped++; break; }
+    var flags = u16(p + 8);
+    var method = u16(p + 10);
+    var csize = u32(p + 20);
+    var size = u32(p + 24);
+    var nlen = u16(p + 28);
+    var elen = u16(p + 30);
+    var clen = u16(p + 32);
+    var loff = u32(p + 42);
+    var name = nxUtf8Decode(u8, p + 46, nlen);
+    var enc = (flags & 1) === 1;
+    if (enc) encrypted++;
+    entries.push({ name: name, method: method, size: size, csize: csize, offset: loff, encrypted: enc, junk: nxJunk(name) });
+    p += 46 + nlen + elen + clen;
+  }
+  return { ok: true, error: '', entries: entries, zip64: false, encrypted: encrypted, missing: (count - entries.length - skipped) };
+}
+
+function nxZipRead(u8, entry) {
+  var p = entry.offset;
+  if (p + 30 > u8.length) return null;
+  if (!(u8[p] === 0x50 && u8[p + 1] === 0x4b && u8[p + 2] === 0x03 && u8[p + 3] === 0x04)) return null;
+  var nlen = u8[p + 26] | (u8[p + 27] << 8);
+  var elen = u8[p + 28] | (u8[p + 29] << 8);
+  var start = p + 30 + nlen + elen;
+  var end = start + entry.csize;
+  if (end > u8.length) return null;
+  var raw = u8.subarray(start, end);
+  if (entry.method === 0) return raw;
+  if (entry.method === 8) {
+    try { return nxInflateRaw(raw, entry.size); }
+    catch (e) { return null; }
+  }
+  return null;
+}
+
+/* ZIP writer (store only) — used to build the built-in sample ---------- */
+function nxZipBuild(files) {
+  var chunks = [], central = [], offset = 0, i;
+  function w16(a, p, v) { a[p] = v & 255; a[p + 1] = (v >>> 8) & 255; }
+  function w32(a, p, v) { a[p] = v & 255; a[p + 1] = (v >>> 8) & 255; a[p + 2] = (v >>> 16) & 255; a[p + 3] = (v >>> 24) & 255; }
+  for (i = 0; i < files.length; i++) {
+    var name = nxUtf8Encode(files[i].name);
+    var data = files[i].data;
+    var crc = nxCrc32(data);
+    var lh = new Uint8Array(30 + name.length);
+    w32(lh, 0, 0x04034b50);
+    w16(lh, 4, 20); w16(lh, 6, 0x0800); w16(lh, 8, 0);
+    w16(lh, 10, 0); w16(lh, 12, 0x5441);
+    w32(lh, 14, crc); w32(lh, 18, data.length); w32(lh, 22, data.length);
+    w16(lh, 26, name.length); w16(lh, 28, 0);
+    lh.set(name, 30);
+    chunks.push(lh); chunks.push(data);
+
+    var ch = new Uint8Array(46 + name.length);
+    w32(ch, 0, 0x02014b50);
+    w16(ch, 4, 20); w16(ch, 6, 20); w16(ch, 8, 0x0800); w16(ch, 10, 0);
+    w16(ch, 12, 0); w16(ch, 14, 0x5441);
+    w32(ch, 16, crc); w32(ch, 20, data.length); w32(ch, 24, data.length);
+    w16(ch, 28, name.length); w16(ch, 30, 0); w16(ch, 32, 0);
+    w16(ch, 34, 0); w16(ch, 36, 0); w32(ch, 38, 0); w32(ch, 42, offset);
+    ch.set(name, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+  var cdSize = 0;
+  for (i = 0; i < central.length; i++) cdSize += central[i].length;
+  var eocd = new Uint8Array(22);
+  w32(eocd, 0, 0x06054b50);
+  w16(eocd, 4, 0); w16(eocd, 6, 0);
+  w16(eocd, 8, files.length); w16(eocd, 10, files.length);
+  w32(eocd, 12, cdSize); w32(eocd, 16, offset); w16(eocd, 20, 0);
+
+  var out = [], n = 0;
+  for (i = 0; i < chunks.length; i++) { out.push(chunks[i]); n += chunks[i].length; }
+  for (i = 0; i < central.length; i++) { out.push(central[i]); n += central[i].length; }
+  out.push(eocd); n += 22;
+  var all = new Uint8Array(n), at = 0;
+  for (i = 0; i < out.length; i++) { all.set(out[i], at); at += out[i].length; }
+  return all;
+}
+
+/* names and paths ----------------------------------------------------- */
+function nxJunk(name) {
+  var parts = String(name || '').replace(/\\/g, '/').split('/');
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (part === '__MACOSX' || part === '.DS_Store' || part === 'Thumbs.db' || part.indexOf('._') === 0) return true;
+  }
+  return false;
+}
+function nxBase(p) {
+  var t = String(p || '').replace(/\\/g, '/');
+  return t.slice(t.lastIndexOf('/') + 1);
+}
+function nxDir(p) {
+  var t = String(p || '').replace(/\\/g, '/');
+  var i = t.lastIndexOf('/');
+  return i < 0 ? '' : t.slice(0, i);
+}
+function nxExt(p) {
+  var b = nxBase(p).toLowerCase();
+  var i = b.lastIndexOf('.');
+  return i <= 0 ? '' : b.slice(i + 1);
+}
+function nxSplitName(stem) {
+  var text = String(stem == null ? '' : stem).replace(/\s+$/, '');
+  var m = /^(.*?)\s*([0-9a-fA-F]{32})(_all)?$/.exec(text);
+  if (m) {
+    var title = (m[1] || '').replace(/\s+$/, '');
+    return { title: title || 'Untitled', id: m[2].toLowerCase() };
+  }
+  return { title: text || 'Untitled', id: '' };
+}
+function nxUrlId(url) {
+  var text = String(url || '');
+  if (text.indexOf('notion.so') < 0 && text.indexOf('notion.site') < 0) return '';
+  text = text.split('#')[0].split('?')[0];
+  var m = /([0-9a-fA-F]{32})(?![0-9a-fA-F])/.exec(text);
+  return m ? m[1].toLowerCase() : '';
+}
+function nxJoin(fromRel, rel) {
+  var target = String(rel || '').replace(/\\/g, '/');
+  var full;
+  if (target.charAt(0) === '/') {
+    full = target.slice(1);
+  } else {
+    var dir = nxDir(fromRel);
+    full = dir ? dir + '/' + target : target;
+  }
+  var parts = full.split('/'), out = [], i;
+  for (i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (part === '' || part === '.') continue;
+    if (part === '..') { out.pop(); continue; }
+    out.push(part);
+  }
+  return out.join('/');
+}
+
+/* CSV ---------------------------------------------------------------- */
+function nxCsv(text) {
+  var rows = [], row = [], cell = '', q = false, i = 0;
+  var t = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  while (i < t.length) {
+    var ch = t.charAt(i);
+    if (q) {
+      if (ch === '"') {
+        if (t.charAt(i + 1) === '"') { cell += '"'; i += 2; continue; }
+        q = false; i++; continue;
+      }
+      cell += ch; i++; continue;
+    }
+    if (ch === '"') { q = true; i++; continue; }
+    if (ch === ',') { row.push(cell); cell = ''; i++; continue; }
+    if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; continue; }
+    cell += ch; i++;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* Markdown links ----------------------------------------------------- */
+function nxLinks(text) {
+  var out = [], re = /(!?)\[([^\]\n]*)\]\(\s*([^)\s]*)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g, m;
+  var t = String(text == null ? '' : text);
+  while ((m = re.exec(t)) !== null) {
+    out.push({ image: m[1] === '!', text: m[2], target: m[3] });
+  }
+  return out;
+}
+
+/* index + resolution -------------------------------------------------- */
+function nxBuildIndex(paths) {
+  var ix = { byPath: {}, byId: {}, byTitle: {}, byBase: {}, pages: [], databases: [], assets: [] };
+  for (var i = 0; i < paths.length; i++) {
+    var path = paths[i];
+    var ext = nxExt(path);
+    var kind = ext === 'md' ? 'page' : (ext === 'csv' ? 'database' : 'asset');
+    var stem = nxBase(path).replace(/\.[^.\/]*$/, '');
+    var nm = nxSplitName(stem);
+    var rec = { path: path, kind: kind, title: nm.title, id: nm.id, ext: ext };
+    ix.byPath[path.toLowerCase()] = rec;
+    if (nm.id && !ix.byId[nm.id]) ix.byId[nm.id] = rec;
+    if (kind === 'asset') {
+      ix.assets.push(rec);
+      var base = nxBase(path).toLowerCase();
+      if (!ix.byBase[base]) ix.byBase[base] = [];
+      ix.byBase[base].push(rec);
+    } else {
+      var key = nm.title.toLowerCase();
+      if (!ix.byTitle[key]) ix.byTitle[key] = [];
+      ix.byTitle[key].push(rec);
+      if (kind === 'page') ix.pages.push(rec); else ix.databases.push(rec);
+    }
+  }
+  return ix;
+}
+
+function nxResolve(target, fromRel, ix) {
+  var t = String(target == null ? '' : target).replace(/^\s+|\s+$/g, '');
+  if (t.charAt(0) === '<' && t.charAt(t.length - 1) === '>') t = t.slice(1, -1);
+  if (!t) return { kind: 'empty' };
+  if (t.charAt(0) === '#') return { kind: 'anchor' };
+  var frag = '';
+  var h = t.indexOf('#');
+  if (h >= 0) { frag = t.slice(h + 1); t = t.slice(0, h); }
+  var low = t.toLowerCase();
+  if (low.indexOf('mailto:') === 0 || low.indexOf('tel:') === 0 || low.indexOf('data:') === 0 || low.indexOf('javascript:') === 0 || low.indexOf('ftp:') === 0) {
+    return { kind: 'external' };
+  }
+  if (low.indexOf('http://') === 0 || low.indexOf('https://') === 0 || low.indexOf('//') === 0) {
+    var nid = nxUrlId(t);
+    if (!nid) return { kind: 'external' };
+    var hit = ix.byId[nid];
+    if (hit) return { kind: hit.kind, path: hit.path, notion: true, exact: true, fragment: frag };
+    return { kind: 'notion-missing', notion: true, fragment: frag };
+  }
+  var dec = t;
+  try { dec = decodeURIComponent(t); } catch (e) { dec = t.replace(/%20/g, ' '); }
+  dec = dec.replace(/\\/g, '/');
+  if (dec.indexOf('file:///') === 0) dec = dec.slice(8);
+  var full = nxJoin(fromRel, dec);
+  var lower = full.toLowerCase();
+  var rec = ix.byPath[lower];
+  if (rec) return { kind: rec.kind, path: rec.path, exact: true, fragment: frag };
+  var ext = nxExt(full);
+  if (ext === 'csv') return { kind: 'missing-database', fragment: frag };
+  if (ext && ext !== 'md') {
+    var list = ix.byBase[nxBase(full).toLowerCase()];
+    if (list && list.length) return { kind: 'asset', path: list[0].path, guessed: true, fragment: frag };
+    return { kind: 'missing-asset', fragment: frag };
+  }
+  var stem = nxBase(full).replace(/\.md$/i, '');
+  var nm = nxSplitName(stem);
+  if (nm.id && ix.byId[nm.id]) {
+    return { kind: ix.byId[nm.id].kind, path: ix.byId[nm.id].path, guessed: true, fragment: frag };
+  }
+  var cands = ix.byTitle[nm.title.toLowerCase()];
+  if (cands && cands.length === 1) return { kind: cands[0].kind, path: cands[0].path, guessed: true, fragment: frag };
+  if (cands && cands.length > 1) {
+    var dir = nxDir(full).toLowerCase();
+    for (var i = 0; i < cands.length; i++) {
+      if (nxDir(cands[i].path).toLowerCase() === dir) {
+        return { kind: cands[i].kind, path: cands[i].path, guessed: true, ambiguous: true, fragment: frag };
+      }
+    }
+    return { kind: cands[0].kind, path: cands[0].path, guessed: true, ambiguous: true, fragment: frag };
+  }
+  return { kind: 'missing-page', fragment: frag };
+}
+
+/* the report ---------------------------------------------------------- */
+function nxInspect(files, allPaths, totalBytes) {
+  var i, j;
+  var pages = [], dbs = [], assets = [], paths = [];
+  var seen = {};
+  for (i = 0; i < allPaths.length; i++) {
+    var p = String(allPaths[i] || '').replace(/\\/g, '/');
+    if (!p || p.charAt(p.length - 1) === '/' || nxJunk(p)) continue;
+    if (seen[p.toLowerCase()]) continue;
+    seen[p.toLowerCase()] = 1;
+    paths.push(p);
+  }
+  var ix = nxBuildIndex(paths);
+  var textOf = {};
+  for (i = 0; i < files.length; i++) {
+    var f = files[i];
+    textOf[String(f.path).toLowerCase()] = String(f.text == null ? '' : f.text);
+  }
+
+  var stats = {
+    files: paths.length, pages: ix.pages.length, databases: ix.databases.length,
+    assets: ix.assets.length, bytes: totalBytes || 0, folders: {},
+    links: 0, internal: 0, external: 0, anchors: 0, exact: 0, guessed: 0,
+    broken: 0, missingAsset: 0, missingDb: 0, notionUrls: 0, notionMissing: 0,
+    withId: 0, dupGroups: 0, dupPages: 0, longPaths: 0, unsafeNames: 0,
+    emptyPages: 0, rowPages: 0, maxDepth: 0, multiCols: 0, relCols: 0
+  };
+  var titles = {}, depth = 0, brokenSamples = [], assetSamples = [];
+
+  for (i = 0; i < ix.pages.length; i++) {
+    var page = ix.pages[i];
+    if (page.id) stats.withId++;
+    var key = page.title.toLowerCase();
+    titles[key] = (titles[key] || 0) + 1;
+    if (/[#|\[\]\^]/.test(page.title)) stats.unsafeNames++;
+    if (page.path.length > 240) stats.longPaths++;
+    depth = (page.path.split('/').length - 1);
+    if (depth > stats.maxDepth) stats.maxDepth = depth;
+    var body = textOf[page.path.toLowerCase()] || '';
+    if (!body.replace(/\s/g, '')) stats.emptyPages++;
+    var links = nxLinks(body);
+    for (j = 0; j < links.length; j++) {
+      var link = links[j];
+      stats.links++;
+      var res = nxResolve(link.target, page.path, ix);
+      if (res.kind === 'external') { stats.external++; continue; }
+      if (res.kind === 'anchor') { stats.anchors++; continue; }
+      stats.internal++;
+      if (res.notion) { stats.notionUrls++; }
+      if (res.kind === 'page' || res.kind === 'database') {
+        if (res.exact) stats.exact++; else stats.guessed++;
+      } else if (res.kind === 'asset') {
+        if (res.guessed) stats.guessed++; else stats.exact++;
+      } else if (res.kind === 'missing-asset') {
+        stats.missingAsset++;
+        if (assetSamples.length < 12) assetSamples.push(link.target);
+      } else if (res.kind === 'missing-database') {
+        stats.missingDb++;
+        if (brokenSamples.length < 12) brokenSamples.push(link.target);
+      } else if (res.kind === 'notion-missing') {
+        stats.notionMissing++;
+        stats.broken++;
+        if (brokenSamples.length < 12) brokenSamples.push(link.target);
+      } else {
+        stats.broken++;
+        if (brokenSamples.length < 12) brokenSamples.push(link.target);
+      }
+    }
+  }
+  for (i = 0; i < ix.assets.length; i++) {
+    if (ix.assets[i].path.split('/').length - 1 > stats.maxDepth) stats.maxDepth = ix.assets[i].path.split('/').length - 1;
+  }
+  for (i = 0; i < ix.databases.length; i++) {
+    if (ix.databases[i].path.length > 240) stats.longPaths++;
+  }
+  var groups = 0, dups = 0;
+  for (var t in titles) {
+    if (!titles.hasOwnProperty(t)) continue;
+    if (titles[t] > 1) { groups++; dups += titles[t]; }
+  }
+  stats.dupGroups = groups;
+  stats.dupPages = dups;
+
+  // databases: rows, columns, multi-value (relation / multi-select) columns
+  var dbList = [];
+  var dbTitles = {};
+  for (i = 0; i < ix.databases.length; i++) dbTitles[ix.databases[i].title.toLowerCase()] = 1;
+  for (i = 0; i < ix.databases.length; i++) {
+    var db = ix.databases[i];
+    var rows = nxCsv(textOf[db.path.toLowerCase()] || '');
+    var header = rows.length ? rows[0] : [];
+    var body2 = rows.length > 1 ? rows.slice(1) : [];
+    var nonEmptyRows = 0, r, c;
+    for (r = 0; r < body2.length; r++) {
+      for (c = 0; c < body2[r].length; c++) {
+        if (String(body2[r][c] || '').replace(/\s/g, '')) { nonEmptyRows++; break; }
+      }
+    }
+    var multi = [], likely = [];
+    for (c = 1; c < header.length; c++) {
+      var multiCells = 0, matched = 0, cells = 0;
+      for (r = 0; r < body2.length; r++) {
+        var cell = String(body2[r][c] == null ? '' : body2[r][c]).replace(/^\s+|\s+$/g, '');
+        if (!cell) continue;
+        cells++;
+        var parts = cell.split(','), allMatch = parts.length > 1, k;
+        for (k = 0; k < parts.length; k++) {
+          var v = parts[k].replace(/^\s+|\s+$/g, '').toLowerCase();
+          if (!v) { allMatch = false; continue; }
+          if (!ix.byTitle[v] && !dbTitles[v]) allMatch = false;
+        }
+        if (parts.length > 1) multiCells++;
+        if (allMatch) matched++;
+      }
+      if (cells > 1 && multiCells > 1 && multiCells / cells >= 0.5) {
+        multi.push(header[c]);
+        stats.multiCols++;
+        if (matched / cells >= 0.6) { likely.push(header[c]); stats.relCols++; }
+      }
+    }
+    dbList.push({
+      path: db.path, title: db.title, rows: nonEmptyRows,
+      cols: Math.max(0, header.length), multi: multi, likely: likely
+    });
+  }
+  // pages living inside a database folder are the rows of that database
+  for (i = 0; i < ix.pages.length; i++) {
+    var folder = nxDir(ix.pages[i].path);
+    var folderName = nxSplitName(nxBase(folder)).title.toLowerCase();
+    if (folderName && dbTitles[folderName] && ix.pages[i].title.toLowerCase() !== folderName) stats.rowPages++;
+  }
+  // folder depth median-ish: distinct top folders
+  var dirs = {};
+  for (i = 0; i < paths.length; i++) {
+    var d = nxDir(paths[i]);
+    while (d) { dirs[d] = 1; d = nxDir(d); }
+  }
+  var folderCount = 0;
+  for (var key2 in dirs) if (dirs.hasOwnProperty(key2)) folderCount++;
+  stats.folders = folderCount;
+
+  // findings
+  var findings = [];
+  function add(sev, code, n, name) { findings.push({ sev: sev, code: code, n: n || 0, name: name || '' }); }
+  if (stats.pages === 0) add('error', 'no-pages', 0);
+  if (stats.broken > 0) add('error', 'broken-links', stats.broken);
+  if (stats.notionMissing > 0) add('error', 'notion-missing', stats.notionMissing);
+  if (stats.missingAsset > 0) add('warn', 'missing-assets', stats.missingAsset);
+  if (stats.missingDb > 0) add('warn', 'missing-databases', stats.missingDb);
+  if (stats.guessed > 0) add('warn', 'guessed-links', stats.guessed);
+  if (stats.notionUrls > 0) add('warn', 'notion-urls', stats.notionUrls);
+  if (stats.dupGroups > 0) add('warn', 'duplicate-titles', stats.dupGroups, String(stats.dupPages));
+  if (stats.unsafeNames > 0) add('warn', 'unsafe-names', stats.unsafeNames);
+  if (stats.longPaths > 0) add('warn', 'long-paths', stats.longPaths);
+  if (stats.relCols > 0) add('warn', 'relation-columns', stats.relCols);
+  if (stats.withId > 0) add('info', 'ids-in-names', stats.withId);
+  if (stats.databases > 0) add('info', 'databases', stats.databases);
+  if (stats.relCols === 0 && stats.multiCols > 0) add('info', 'multi-columns', stats.multiCols);
+  if (stats.assets > 0) add('info', 'assets', stats.assets);
+  if (stats.anchors > 0) add('info', 'block-links', stats.anchors);
+  if (stats.emptyPages > 0) add('info', 'empty-pages', stats.emptyPages);
+  if (stats.rowPages > 0) add('info', 'row-pages', stats.rowPages);
+
+  // migration score: 100 = the export can be imported as it is
+  var score = 100;
+  if (stats.broken) score -= Math.min(30, 10 + stats.broken * 3);
+  if (stats.missingAsset) score -= Math.min(10, stats.missingAsset * 3);
+  if (stats.missingDb) score -= Math.min(6, stats.missingDb * 2);
+  if (stats.notionUrls) score -= Math.min(10, stats.notionUrls * 2);
+  if (stats.guessed) score -= Math.min(8, stats.guessed);
+  if (stats.dupGroups) score -= Math.min(10, stats.dupGroups * 2);
+  if (stats.unsafeNames) score -= Math.min(6, stats.unsafeNames);
+  if (stats.longPaths) score -= Math.min(5, stats.longPaths);
+  if (stats.relCols) score -= Math.min(6, stats.relCols);
+  if (stats.withId) score -= 8;
+  if (stats.pages === 0) score = 0;
+  if (score < 0) score = 0;
+
+  return {
+    stats: stats,
+    databases: dbList,
+    findings: findings,
+    samples: { broken: brokenSamples, assets: assetSamples },
+    score: score
+  };
+}
+
+/* built-in sample export --------------------------------------------- */
+function nxSampleFiles() {
+  var G = 'Export-2026-12-06-9c1f';
+  var A = '0123456789abcdef0123456789abcdef';
+  var B = 'fedcba9876543210fedcba9876543210';
+  var C = '22222222222222222222222222222222';
+  var D = '33333333333333333333333333333333';
+  var E = 'aaaabbbbccccddddeeeeffff00001111';
+  var F = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+  var H = '55555555555555555555555555555555';
+  var gs = 'Getting Started ' + A;
+  var pj = 'Projects ' + C;
+  var tk = 'Tasks ' + E;
+  var files = [];
+  function add(name, text) { files.push({ name: G + '/' + name, data: nxUtf8Encode(text) }); }
+  add(gs + '/Getting Started ' + A + '.md', [
+    '# Getting Started',
+    '',
+    'This sample has the same shape as a real Notion export.',
+    '',
+    '- [Roadmap](Roadmap%20' + B + '.md)',
+    '- [Tasks](https://www.notion.so/Tasks-' + E + ')',
+    '- [Ghost page](Ghost%20page%20000000000000000000000000000000.md)',
+    '- [Meeting notes](Meeting%20Notes%20' + D + '.md)',
+    '',
+    '![diagram.png](diagram.png)',
+    '![missing.png](missing.png)',
+    '',
+    '[jump to a block](#' + A + ')',
+    ''
+  ].join('\n'));
+  add(gs + '/Roadmap ' + B + '.md', [
+    '# Roadmap',
+    '',
+    'Back to [Getting Started](../' + gs + '/Getting%20Started%20' + A + '.md).',
+    'The data lives in [Tasks](../' + tk + '/Tasks%20' + E + '.csv).',
+    ''
+  ].join('\n'));
+  add(gs + '/diagram.png', 'PNG placeholder');
+  add(pj + '/Projects ' + C + '.md', [
+    '# Projects',
+    '',
+    'See [Meeting Notes](Meeting%20Notes%20' + D + '.md) for the latest.',
+    ''
+  ].join('\n'));
+  add(pj + '/Meeting Notes ' + D + '.md', '# Meeting Notes\n\nThe first page with this title.\n');
+  add(pj + '/Meeting Notes ' + H + '.md', '# Meeting Notes\n\nA second page with the same title.\n');
+  add(tk + '/Tasks ' + E + '.csv', [
+    'Name,Status,Owner,Related,Tags',
+    'Write the guide,In progress,Alex Rivera,"Roadmap, Getting Started","docs, migration"',
+    'Fix broken links,Done,Alex Rivera,"Roadmap, Projects","links, cleanup"',
+    'Review vault,To do,Alex Rivera,"Ghost page, Meeting Notes",review',
+    ''
+  ].join('\n'));
+  add(tk + '/Write the guide ' + F + '.md', '# Write the guide\n\nStart from the [Roadmap](../' + gs + '/Roadmap%20' + B + '.md).\n');
+  add('Q&A: "tips"? ' + H + '.md', '# Q&A\n\nA title with characters that fight wiki links.\n');
+  add('Loose note.md', '# Loose note\n\nA page without a Notion ID.\n');
+  return files;
+}
+
+function nxSampleZip() {
+  return nxZipBuild(nxSampleFiles());
+}
+/*==CORE-END==*/
+
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var statusEl = document.getElementById('status');
+  var resultEl = document.getElementById('result');
+  var statsEl = document.getElementById('stats');
+  var verdictEl = document.getElementById('verdict');
+  var findWrap = document.getElementById('findings');
+  var findList = document.getElementById('flist');
+  var findCount = document.getElementById('fcount');
+  var dbWrap = document.getElementById('dbwrap');
+  var dbBody = document.getElementById('dbtbody');
+  var noteWrap = document.getElementById('noteswrap');
+  var noteList = document.getElementById('notes');
+  var nextEl = document.getElementById('nextstep');
+  var sampleBtn = document.getElementById('sample');
+  var clearBtn = document.getElementById('clear');
+  var copyBtn = document.getElementById('copy');
+  var lastReport = null;
+  var busy = false;
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+  function nfmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  var TXT = {
+    'no-pages': [
+      'ページ（.md）が1つも見つかりませんでした。Notionの「エクスポート」で形式を「Markdown & CSV」にして取り直してください。HTML形式のZIPには対応していません。',
+      'No .md pages found. In Notion, export again with the format set to "Markdown & CSV"; HTML exports are not read here.'
+    ],
+    'broken-links': [
+      '壊れたリンクが{n}件あります。書き出されていないページを指しているか、パスが変わっています。Obsidianに取り込む前に直さないと、その項目はクリックしても開きません。',
+      '{n} links are broken: they point at pages that were not exported, or at a path that moved. Imported as they are, they simply do not open in Obsidian.'
+    ],
+    'notion-missing': [
+      'うち{n}件は notion.so のURLで、書き出したZIPの中に対応するページがありません。',
+      '{n} of them are notion.so URLs whose page is not inside this ZIP.'
+    ],
+    'missing-assets': [
+      '添付ファイル{n}件が見つかりません（画像・PDFなど）。リンク先のファイルがZIPに入っていません。',
+      '{n} attachments (images, PDFs) are missing: the linked file is not inside the ZIP.'
+    ],
+    'missing-databases': [
+      'CSVを指すリンクのうち{n}件が、そのCSVを見つけられませんでした。',
+      '{n} links point at a CSV that is not in the export.'
+    ],
+    'guessed-links': [
+      'パスは合っていないが、名前で一致したリンクが{n}件あります。Obsidianでは名前が重なった瞬間に別のページへ飛ぶので、パスの修復が必要です。',
+      '{n} links resolve only by page name, not by path. In Obsidian they jump to the wrong page as soon as two pages share a name.'
+    ],
+    'notion-urls': [
+      'notion.so のURL形式のリンクが{n}件あります。Notionの外では開けないため、相対パスかウィキリンクに置き換える必要があります。',
+      '{n} links are notion.so URLs. They do not open outside Notion and have to become relative paths or wiki links.'
+    ],
+    'duplicate-titles': [
+      '同じタイトルのページが{n}組（計{name}ページ）あります。Obsidianの[[ウィキリンク]]は同名を区別できないため、片方が行方不明になります。',
+      '{n} titles are shared by more than one page ({name} pages in all). Obsidian wiki links cannot tell them apart, so one of each pair gets lost.'
+    ],
+    'unsafe-names': [
+      'ファイル名に # ・ | ・ [ ・ ] ・ ^ を含むページが{n}件あります。これらはObsidianのウィキリンクの中で区切り文字として扱われ、リンクが壊れます。',
+      '{n} page names contain #, |, [ ] or ^. Inside Obsidian wiki links those are separators, so the link breaks.'
+    ],
+    'long-paths': [
+      'パスが240文字を超える項目が{n}件あります。Windowsの展開・同期で失敗しやすい長さです。',
+      '{n} paths are longer than 240 characters — long enough to fail when unzipping or syncing on Windows.'
+    ],
+    'relation-columns': [
+      'リレーションらしい列が{n}件あります。CSVには相手ページのタイトルが文字として入っているだけで、リンクは書き出されません。ObsidianではDataviewで組み直すか、手でリンクにします。',
+      '{n} columns look like relations. The CSV holds the other page\'s title as plain text and no link is exported; in Obsidian you rebuild them with Dataview or by hand.'
+    ],
+    'ids-in-names': [
+      'ファイル名の末尾に32桁のIDが付いたページが{n}件あります。このままだと一覧も検索も読みにくく、リンクもID込みのパスで書かれています。',
+      '{n} page names still carry the 32-character ID. Lists, search and every link then read as IDs rather than titles.'
+    ],
+    'databases': [
+      'データベースが{n}件あります。Notionの表はCSVとして書き出されるので、Obsidianではそのままでは表として開けません。',
+      '{n} databases. Notion exports each as a CSV, which Obsidian cannot open as a table by itself.'
+    ],
+    'multi-columns': [
+      'カンマ区切りの複数値を持つ列が{n}件あります（複数選択かリレーション）。CSVでは両者を区別できません。',
+      '{n} columns hold comma-separated multiple values (multi-select or relation). The CSV cannot tell the two apart.'
+    ],
+    'assets': [
+      '画像・PDFなどの添付が{n}件あります。Obsidianでは保管庫の中の1つのフォルダにまとめると管理しやすくなります。',
+      '{n} attachments (images, PDFs). In Obsidian they are easier to keep in one folder inside the vault.'
+    ],
+    'block-links': [
+      'ページ内アンカー（#ブロックID）のリンクが{n}件あります。Obsidianの見出しリンクとは形式が違うため、そのままでは飛びません。',
+      '{n} links point at a block inside the same page. Obsidian heading links use a different form, so they do not jump as they are.'
+    ],
+    'empty-pages': [
+      '中身が空のページが{n}件あります。取り込み後に空ファイルとして並びます。',
+      '{n} pages have no content and will sit in the vault as empty notes.'
+    ],
+    'row-pages': [
+      'データベースの行として書き出されたページが{n}件あります。行のタイトルとCSVの行が二重に見えるのはこのためです。',
+      '{n} pages are database rows. That is why each row appears both as a note and as a CSV line.'
+    ]
+  };
+
+  var NOTE = [
+    ['links', 'リンクの形式が変わります。Notionの相対パス（%20入り）は、Obsidianでは[[ページ名]]か、保管庫のルートからのパスに置き換える必要があります。', 'Link form changes. Notion\'s percent-encoded relative paths have to become [[page name]] or vault-root paths.'],
+    ['ids', 'ファイル名の32桁IDを外すと、一覧・検索・リンクのすべてが読みやすくなります。外すときは、リンク側のパスも同時に直す必要があります。', 'Dropping the 32-character ID from file names makes lists, search and links readable — as long as the links are rewritten in the same pass.'],
+    ['db', 'データベース（CSV）は、Obsidianでは表として開けません。1行1ページ＋Dataviewにするか、Markdownの表に変換します。', 'A CSV database does not open as a table in Obsidian: it becomes one note per row plus Dataview, or a Markdown table.'],
+    ['rel', 'リレーションはタイトル文字列として残ります。相手ページへのリンクには自動ではなりません。', 'Relations survive as title strings; they do not become links to the other page on their own.'],
+    ['attach', '添付は保管庫の中の1フォルダ（例：assets/）にまとめ、「設定 → ファイルとリンク」で新しい添付の保存先に指定しておくと崩れません。', 'Keep attachments in one folder inside the vault (assets/) and set it as the attachment folder under Settings → Files & links.'],
+    ['views', 'カンバン・カレンダー・ギャラリーの表示は書き出されません。データは移せても、見た目は作り直しになります。', 'Kanban, calendar and gallery views are not exported. The data moves; the view has to be rebuilt.'],
+    ['order', 'Obsidianへは「フォルダごと保管庫として開く」のが最短です。既存の保管庫に混ぜる場合は、先にバックアップを取ってください。', 'The shortest route is to open the unzipped folder as a vault. Merging into an existing vault deserves a backup first.']
+  ];
+
+  function render(report, name) {
+    var s = report.stats;
+    lastReport = report;
+    statsEl.innerHTML =
+      '<div class="stat"><b>' + nfmt(s.pages) + '</b><span>' + jp('ページ', 'pages') + '</span></div>' +
+      '<div class="stat"><b>' + nfmt(s.databases) + '</b><span>' + jp('データベース', 'databases') + '</span></div>' +
+      '<div class="stat"><b>' + nfmt(s.assets) + '</b><span>' + jp('添付ファイル', 'attachments') + '</span></div>' +
+      '<div class="stat ' + (s.broken + s.missingAsset + s.missingDb > 0 ? 'bad' : 'ok') + '"><b>' + nfmt(s.broken + s.missingAsset + s.missingDb) + '</b><span>' + jp('壊れたリンク・添付', 'broken links / files') + '</span></div>' +
+      '<div class="stat"><b>' + nfmt(s.withId) + '</b><span>' + jp('32桁ID付き', 'names with IDs') + '</span></div>' +
+      '<div class="stat ' + (report.score >= 80 ? 'ok' : (report.score >= 50 ? 'warn' : 'bad')) + '"><b>' + report.score + '<small>/100</small></b><span>' + jp('移行準備スコア', 'migration score') + '</span></div>';
+
+    verdictEl.innerHTML = jp(
+      (s.pages === 0
+        ? 'ページが見つかりませんでした。Markdown & CSV形式で取り直してください。'
+        : (report.score >= 80
+          ? 'かなり素直なエクスポートです。リンクの形式を直せば、そのままObsidianで開けます。'
+          : (report.score >= 50
+            ? '取り込めますが、リンクと名前の修復が必要です。下の指摘から直していくのが早いです。'
+            : 'そのままでは壊れたリンクとIDだらけになります。修復してから取り込むのが安全です。'))),
+      (s.pages === 0
+        ? 'No pages found — export again with "Markdown & CSV".'
+        : (report.score >= 80
+          ? 'A clean export. Fix the link form and Obsidian opens it as it is.'
+          : (report.score >= 50
+            ? 'It will import, but the links and names need repair. Start from the list below.'
+            : 'As it stands it imports as broken links and IDs. Repair it first.')))
+    );
+
+    var fl = report.findings;
+    if (fl.length) {
+      findWrap.hidden = false;
+      findCount.innerHTML = jp(fl.length + ' 件', fl.length + ' items');
+      var html = '';
+      for (var i = 0; i < fl.length; i++) {
+        var f = fl[i];
+        var t = TXT[f.code] || ['', ''];
+        var msg = String(t[0]).replace(/\{n\}/g, nfmt(f.n)).replace(/\{name\}/g, f.name);
+        var msgEn = String(t[1]).replace(/\{n\}/g, nfmt(f.n)).replace(/\{name\}/g, f.name);
+        html += '<li><span class="sev sev-' + f.sev + '">' + (f.sev === 'error' ? 'ERROR' : (f.sev === 'warn' ? 'WARN' : 'INFO')) + '</span>' +
+          jp(msg, msgEn) + '</li>';
+      }
+      findList.innerHTML = html;
+    } else {
+      findWrap.hidden = false;
+      findCount.innerHTML = '';
+      findList.innerHTML = '<li><span class="sev sev-info">OK</span>' + jp('大きな問題は見つかりませんでした。', 'Nothing significant found.') + '</li>';
+    }
+
+    if (report.databases.length) {
+      dbWrap.hidden = false;
+      var rows = '';
+      for (var d = 0; d < report.databases.length; d++) {
+        var db = report.databases[d];
+        rows += '<tr>' +
+          '<td class="cell">' + escapeHtml(nxSplitName(nxBase(db.path).replace(/\.csv$/i, '')).title) + '</td>' +
+          '<td class="num">' + nfmt(db.rows) + '</td>' +
+          '<td class="num">' + nfmt(db.cols) + '</td>' +
+          '<td class="cell">' + (db.multi.length ? escapeHtml(db.multi.join(' / ')) : '<span class="mono">—</span>') + '</td>' +
+          '</tr>';
+      }
+      dbBody.innerHTML = rows;
+    } else {
+      dbWrap.hidden = true;
+    }
+
+    var nh = '';
+    for (var k = 0; k < NOTE.length; k++) {
+      var item = NOTE[k];
+      var key = item[0];
+      var skip = (key === 'rel' && s.relCols === 0) || (key === 'db' && s.databases === 0) || (key === 'attach' && s.assets === 0);
+      if (skip) continue;
+      nh += '<li><span class="sev sev-info">' + (k + 1) + '</span>' + jp(item[1], item[2]) + '</li>';
+    }
+    noteWrap.hidden = false;
+    noteList.innerHTML = nh;
+
+    nextEl.hidden = false;
+    resultEl.hidden = false;
+    statusEl.innerHTML = jp(
+      escapeHtml(name) + ' を読みました（' + nfmt(s.files) + 'ファイル・' + fmtBytes(s.bytes) + '）。ZIPは開いただけで、どこにも送っていません。',
+      'Read ' + escapeHtml(name) + ' (' + nfmt(s.files) + ' files, ' + fmtBytes(s.bytes) + '). The ZIP was only opened here; nothing was sent.'
+    );
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtBytes(n) {
+    if (!n) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  function analyze(bytes, name) {
+    if (busy) return;
+    busy = true;
+    resultEl.hidden = true;
+    statusEl.innerHTML = jp('ZIPを読んでいます…（ファイルはこのタブの中だけ）', 'Reading the ZIP … (inside this tab only)');
+    setTimeout(function () {
+      try {
+        var list = nxZipList(bytes);
+        if (!list.ok) {
+          var why = list.error === 'zip64'
+            ? jp('ZIP64形式（4GB超）のZIPには対応していません。分割して書き出すか、ZIPを展開して中身を確認してください。', 'ZIP64 archives (over 4 GB) are not read here. Export in parts, or unzip and check the folder.')
+            : (list.error === 'no-end-record'
+              ? jp('ZIPとして読めませんでした。Notionの「エクスポート」で出た.zipをそのまま選んでください（展開したフォルダには未対応です）。', 'This is not a readable ZIP. Choose the .zip Notion gives you when you export (an already-unzipped folder is not read here).')
+              : jp('ZIPの読み込みに失敗しました。', 'The ZIP could not be read.'));
+          statusEl.innerHTML = why;
+          busy = false;
+          return;
+        }
+        var files = [], paths = [], totalBytes = 0, failed = 0;
+        for (var i = 0; i < list.entries.length; i++) {
+          var e = list.entries[i];
+          if (e.name.charAt(e.name.length - 1) === '/') continue;
+          paths.push(e.name);
+          totalBytes += e.size;
+          var ext = nxExt(e.name);
+          if (ext !== 'md' && ext !== 'csv') continue;
+          if (e.encrypted) { failed++; continue; }
+          var data = nxZipRead(bytes, e);
+          if (!data) { failed++; continue; }
+          files.push({ path: e.name, text: nxDecodeText(data) });
+        }
+        var report = nxInspect(files, paths, totalBytes);
+        report.stats.encrypted = list.encrypted;
+        render(report, name);
+        if (failed) {
+          statusEl.innerHTML += ' ' + jp(failed + '件のファイルを読めませんでした（暗号化または圧縮形式）。', failed + ' files could not be read (encrypted or unsupported compression).');
+        }
+      } catch (err) {
+        statusEl.innerHTML = jp('解析中にエラーが止まりました：' + escapeHtml(err && err.message ? err.message : String(err)), 'The analysis stopped: ' + escapeHtml(err && err.message ? err.message : String(err)));
+      }
+      busy = false;
+    }, 30);
+  }
+
+  function handleFiles(fileList) {
+    var f = fileList && fileList[0];
+    if (!f) return;
+    if (!/\.zip$/i.test(f.name)) {
+      statusEl.innerHTML = jp('ZIPファイルを選んでください（Notionの「エクスポート」でMarkdown & CSVを選ぶと.zipで落ちてきます）。', 'Choose a .zip (Notion gives you one when you export as "Markdown & CSV").');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { analyze(new Uint8Array(reader.result), f.name); };
+    reader.onerror = function () { statusEl.innerHTML = jp('ファイルを読めませんでした。', 'The file could not be read.'); };
+    reader.readAsArrayBuffer(f);
+  }
+
+  fileEl.addEventListener('change', function () {
+    handleFiles(this.files);
+  });
+
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    dropEl.addEventListener(evt, function (e) { e.preventDefault(); dropEl.className = 'drop hover'; });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    dropEl.addEventListener(evt, function (e) { e.preventDefault(); dropEl.className = 'drop'; });
+  });
+  dropEl.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    analyze(nxSampleZip(), 'sample-export.zip');
+  });
+
+  clearBtn.addEventListener('click', function () {
+    fileEl.value = '';
+    resultEl.hidden = true;
+    nextEl.hidden = true;
+    lastReport = null;
+    statusEl.innerHTML = jp('空にしました。ZIPを選ぶと、この場で読みます。', 'Cleared. Choose a ZIP and it is read here.');
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (!lastReport) {
+      statusEl.innerHTML = jp('先にZIPを読んでください。', 'Read a ZIP first.');
+      return;
+    }
+    var s = lastReport.stats;
+    var lines = [];
+    lines.push('Notion export check — PocketKit');
+    lines.push('pages: ' + s.pages + ' / databases: ' + s.databases + ' / attachments: ' + s.assets + ' / files: ' + s.files);
+    lines.push('links: ' + s.links + ' (internal ' + s.internal + ', external ' + s.external + ')');
+    lines.push('broken: ' + s.broken + ' / missing attachments: ' + s.missingAsset + ' / name-only: ' + s.guessed);
+    lines.push('names with a 32-char ID: ' + s.withId + ' / duplicate titles: ' + s.dupGroups);
+    lines.push('migration score: ' + lastReport.score + '/100');
+    lines.push('');
+    for (var i = 0; i < lastReport.findings.length; i++) {
+      var f = lastReport.findings[i];
+      var t = TXT[f.code] || ['', ''];
+      lines.push('- [' + f.sev + '] ' + String(t[1] || f.code).replace(/\{n\}/g, f.n).replace(/\{name\}/g, f.name));
+    }
+    var text = lines.join('\n');
+    function done() { statusEl.innerHTML = jp('レポートをコピーしました。', 'Report copied.'); }
+    function fallback() {
+      statusEl.innerHTML = jp('コピーできませんでした。結果の数字を選択して手動でコピーしてください。', 'Copy failed: select the numbers above and copy them by hand.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
