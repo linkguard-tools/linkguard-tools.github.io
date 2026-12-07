@@ -32,6 +32,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
 **Desktop apps (Windows / macOS / Linux, Python 3.10+)**
+
 - [ClipDeck](https://linkguard-tools.github.io/#clipdeck) — YouTube and X video saving, clip ranges, SRT subtitles
 - [KoeNote](https://linkguard-tools.github.io/#koenote) — Japanese transcription, SRT and meeting notes
 - [Notion Export Rescue](https://linkguard-tools.github.io/#notion-export-rescue) — turn a Notion export into clean Markdown and Obsidian files
@@ -41,12 +42,15 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [Notion Relink Pro](https://linkguard-tools.github.io/#notion-relink-pro) — stable IDs and rebuilt relations for a Notion export
 
 **Notion**
+
 - [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS, 9 databases, 37 formulas, 8 themes (EN + JA), no AI
 
 **WordPress**
+
 - [InvoiceKit](https://linkguard-tools.github.io/#invoicekit) — qualified invoices, delivery notes and receipts for WooCommerce
 
 **Chrome extensions**
+
 - [Link Guard](https://linkguard-tools.github.io/#link-guard) — monitor and bulk-fix broken links in YouTube descriptions
 - [Notion Clip Pro](https://linkguard-tools.github.io/#notion-clip-pro) — keep the whole page body when clipping to Notion
 - [CommentScope for YouTube](https://linkguard-tools.github.io/#commentscope) — search every comment, export CSV
