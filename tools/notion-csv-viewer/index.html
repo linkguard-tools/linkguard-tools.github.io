@@ -1068,7 +1068,21 @@ function ncvIsEmail(v) {
 function ncvTagSplit(v) {
   var t = ncvCell(v);
   if (t.indexOf(',') < 0) return null;
-  var parts = t.split(','), out = [], i, p;
+  var parts = [], cur = '', i, ch, prev, next;
+  for (i = 0; i < t.length; i++) {
+    ch = t.charAt(i);
+    if (ch === ',') {
+      prev = t.charAt(i - 1);
+      next = t.charAt(i + 1);
+      if (/[0-9]/.test(prev) && /[0-9]/.test(next)) cur += ch;
+      else { parts.push(cur); cur = ''; }
+      continue;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  if (parts.length < 2) return null;
+  var out = [], p;
   for (i = 0; i < parts.length; i++) {
     p = ncvCell(parts[i]);
     if (!p || p.length > 40) return null;
@@ -1255,7 +1269,7 @@ function ncvSampleFiles() {
     '\u30d0\u30c3\u30af\u30a2\u30c3\u30d7\u3092\u53d6\u308b,\u5b8c\u4e86,\u81ea\u5206,2026-12-01,"\u4f5c\u696d, \u30c7\u30fc\u30bf",\u5916\u4ed8\u3051\u30c7\u30a3\u30b9\u30af\u306b\u4e00\u5ea6\u5199\u3057\u3066\u304b\u3089\u3001\u53e4\u3044\u3082\u306e\u3092\u6d88\u3059\u3002',
     '\u6761\u4ef6\u4ed8\u304d\u8868\u793a\u306e\u30c6\u30b9\u30c8,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-22,"\u30c6\u30b9\u30c8, \u30c7\u30fc\u30bf","\u30d5\u30a3\u30eb\u30bf\u3067\u7d5e\u308a\u8fbc\u3093\u3060\u5f8c\u306b\u3001\u4e26\u3079\u66ff\u3048\u3068\u691c\u7d22\u304c\u540c\u3058\u7d50\u679c\u3092\u8fd4\u3059\u304b\u78ba\u304b\u3081\u308b\u3002"',
     '\u30a4\u30d9\u30f3\u30c8\u306e\u5f8c\u7247\u4ed8\u3051,\u5b8c\u4e86,\u81ea\u5206,2026-11-28,"\u30a4\u30d9\u30f3\u30c8, \u30c6\u30ad\u30b9\u30c8",\u53c2\u52a0\u8005\u306b\u793c\u3092\u51fa\u3059\u3002\u5199\u771f\u306f\u4e00\u62ec\u3067\u6e21\u3059\u3002',
-    '\u6b21\u56de\u306e\u8b70\u984c\u3092\u3081\u3082,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-24,"\u4f1a\u8b70, \u30e1\u30e2",\u8b70\u984c\u306f3\u3064\u307e\u3067\u3002\u4e0a\u9650\u3092\u6c7a\u3081\u3066\u304b\u3089\u96c6\u3081\u308b\u3002'
+    '\u6b21\u56de\u306e\u8b70\u984c\u3092\u30e1\u30e2,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-24,"\u4f1a\u8b70, \u30e1\u30e2",\u8b70\u984c\u306f3\u3064\u307e\u3067\u3002\u4e0a\u9650\u3092\u6c7a\u3081\u3066\u304b\u3089\u96c6\u3081\u308b\u3002'
   ].join('\n') + '\n';
   var books = [
     'Title,Status,Author,Finished,Tags,Notes',
