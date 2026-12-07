@@ -95,6 +95,14 @@
   .nextstep .btn-primary { background: #0d9488; }
   .nextstep .btn-primary:hover { background: #0b7f75; }
   .nextstep .fine { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .ns-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-top: 14px; }
+  .ns-p { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 7px; }
+  .ns-p-kicker { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #0d9488; }
+  .ns-p-name { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+  .ns-p-text { font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .ns-p-price { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+  .ns-p .row { margin-top: 4px; gap: 8px; }
+  .ns-p .btn { padding: 8px 13px; font-size: 12.5px; }
 </style>
 
 <style>
@@ -518,12 +526,31 @@
   <div class="nextstep" id="nextstep" hidden>
     <p class="ns-eyebrow"><span class="ja">次の一歩</span><span class="en">Next step</span></p>
     <b class="ns-title"><span class="ja">CSVは読めても、リレーションと複数選択は「文字」のままです。</span><span class="en">A CSV reads fine — but relations and multi-selects are still just text.</span></b>
-    <p><span class="ja">このビューアは、エクスポートされたCSVを<b>そのまま見る</b>ところまでです。Notion Export Rescue は、エクスポートしたZIPをPCの中で組み替えて、Obsidianでそのまま開ける保管庫にします。32桁IDを外し、%20だらけのパスをつなぎ直し、同名ページを分け、画像を assets/ に集め、データベースのCSVはYAML付きの表ページに変換します。この画面で見ている行が、移した先でそのまま表として残ります。Notionへのログインもアップロードもありません。</span><span class="en">This viewer takes the exported CSV as far as <b>reading it as it is</b>. Notion Export Rescue rebuilds the export ZIP on your PC into a vault Obsidian opens directly: the 32-character IDs dropped, the percent-encoded paths relinked, duplicate titles separated, images gathered into assets/, and each database CSV turned into a table page with YAML frontmatter — so the rows you are looking at here stay a table after the move. No Notion login and no upload.</span></p>
-    <div class="row">
-      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue を見る（$29・POCKET25で25%OFF）</span><span class="en">See Notion Export Rescue · $29, 25% off with POCKET25</span></a>
-      <a class="btn btn-ghost" href="../../index.html#notion-export-rescue"><span class="ja">できることを詳しく</span><span class="en">What it does</span></a>
+    <p><span class="ja">このビューアは、エクスポートされたCSVを<b>そのまま見る</b>ところまでです。この先の「移す」と「つなぎ直す」は、PCの中で完結する2本の買い切りアプリが引き受けます。どちらもNotionへのログインもアップロードもありません。この画面で見ている行が、そのまま行として残ります。</span><span class="en">This viewer takes the exported CSV as far as <b>reading it as it is</b>. The two steps after that — moving it out, and rebuilding what the CSV lost — are handled by two one-time desktop apps that run entirely on your PC. Neither needs a Notion login and neither uploads anything, and the rows you see here stay rows there.</span></p>
+    <div class="ns-products">
+      <div class="ns-p">
+        <p class="ns-p-kicker"><span class="ja">移す</span><span class="en">Move it out</span></p>
+        <b class="ns-p-name">Notion Export Rescue</b>
+        <p class="ns-p-text"><span class="ja">エクスポートZIPを、Obsidianでそのまま開ける保管庫に組み替えます。32桁IDを外し、%20だらけのパスをつなぎ直し、同名ページを分け、画像を assets/ に集め、データベースのCSVはYAML付きの表ページに変換します。Gumroad版は合計100ページまで試用できます。</span><span class="en">Rebuilds the export ZIP into a vault Obsidian opens directly: the 32-character IDs dropped, the percent-encoded paths relinked, duplicate titles separated, images gathered into assets/, and each database CSV turned into a table page with YAML frontmatter. The Gumroad edition converts 100 pages before you need a licence.</span></p>
+        <p class="ns-p-price"><span class="ja">$29（コード POCKET25 で25%OFF → $21.75）／ BOOTH版 ¥4,480</span><span class="en">$29 ($21.75 with POCKET25) / BOOTH ¥4,480</span></p>
+        <div class="row">
+          <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroadで見る</span><span class="en">See it on Gumroad</span></a>
+          <a class="btn btn-ghost" href="../../index.html#notion-export-rescue"><span class="ja">できることを詳しく</span><span class="en">What it does</span></a>
+        </div>
+      </div>
+      <div class="ns-p">
+        <p class="ns-p-kicker"><span class="ja">つなぎ直す</span><span class="en">Rebuild the links</span></p>
+        <b class="ns-p-name">Notion Relink Pro</b>
+        <p class="ns-p-text"><span class="ja">CSVでただのタイトルになっていたリレーションを、<b>一意ID</b>で組み直します。データベースの全行に DB1-0001 形式のIDを付け、リレーション列とリンクをそのIDと確定パスで張り直すので、同名ページが2つあっても混ざりません。Obsidian保管庫（YAML frontmatter付き）、Anytype取り込み用CSV/JSON、正規化CSV、監査ログの4つを書き出し、ロールアップと数式の値は「参照元の行」と一緒に残します。どちらを指していたか判別できないセルは、推測せず一覧にして選んでもらいます。</span><span class="en">Rebuilds the relations a CSV left as plain titles onto a <b>unique ID</b>. Every database row gets a DB1-0001-style ID, and each relation column and link is rewritten onto that ID and the exact output path, so two pages with the same title never merge. It writes four outputs — an Obsidian vault (YAML frontmatter), Anytype import CSV/JSON, normalized CSVs and an audit log — and keeps every rollup and formula value beside the row it came from. A cell that could have meant several pages is listed for you to choose, never guessed.</span></p>
+        <p class="ns-p-price"><span class="ja">$24（コード POCKET25 で25%OFF → $18）／ BOOTH版 ¥2,980（キー不要・ページ数の上限なし）</span><span class="en">$24 ($18 with POCKET25) / BOOTH ¥2,980 (no key, no page cap)</span></p>
+        <div class="row">
+          <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-relink-pro" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroadで見る</span><span class="en">See it on Gumroad</span></a>
+          <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9324245" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH（¥2,980）</span><span class="en">BOOTH · ¥2,980</span></a>
+          <a class="btn btn-ghost" href="https://linkguard-tools.github.io/#notion-relink-pro"><span class="ja">できることを詳しく</span><span class="en">What it does</span></a>
+        </div>
+      </div>
     </div>
-    <p class="fine"><span class="ja">Gumroad版 $29（コード POCKET25 で 25%OFF → $21.75、合計100ページまで試用可）／ BOOTH版 ¥4,480（キー不要・ページ数の上限なし）。</span><span class="en">Gumroad $29 (code POCKET25 → $21.75; 100 pages to try) / BOOTH ¥4,480 (no key, no page cap).</span></p>
+    <p class="fine"><span class="ja">どちらも買い切りで、Windows 10/11・macOS 12以降・Linux、Python 3.10以上。Notionの「Markdown &amp; CSV」で書き出したZIPを選ぶだけで、元のNotionには何も書き込みません。</span><span class="en">Both are one-time purchases for Windows 10/11, macOS 12+ or Linux with Python 3.10+, and both take the ZIP from Notion's "Markdown &amp; CSV" export without writing anything back to Notion.</span></p>
   </div>
 </div>
 
@@ -578,13 +605,18 @@
 <section class="cta">
   <div class="wrap">
     <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
-    <h2><span class="ja">見るだけでなく、移して終わらせるなら。</span><span class="en">When reading is not the end of it: move it, and be done.</span></h2>
+    <h2><span class="ja">見るだけでなく、移して終わらせる。リレーションまで戻すなら。</span><span class="en">Not just read it: move it out — and if the links matter, rebuild them.</span></h2>
     <p>
-      <span class="ja">Notion Export Rescue（$29 / BOOTH ¥4,480）は、このビューアで開いたCSVを含むエクスポートZIPを、Obsidianでそのまま開ける保管庫に変換します。32桁IDの削除、%20だらけのパスの修復、同名ページの整理、添付の集約、CSVからYAML frontmatter付きの表ページへの変換まで、PCの中だけで終わります。Notionへのログインもアップロードもありません。Gumroad版は合計100ページまで無料で試せます（コード POCKET25 で25%OFF）。</span>
-      <span class="en">Notion Export Rescue ($29, or ¥4,480 on BOOTH) turns the export ZIP behind the CSVs you just read into a vault Obsidian opens directly: 32-character IDs removed, percent-encoded paths relinked, duplicate titles separated, attachments gathered, each CSV turned into a table page with YAML frontmatter — all on your PC, with no Notion login and no upload. The Gumroad edition converts 100 pages before you need a licence (25% off with POCKET25).</span>
+      <span class="ja"><b>Notion Export Rescue</b>（$29 / BOOTH ¥4,480）は、このビューアで開いたCSVを含むエクスポートZIPを、Obsidianでそのまま開ける保管庫に変換します。32桁IDの削除、%20だらけのパスの修復、同名ページの整理、添付の集約、CSVからYAML frontmatter付きの表ページへの変換まで、PCの中だけで終わります。Notionへのログインもアップロードもありません。Gumroad版は合計100ページまで試せます（コード POCKET25 で25%OFF）。</span>
+      <span class="en"><b>Notion Export Rescue</b> ($29, or ¥4,480 on BOOTH) turns the export ZIP behind the CSVs you just read into a vault Obsidian opens directly: 32-character IDs removed, percent-encoded paths relinked, duplicate titles separated, attachments gathered, each CSV turned into a table page with YAML frontmatter — all on your PC, with no Notion login and no upload. The Gumroad edition converts 100 pages before you need a licence (25% off with POCKET25).</span>
+    </p>
+    <p>
+      <span class="ja"><b>Notion Relink Pro</b>（$24 / BOOTH ¥2,980）は、CSVでタイトルだけになっていたリレーションを、全行に付けた一意ID（DB1-0001）で組み直します。同名ページが混ざらず、複数値のリレーションもウィキリンクもパス付きで正確に解決。Obsidian保管庫・Anytype取り込み用CSV/JSON・正規化CSV・監査ログの4つを書き出し、ロールアップと数式の値は参照元の行と一緒に残します。これもPCの中だけで終わります（通信はライセンス確認のみ）。</span>
+      <span class="en"><b>Notion Relink Pro</b> ($24, or ¥2,980 on BOOTH) rebuilds the relations a CSV left as titles, on a unique ID given to every row (DB1-0001). Same-title pages never merge, multi-value relations and wikilinks resolve by exact path, and it writes an Obsidian vault, Anytype import CSV/JSON, normalized CSVs and an audit log, keeping each rollup or formula value beside the row it came from. Also entirely on your PC (the only request is the licence check).</span>
     </p>
     <div class="row">
       <a class="btn btn-primary" href="../../index.html#notion-export-rescue"><span class="ja">Notion Export Rescue を見る（$29 / ¥4,480）</span><span class="en">See Notion Export Rescue · $29</span></a>
+      <a class="btn btn-primary" href="https://linkguard-tools.github.io/#notion-relink-pro"><span class="ja">Notion Relink Pro を見る（$24 / ¥2,980）</span><span class="en">See Notion Relink Pro · $24</span></a>
       <a class="btn btn-ghost" href="../../index.html#free"><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></a>
     </div>
     <small><span class="ja">このページは、選んだCSVをその場で表示するだけで、書き換えも保存もしません。通信は1件も出ません。</span><span class="en">This page only displays the CSVs you pick: it never rewrites or saves them, and makes no network request at all.</span></small>
