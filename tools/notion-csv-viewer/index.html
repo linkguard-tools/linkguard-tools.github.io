@@ -1523,11 +1523,23 @@ function ncvSampleZip() {
     }
   }
 
+  function applyPlaceholders() {
+    var en = document.documentElement.lang === 'en';
+    qEl.placeholder = en
+      ? 'Search every column (invoice / 2026-12 / Done)'
+      : '\u5168\u5217\u304b\u3089\u691c\u7d22\uff08\u8acb\u6c42\u66f8 / 2026-12 / Done\uff09';
+    var inputs = headEl.querySelectorAll('input.cf');
+    for (var k = 0; k < inputs.length; k++) {
+      inputs[k].placeholder = en ? 'Filter' : '\u7d5e\u308a\u8fbc\u3080';
+    }
+  }
+
   function show(tbl, i) {
     active = Number(i);
     qEl.value = state(tbl).q;
     renderTabs();
     renderHead(tbl);
+    applyPlaceholders();
     renderBody();
     resultEl.hidden = false;
     nextEl.hidden = false;
@@ -1694,6 +1706,11 @@ function ncvSampleZip() {
   function slugName(t) {
     var s = String(t || 'notion-csv').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-');
     return s.slice(0, 60) || 'notion-csv';
+  }
+
+  var langBtns = document.querySelectorAll('[data-lang]');
+  for (var lb = 0; lb < langBtns.length; lb++) {
+    langBtns[lb].addEventListener('click', applyPlaceholders);
   }
 
   fileEl.addEventListener('change', function () {
