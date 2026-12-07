@@ -1,0 +1,70 @@
+# PocketKit
+
+Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
+
+- **Website:** https://linkguard-tools.github.io/
+- **14 free browser tools:** https://linkguard-tools.github.io/tools/
+- **Contact:** pocketkit.support@gmail.com
+
+## 14 free browser tools (nothing uploaded)
+
+Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
+
+| Tool | What it does |
+|---|---|
+| [Screenshot redactor](https://linkguard-tools.github.io/tools/image-redactor/) | Hide names, avatars and amounts, then save PNG/JPEG |
+| [EXIF & GPS remover](https://linkguard-tools.github.io/tools/exif-remover/) | Show the location and camera data, save a copy without it |
+| [PII & secret scanner](https://linkguard-tools.github.io/tools/pii-scanner/) | Spot emails, cards, My Numbers and API keys in JSON or CSV |
+| [Password maker](https://linkguard-tools.github.io/tools/password-maker/) | Browser cryptography; passphrases and API key formats too |
+| [CSV inspector](https://linkguard-tools.github.io/tools/csv-inspector/) | Encoding, delimiter, column types, ragged rows, duplicates |
+| [QR code maker](https://linkguard-tools.github.io/tools/qr-maker/) | Offline, no watermark, PNG/SVG, Wi-Fi logins |
+| [Timestamp converter](https://linkguard-tools.github.io/tools/timestamp-converter/) | Unix, ISO 8601, UTC and JST side by side |
+| [SRT subtitle checker](https://linkguard-tools.github.io/tools/srt-checker/) | Characters per second, overlaps, line breaks |
+| [Markdown preview](https://linkguard-tools.github.io/tools/notion-markdown/) | Render Markdown and estimate Notion blocks |
+| [Text cleaner](https://linkguard-tools.github.io/tools/text-cleaner/) | Line breaks, duplicate lines, counts |
+| [Link cleaner](https://linkguard-tools.github.io/tools/link-cleaner/) | Strip UTM and tracking parameters |
+| [Tax & withholding calculator](https://linkguard-tools.github.io/tools/tax-calculator/) | 10% / 8%, rounding, withholding |
+| [Notion export inspector](https://linkguard-tools.github.io/tools/notion-export-inspector/) | Find broken links and relations before migrating |
+| [Notion CSV viewer](https://linkguard-tools.github.io/tools/notion-csv-viewer/) | Read and search an exported CSV as a table |
+
+## 14 paid tools (bought once)
+
+Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
+
+**Desktop apps (Windows / macOS / Linux, Python 3.10+)**
+- [ClipDeck](https://linkguard-tools.github.io/#clipdeck) — YouTube and X video saving, clip ranges, SRT subtitles
+- [KoeNote](https://linkguard-tools.github.io/#koenote) — Japanese transcription, SRT and meeting notes
+- [Notion Export Rescue](https://linkguard-tools.github.io/#notion-export-rescue) — turn a Notion export into clean Markdown and Obsidian files
+- [SubStyle](https://linkguard-tools.github.io/#substyle) — batch-format SRT subtitles, hand off ASS
+- [KotobaProof](https://linkguard-tools.github.io/#kotobaproof) — pre-delivery QA for translations and subtitles
+- [JournalSift](https://linkguard-tools.github.io/#journalsift) — 28 journal-entry tests and audit working papers
+- [Notion Relink Pro](https://linkguard-tools.github.io/#notion-relink-pro) — stable IDs and rebuilt relations for a Notion export
+
+**Notion**
+- [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS, 9 databases, 37 formulas, 8 themes (EN + JA), no AI
+
+**WordPress**
+- [InvoiceKit](https://linkguard-tools.github.io/#invoicekit) — qualified invoices, delivery notes and receipts for WooCommerce
+
+**Chrome extensions**
+- [Link Guard](https://linkguard-tools.github.io/#link-guard) — monitor and bulk-fix broken links in YouTube descriptions
+- [Notion Clip Pro](https://linkguard-tools.github.io/#notion-clip-pro) — keep the whole page body when clipping to Notion
+- [CommentScope for YouTube](https://linkguard-tools.github.io/#commentscope) — search every comment, export CSV
+- [TweetClean Pro](https://linkguard-tools.github.io/#tweetclean) — bulk-delete and clean up past X posts
+- [XVideo One](https://linkguard-tools.github.io/#xvideo-one) — one-click saving of X videos and GIFs
+
+## This repository
+
+The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
+
+- `index.html` — the store page (14 tools, both languages)
+- `tools/` — the 14 free browser tools and their index
+- `privacy.html`, `terms.html`, `uninstall.html` — legal pages
+- `sitemap.xml`, `robots.txt`
+
+No build step: what is in `main` is what is served.
+
+---
+
+PocketKit — 日本語の紹介は https://linkguard-tools.github.io/ にあります。
+Notion is a trademark of Notion Labs, Inc. Not affiliated with Notion.
