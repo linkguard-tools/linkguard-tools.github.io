@@ -1,1 +1,1814 @@
-placeholder
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notion CSVビューア — エクスポートしたCSVを開いて検索・並べ替え | PocketKit</title>
+<meta name="description" content="Notionの「Markdown &amp; CSV」エクスポート（CSVまたはZIP）をブラウザで開き、データベースごとに切り替えて、列ごとの並べ替え・絞り込み・全文検索、長文・日付・タグの見やすい表示、絞り込んだ行のCSV/JSON書き出しまで。ファイルはアップロードせず、100%ローカルで動きます。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/notion-csv-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="Notion CSVビューア — エクスポートしたCSVを開いて検索・並べ替え | PocketKit">
+<meta property="og:description" content="Notionの「Markdown &amp; CSV」エクスポート（CSVまたはZIP）をブラウザで開き、データベースごとに切り替えて、列ごとの並べ替え・絞り込み・全文検索、長文・日付・タグの見やすい表示、絞り込んだ行のCSV/JSON書き出しまで。ファイルはアップロードせず、100%ローカルで動きます。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/notion-csv-viewer/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/notion-csv-viewer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+<style>
+  .fileinfo { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .dsbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
+  .dsbtn {
+    appearance: none; cursor: pointer; font-family: inherit; text-align: left;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px;
+    max-width: 320px;
+  }
+  .dsbtn:hover { border-color: #cfd2dc; }
+  .dsbtn b { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dsbtn small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .dsbtn.on { background: #0d0e12; border-color: #0d0e12; }
+  .dsbtn.on b { color: #fff; }
+  .dsbtn.on small { color: #b9bfcd; }
+
+  .vtool { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+  .qwrap { flex: 1 1 320px; }
+  .qwrap input {
+    width: 100%; font-family: var(--sans); font-size: 14px; padding: 11px 14px;
+    border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  }
+  .vcount { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .chiprow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  #tagchip { font-size: 12.5px; background: #eef9f2; border: 1px solid #d6efdf; color: #0f6b36; border-radius: 999px; padding: 4px 12px; }
+  .tagclear { appearance: none; cursor: pointer; font-family: inherit; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--ink-2); }
+
+  .tablewrap { max-height: 68vh; margin-top: 14px; }
+  .vtable { min-width: 100%; font-size: 12.8px; }
+  .vtable th, .vtable td { border-bottom: 1px solid var(--line-2); }
+  .vtable th { padding: 0; background: #fbfbfd; }
+  .vtable tr.hrow th { position: sticky; top: 0; z-index: 3; height: 36px; }
+  .vtable tr.frow th { position: sticky; top: 36px; z-index: 2; background: #f6f7fb; padding: 4px 6px; }
+  .vtable .sortb {
+    appearance: none; cursor: pointer; width: 100%; font-family: inherit; text-align: left;
+    background: transparent; border: 0; padding: 8px 10px; display: flex; gap: 6px; align-items: center;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+  }
+  .vtable .sortb:hover { color: var(--ink); }
+  .vtable .sortb .hn { white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .vtable .arrow { font-size: 9px; color: #0d9488; }
+  .vtable .frow input {
+    width: 100%; min-width: 90px; font-size: 11.5px; padding: 4px 8px; border-radius: 7px;
+    border: 1px solid var(--line); font-family: var(--sans);
+  }
+  .vtable td { padding: 6px 10px; vertical-align: top; }
+  .vtable td.blank { background: #fcfcfe; }
+  .vtable td.cell { white-space: normal; max-width: 340px; overflow-wrap: anywhere; line-height: 1.55; }
+  .vtable td.long { cursor: zoom-in; }
+  .vtable td.long .txt { display: block; max-height: 4.6em; overflow: hidden; }
+  .vtable td.long.open { cursor: zoom-out; background: #fbfdfd; }
+  .vtable td.long.open .txt { max-height: none; }
+  .vtable td.num { white-space: nowrap; }
+  .vtable .dv { font-variant-numeric: tabular-nums; }
+  .vtable .urlc { color: #1f4fa8; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tagb {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 11px; line-height: 1.5;
+    background: #eef0f6; border: 1px solid #e0e3ec; color: var(--ink-2);
+    border-radius: 999px; padding: 1px 9px; white-space: nowrap;
+  }
+  .tagb:hover { background: #0d0e12; border-color: #0d0e12; color: #fff; }
+  .tagmore { font-family: var(--mono); font-size: 10px; color: var(--muted); align-self: center; }
+  .vtable td.nores { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 10px; white-space: normal; }
+  .vactions { margin-top: 12px; }
+  .vactions .grow { flex: 1 1 auto; }
+  @media (max-width: 640px) {
+    .tablewrap { max-height: 60vh; }
+    .vtable td.cell { max-width: 240px; }
+  }
+  .nextstep { margin-top: 22px; background: linear-gradient(180deg, #ffffff, #f4fbf9); border: 1px solid #cfe9e2; border-radius: 16px; padding: 18px 20px; }
+  .nextstep .ns-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #0d9488; }
+  .nextstep b.ns-title { display: block; font-size: 17px; letter-spacing: -0.02em; margin-top: 6px; line-height: 1.35; }
+  .nextstep p { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); max-width: 62em; }
+  .nextstep .row { margin-top: 14px; }
+  .nextstep .btn-primary { background: #0d9488; }
+  .nextstep .btn-primary:hover { background: #0b7f75; }
+  .nextstep .fine { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 10px; }
+</style>
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="Notion CSV viewer — open, search and sort an exported CSV | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">12の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">エクスポートしたCSVを、<br><span class="thin">Notionの表のまま読む。</span></span>
+        <span class="en">The CSVs Notion exported,<br><span class="thin">still readable as tables.</span></span></h1>
+    <p class="lead"><span class="ja">Notionの「Markdown &amp; CSV」エクスポートから、データベースごとのCSVをそのまま開けます。ZIPを1つ選べば中のCSVを全部読み、タブで切り替え。見出しを押せば並べ替え、列ごとに絞り込み、全列から検索。長い文章は押すと開き、日付は日付のまま、カンマ区切りの複数選択はタグの札として並びます。絞り込んだ行だけをCSVかJSONで書き出せます。ファイルはブラウザの中で読むだけで、どこにも送りません。</span>
+        <span class="en">Open the CSVs from a Notion &quot;Markdown &amp; CSV&quot; export, one per database. Choose the ZIP and every CSV inside is read, one tab each: sort by any column, filter a single column, or search across all of them. Long text opens on click, dates stay dates, and comma-separated multi-selects show as tags. Export just the rows you filtered, as CSV or JSON. The files are read inside your browser; nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="field">
+  <div class="drop" id="drop">
+    <input type="file" id="file" multiple accept=".csv,.zip,text/csv,application/zip,application/x-zip-compressed">
+    <p><span class="ja">NotionのCSV（複数可）か、エクスポートのZIPを選ぶ / ここにドロップ</span><span class="en">Choose Notion CSVs (several at once) or the export ZIP, or drop them here</span></p>
+    <p class="tiny"><span class="ja">ZIPはそのままで構いません。中のCSVを全部読み、データベースごとに切り替えられます。</span><span class="en">Leave the ZIP zipped: every CSV inside is read and each database becomes its own tab.</span></p>
+  </div>
+</div>
+<div class="row">
+  <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルで試す</span><span class="en">Try a sample</span></button>
+  <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+  <span class="fileinfo" id="fileinfo"></span>
+</div>
+<p class="status" id="status" role="status"><span class="ja">CSVもZIPも、このタブで開くだけ。中身はどこにも送りません。</span><span class="en">The CSV or ZIP is only opened in this tab; nothing inside it is sent anywhere.</span></p>
+
+<div id="result" hidden>
+  <div class="dsbar" id="dsbar" role="group" aria-label="CSV files"></div>
+
+  <div class="vtool">
+    <div class="qwrap">
+      <input type="text" id="q" placeholder="全列から検索（請求書 / 2026-12 / Done）" aria-label="Search every column">
+    </div>
+    <span class="vcount" id="vcount"></span>
+  </div>
+
+  <div class="chiprow" id="chiprow" hidden>
+    <span id="tagchip"></span>
+    <button type="button" class="tagclear" id="tagclear"><span class="ja">解除</span><span class="en">Clear</span></button>
+  </div>
+
+  <div class="tablewrap">
+    <table id="vtable" class="vtable">
+      <thead id="vhead"></thead>
+      <tbody id="vbody"></tbody>
+    </table>
+  </div>
+
+  <div class="row vactions">
+    <button type="button" class="btn btn-ghost" id="more"><span class="ja">もっと見る</span><span class="en">Show more</span></button>
+    <button type="button" class="btn btn-ghost" id="all"><span class="ja">すべて表示</span><span class="en">Show all</span></button>
+    <span class="grow"></span>
+    <button type="button" class="btn btn-ghost" id="expcsv"><span class="ja">絞り込んだ行をCSVで保存</span><span class="en">Export rows as CSV</span></button>
+    <button type="button" class="btn btn-ghost" id="expjson"><span class="ja">JSONで保存</span><span class="en">Export as JSON</span></button>
+  </div>
+  <p class="hint"><span class="ja">見出しを押すと並べ替え（昇順→降順→解除）。2行目の欄に文字を入れると、その列だけを絞り込みます。タグの札を押すと、その値で絞り込みます。長い文章のセルは押すと開きます。保存は絞り込んだ行だけを、元の列の順のまま書き出します（CSVはExcel向けにBOM付きUTF-8）。</span><span class="en">Click a heading to sort (ascending, descending, off). Type in the second row to filter that column alone. Click a tag to filter by it, and a long cell to open it. Exports contain the filtered rows only, in the original column order (CSV is UTF-8 with a BOM for Excel).</span></p>
+
+  <div class="nextstep" id="nextstep" hidden>
+    <p class="ns-eyebrow"><span class="ja">次の一歩</span><span class="en">Next step</span></p>
+    <b class="ns-title"><span class="ja">CSVは読めても、リレーションと複数選択は「文字」のままです。</span><span class="en">A CSV reads fine — but relations and multi-selects are still just text.</span></b>
+    <p><span class="ja">このビューアは、エクスポートされたCSVを<b>そのまま見る</b>ところまでです。Notion Export Rescue は、エクスポートしたZIPをPCの中で組み替えて、Obsidianでそのまま開ける保管庫にします。32桁IDを外し、%20だらけのパスをつなぎ直し、同名ページを分け、画像を assets/ に集め、データベースのCSVはYAML付きの表ページに変換します。この画面で見ている行が、移した先でそのまま表として残ります。Notionへのログインもアップロードもありません。</span><span class="en">This viewer takes the exported CSV as far as <b>reading it as it is</b>. Notion Export Rescue rebuilds the export ZIP on your PC into a vault Obsidian opens directly: the 32-character IDs dropped, the percent-encoded paths relinked, duplicate titles separated, images gathered into assets/, and each database CSV turned into a table page with YAML frontmatter — so the rows you are looking at here stay a table after the move. No Notion login and no upload.</span></p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue を見る（$29・POCKET25で25%OFF）</span><span class="en">See Notion Export Rescue · $29, 25% off with POCKET25</span></a>
+      <a class="btn btn-ghost" href="../../index.html#notion-export-rescue"><span class="ja">できることを詳しく</span><span class="en">What it does</span></a>
+    </div>
+    <p class="fine"><span class="ja">Gumroad版 $29（コード POCKET25 で 25%OFF → $21.75、合計100ページまで試用可）／ BOOTH版 ¥4,480（キー不要・ページ数の上限なし）。</span><span class="en">Gumroad $29 (code POCKET25 → $21.75; 100 pages to try) / BOOTH ¥4,480 (no key, no page cap).</span></p>
+  </div>
+</div>
+
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">CSVには、Notionの画面上の見た目（カンバン・カレンダー・ギャラリー）や、リレーションの相手ページへのリンクは入っていません。複数選択とリレーションは同じ「カンマ区切りの文字」で出るため、このビューアではどちらもタグとして表示します。読めるのはUTF-8のCSVです（NotionのエクスポートはUTF-8です）。ZIP64（4GBを超えるZIP）と暗号化ZIPには対応していません。最初は先頭100行を表示し、「もっと見る」で増やせます。</span><span class="en">A CSV holds no Notion view (kanban, calendar, gallery) and no link to the page a relation points at. A multi-select and a relation both arrive as comma-separated text, so both are shown as tags here. Only UTF-8 CSVs are read (Notion exports UTF-8). ZIP64 archives (over 4 GB) and encrypted ZIPs are not opened. The table starts with the first 100 rows; 'Show more' adds the rest.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88CSV%E3%82%92%E3%80%81%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A7%E9%96%8B%E3%81%84%E3%81%A6%E6%A4%9C%E7%B4%A2%E3%83%BB%E4%B8%A6%E3%81%B9%E6%9B%BF%E3%81%88%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82ZIP%E3%81%AE%E3%81%BE%E3%81%BE%E8%A4%87%E6%95%B0DB%E3%82%92%E5%88%87%E3%82%8A%E6%9B%BF%E3%81%88%E3%80%81%E7%B5%9E%E3%82%8A%E8%BE%BC%E3%82%93%E3%81%A0%E8%A1%8C%E3%82%92CSV%2FJSON%E3%81%A7%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%97%E3%80%82%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-csv-viewer%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Open%20the%20CSVs%20from%20a%20Notion%20export%20in%20your%20browser%3A%20switch%20between%20databases%2C%20sort%2C%20filter%2C%20search%2C%20and%20export%20just%20the%20rows%20you%20kept.%20Zero%20uploads.%20Made%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-csv-viewer%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">見るだけでなく、移して終わらせるなら。</span><span class="en">When reading is not the end of it: move it, and be done.</span></h2>
+    <p>
+      <span class="ja">Notion Export Rescue（$29 / BOOTH ¥4,480）は、このビューアで開いたCSVを含むエクスポートZIPを、Obsidianでそのまま開ける保管庫に変換します。32桁IDの削除、%20だらけのパスの修復、同名ページの整理、添付の集約、CSVからYAML frontmatter付きの表ページへの変換まで、PCの中だけで終わります。Notionへのログインもアップロードもありません。Gumroad版は合計100ページまで無料で試せます（コード POCKET25 で25%OFF）。</span>
+      <span class="en">Notion Export Rescue ($29, or ¥4,480 on BOOTH) turns the export ZIP behind the CSVs you just read into a vault Obsidian opens directly: 32-character IDs removed, percent-encoded paths relinked, duplicate titles separated, attachments gathered, each CSV turned into a table page with YAML frontmatter — all on your PC, with no Notion login and no upload. The Gumroad edition converts 100 pages before you need a licence (25% off with POCKET25).</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="../../index.html#notion-export-rescue"><span class="ja">Notion Export Rescue を見る（$29 / ¥4,480）</span><span class="en">See Notion Export Rescue · $29</span></a>
+      <a class="btn btn-ghost" href="../../index.html#free"><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></a>
+    </div>
+    <small><span class="ja">このページは、選んだCSVをその場で表示するだけで、書き換えも保存もしません。通信は1件も出ません。</span><span class="en">This page only displays the CSVs you pick: it never rewrites or saves them, and makes no network request at all.</span></small>
+  </div>
+</section>
+
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・改行・重なり</span><span class="en">length, CPS, overlaps</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">描画とNotionブロック数の概算</span><span class="en">render and estimate Notion blocks</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88CSV%E3%82%92%E3%80%81%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A7%E9%96%8B%E3%81%84%E3%81%A6%E6%A4%9C%E7%B4%A2%E3%83%BB%E4%B8%A6%E3%81%B9%E6%9B%BF%E3%81%88%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82ZIP%E3%81%AE%E3%81%BE%E3%81%BE%E8%A4%87%E6%95%B0DB%E3%82%92%E5%88%87%E3%82%8A%E6%9B%BF%E3%81%88%E3%80%81%E7%B5%9E%E3%82%8A%E8%BE%BC%E3%82%93%E3%81%A0%E8%A1%8C%E3%82%92CSV%2FJSON%E3%81%A7%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%97%E3%80%82%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-csv-viewer%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/*==CORE-START==*/
+var NCV_LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+var NCV_LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+var NCV_DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+var NCV_DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+
+/* UTF-8 helpers ------------------------------------------------------ */
+function ncvUtf8Decode(b, start, len) {
+  var out = '', i = start || 0, end = (len === undefined) ? b.length : start + len, c, c2, c3, c4;
+  while (i < end) {
+    c = b[i++];
+    if (c < 0x80) { out += String.fromCharCode(c); continue; }
+    if (c < 0xc0) { continue; }
+    if (c < 0xe0) { out += String.fromCharCode(((c & 0x1f) << 6) | (b[i++] & 0x3f)); continue; }
+    if (c < 0xf0) {
+      c2 = b[i++] & 0x3f; c3 = b[i++] & 0x3f;
+      out += String.fromCharCode(((c & 0x0f) << 12) | (c2 << 6) | c3);
+      continue;
+    }
+    c2 = b[i++] & 0x3f; c3 = b[i++] & 0x3f; c4 = b[i++] & 0x3f;
+    var cp = (((c & 0x07) << 18) | (c2 << 12) | (c3 << 6) | c4) - 0x10000;
+    out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+  }
+  return out;
+}
+
+function ncvUtf8Encode(str) {
+  var out = [], i, c, cp, c2;
+  str = String(str == null ? '' : str);
+  for (i = 0; i < str.length; i++) {
+    c = str.charCodeAt(i);
+    if (c < 0x80) { out.push(c); }
+    else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+      c2 = str.charCodeAt(++i);
+      cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+      out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    } else {
+      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+  }
+  return new Uint8Array(out);
+}
+
+function ncvDecodeText(bytes) {
+  var text = ncvUtf8Decode(bytes, 0, bytes.length);
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  return text.replace(/\u0000/g, '');
+}
+
+/* CRC32 (needed to build the in-memory sample ZIP) -------------------- */
+function ncvCrc32(bytes) {
+  var table = ncvCrc32.table;
+  if (!table) {
+    table = ncvCrc32.table = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+  }
+  var crc = 0xffffffff;
+  for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xff];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/* Raw DEFLATE (RFC 1951) --------------------------------------------- */
+function ncvInflateRaw(src, hint) {
+  var out = new Uint8Array(hint > 0 ? hint : 2048);
+  var op = 0, ip = 0, bb = 0, bc = 0;
+  var litTree = null, distTree = null;
+
+  function grow(need) {
+    if (op + need <= out.length) return;
+    var cap = out.length;
+    while (cap < op + need) cap *= 2;
+    var bigger = new Uint8Array(cap);
+    bigger.set(out.subarray(0, op));
+    out = bigger;
+  }
+  function bits(n) {
+    while (bc < n) {
+      if (ip >= src.length) throw new Error('zip-truncated');
+      bb |= src[ip++] << bc;
+      bc += 8;
+    }
+    var v = bb & ((1 << n) - 1);
+    bb >>>= n;
+    bc -= n;
+    return v;
+  }
+  function build(lens, n) {
+    var counts = [], offs = [], syms = [], i;
+    for (i = 0; i < 16; i++) counts[i] = 0;
+    for (i = 0; i < n; i++) counts[lens[i]]++;
+    counts[0] = 0;
+    offs[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + counts[i - 1];
+    for (i = 0; i < n; i++) if (lens[i]) syms[offs[lens[i]]++] = i;
+    return { counts: counts, syms: syms };
+  }
+  function decode(t) {
+    var code = 0, first = 0, index = 0, len, count;
+    for (len = 1; len < 16; len++) {
+      code |= bits(1);
+      count = t.counts[len];
+      if (code - first < count) return t.syms[index + code - first];
+      index += count;
+      first = (first + count) << 1;
+      code <<= 1;
+    }
+    throw new Error('zip-huffman');
+  }
+  function fixedTrees() {
+    if (!litTree) {
+      var lens = [], i;
+      for (i = 0; i < 288; i++) lens[i] = i < 144 ? 8 : (i < 256 ? 9 : (i < 280 ? 7 : 8));
+      litTree = build(lens, 288);
+      var dl = [];
+      for (i = 0; i < 30; i++) dl[i] = 5;
+      distTree = build(dl, 30);
+    }
+  }
+
+  var last = 0;
+  do {
+    last = bits(1);
+    var type = bits(2);
+    if (type === 0) {
+      bb = 0; bc = 0;
+      if (ip + 4 > src.length) throw new Error('zip-truncated');
+      var len = src[ip] | (src[ip + 1] << 8);
+      ip += 4;
+      if (ip + len > src.length) throw new Error('zip-truncated');
+      grow(len);
+      for (var s = 0; s < len; s++) out[op++] = src[ip++];
+    } else if (type === 1 || type === 2) {
+      var lt, dt;
+      if (type === 1) {
+        fixedTrees();
+        lt = litTree; dt = distTree;
+      } else {
+        var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        var order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+        var clen = [], i;
+        for (i = 0; i < 19; i++) clen[i] = 0;
+        for (i = 0; i < hclen; i++) clen[order[i]] = bits(3);
+        var clTree = build(clen, 19);
+        var lens = [], n = 0, sym, prev, rep;
+        while (n < hlit + hdist) {
+          sym = decode(clTree);
+          if (sym < 16) { lens[n++] = sym; continue; }
+          if (sym === 16) {
+            prev = n > 0 ? lens[n - 1] : 0;
+            rep = 3 + bits(2);
+            while (rep--) lens[n++] = prev;
+          } else if (sym === 17) {
+            rep = 3 + bits(3);
+            while (rep--) lens[n++] = 0;
+          } else {
+            rep = 11 + bits(7);
+            while (rep--) lens[n++] = 0;
+          }
+        }
+        lt = build(lens.slice(0, hlit), hlit);
+        dt = build(lens.slice(hlit, hlit + hdist), hdist);
+      }
+      for (;;) {
+        var sym2 = decode(lt);
+        if (sym2 < 256) { grow(1); out[op++] = sym2; continue; }
+        if (sym2 === 256) break;
+        var li = sym2 - 257;
+        if (li >= 29) throw new Error('zip-length');
+        var length = NCV_LBASE[li] + bits(NCV_LEXT[li]);
+        var ds = decode(dt);
+        if (ds >= 30) throw new Error('zip-distance');
+        var dist = NCV_DBASE[ds] + bits(NCV_DEXT[ds]);
+        if (dist > op) throw new Error('zip-distance');
+        grow(length);
+        for (var k = 0; k < length; k++) { out[op] = out[op - dist]; op++; }
+      }
+    } else {
+      throw new Error('zip-block');
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+
+/* ZIP reader ---------------------------------------------------------- */
+function ncvZipList(u8) {
+  var total = u8.length, i;
+  var eocd = -1;
+  var floor = total - 65557;
+  if (floor < 0) floor = 0;
+  for (i = total - 22; i >= floor; i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) return { ok: false, error: 'no-end-record', entries: [], zip64: false, encrypted: 0 };
+  function u16(p) { return u8[p] | (u8[p + 1] << 8); }
+  function u32(p) { return (u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16) | (u8[p + 3] << 24)) >>> 0; }
+  var count = u16(eocd + 10);
+  var cdSize = u32(eocd + 12);
+  var cdOff = u32(eocd + 16);
+  var zip64 = (count === 0xffff || cdSize === 0xffffffff || cdOff === 0xffffffff);
+  if (zip64) return { ok: false, error: 'zip64', entries: [], zip64: true, encrypted: 0 };
+
+  var entries = [], p = cdOff, encrypted = 0, skipped = 0;
+  for (i = 0; i < count; i++) {
+    if (p + 46 > total || u32(p) !== 0x02014b50) { skipped++; break; }
+    var flags = u16(p + 8);
+    var method = u16(p + 10);
+    var csize = u32(p + 20);
+    var size = u32(p + 24);
+    var nlen = u16(p + 28);
+    var elen = u16(p + 30);
+    var clen = u16(p + 32);
+    var loff = u32(p + 42);
+    var name = ncvUtf8Decode(u8, p + 46, nlen);
+    var enc = (flags & 1) === 1;
+    if (enc) encrypted++;
+    entries.push({ name: name, method: method, size: size, csize: csize, offset: loff, encrypted: enc, junk: ncvJunk(name) });
+    p += 46 + nlen + elen + clen;
+  }
+  return { ok: true, error: '', entries: entries, zip64: false, encrypted: encrypted, missing: (count - entries.length - skipped) };
+}
+
+function ncvZipRead(u8, entry) {
+  var p = entry.offset;
+  if (p + 30 > u8.length) return null;
+  if (!(u8[p] === 0x50 && u8[p + 1] === 0x4b && u8[p + 2] === 0x03 && u8[p + 3] === 0x04)) return null;
+  var nlen = u8[p + 26] | (u8[p + 27] << 8);
+  var elen = u8[p + 28] | (u8[p + 29] << 8);
+  var start = p + 30 + nlen + elen;
+  var end = start + entry.csize;
+  if (end > u8.length) return null;
+  var raw = u8.subarray(start, end);
+  if (entry.method === 0) return raw;
+  if (entry.method === 8) {
+    try { return ncvInflateRaw(raw, entry.size); }
+    catch (e) { return null; }
+  }
+  return null;
+}
+
+/* ZIP writer (store only) — used to build the built-in sample ---------- */
+function ncvZipBuild(files) {
+  var chunks = [], central = [], offset = 0, i;
+  function w16(a, p, v) { a[p] = v & 255; a[p + 1] = (v >>> 8) & 255; }
+  function w32(a, p, v) { a[p] = v & 255; a[p + 1] = (v >>> 8) & 255; a[p + 2] = (v >>> 16) & 255; a[p + 3] = (v >>> 24) & 255; }
+  for (i = 0; i < files.length; i++) {
+    var name = ncvUtf8Encode(files[i].name);
+    var data = files[i].data;
+    var crc = ncvCrc32(data);
+    var lh = new Uint8Array(30 + name.length);
+    w32(lh, 0, 0x04034b50);
+    w16(lh, 4, 20); w16(lh, 6, 0x0800); w16(lh, 8, 0);
+    w16(lh, 10, 0); w16(lh, 12, 0x5441);
+    w32(lh, 14, crc); w32(lh, 18, data.length); w32(lh, 22, data.length);
+    w16(lh, 26, name.length); w16(lh, 28, 0);
+    lh.set(name, 30);
+    chunks.push(lh); chunks.push(data);
+
+    var ch = new Uint8Array(46 + name.length);
+    w32(ch, 0, 0x02014b50);
+    w16(ch, 4, 20); w16(ch, 6, 20); w16(ch, 8, 0x0800); w16(ch, 10, 0);
+    w16(ch, 12, 0); w16(ch, 14, 0x5441);
+    w32(ch, 16, crc); w32(ch, 20, data.length); w32(ch, 24, data.length);
+    w16(ch, 28, name.length); w16(ch, 30, 0); w16(ch, 32, 0);
+    w16(ch, 34, 0); w16(ch, 36, 0); w32(ch, 38, 0); w32(ch, 42, offset);
+    ch.set(name, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+  var cdSize = 0;
+  for (i = 0; i < central.length; i++) cdSize += central[i].length;
+  var eocd = new Uint8Array(22);
+  w32(eocd, 0, 0x06054b50);
+  w16(eocd, 4, 0); w16(eocd, 6, 0);
+  w16(eocd, 8, files.length); w16(eocd, 10, files.length);
+  w32(eocd, 12, cdSize); w32(eocd, 16, offset); w16(eocd, 20, 0);
+
+  var out = [], n = 0;
+  for (i = 0; i < chunks.length; i++) { out.push(chunks[i]); n += chunks[i].length; }
+  for (i = 0; i < central.length; i++) { out.push(central[i]); n += central[i].length; }
+  out.push(eocd); n += 22;
+  var all = new Uint8Array(n), at = 0;
+  for (i = 0; i < out.length; i++) { all.set(out[i], at); at += out[i].length; }
+  return all;
+}
+
+/* names and paths ----------------------------------------------------- */
+function ncvJunk(name) {
+  var parts = String(name || '').replace(/\\/g, '/').split('/');
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (part === '__MACOSX' || part === '.DS_Store' || part === 'Thumbs.db' || part.indexOf('._') === 0) return true;
+  }
+  return false;
+}
+function ncvBase(p) {
+  var t = String(p || '').replace(/\\/g, '/');
+  return t.slice(t.lastIndexOf('/') + 1);
+}
+function ncvDir(p) {
+  var t = String(p || '').replace(/\\/g, '/');
+  var i = t.lastIndexOf('/');
+  return i < 0 ? '' : t.slice(0, i);
+}
+function ncvExt(p) {
+  var b = ncvBase(p).toLowerCase();
+  var i = b.lastIndexOf('.');
+  return i <= 0 ? '' : b.slice(i + 1);
+}
+function ncvSplitName(stem) {
+  var text = String(stem == null ? '' : stem).replace(/\s+$/, '');
+  var m = /^(.*?)\s*([0-9a-fA-F]{32})(_all)?$/.exec(text);
+  if (m) {
+    var title = (m[1] || '').replace(/\s+$/, '');
+    return { title: title || 'Untitled', id: m[2].toLowerCase() };
+  }
+  return { title: text || 'Untitled', id: '' };
+}
+/* CSV ---------------------------------------------------------------- */
+function ncvDetectDelimiter(text) {
+  var t = String(text == null ? '' : text);
+  if (t.charCodeAt(0) === 0xfeff) t = t.slice(1);
+  var head = t.split(/\r?\n/)[0] || '';
+  var counts = { ',': 0, ';': 0, '\t': 0 };
+  var q = false, i, ch;
+  for (i = 0; i < head.length; i++) {
+    ch = head.charAt(i);
+    if (ch === '"') {
+      if (q && head.charAt(i + 1) === '"') { i++; continue; }
+      q = !q; continue;
+    }
+    if (q) continue;
+    if (ch === ',' || ch === ';' || ch === '\t') counts[ch]++;
+  }
+  var best = ',', bestN = -1;
+  for (var k in counts) {
+    if (counts[k] > bestN) { bestN = counts[k]; best = k; }
+  }
+  return best;
+}
+
+function ncvParseCsv(text, delim) {
+  var d = delim || ',';
+  var t = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (t.charCodeAt(0) === 0xfeff) t = t.slice(1);
+  var rows = [], row = [], cell = '', q = false, i = 0, errors = [], quotedNewlines = 0, ch;
+  while (i < t.length) {
+    ch = t.charAt(i);
+    if (q) {
+      if (ch === '"') {
+        if (t.charAt(i + 1) === '"') { cell += '"'; i += 2; continue; }
+        q = false; i++; continue;
+      }
+      if (ch === '\n') quotedNewlines++;
+      cell += ch; i++; continue;
+    }
+    if (ch === '"') { q = true; i++; continue; }
+    if (ch === d) { row.push(cell); cell = ''; i++; continue; }
+    if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; continue; }
+    cell += ch; i++;
+  }
+  if (q) errors.push('unclosed-quote');
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return { rows: rows, errors: errors, quotedNewlines: quotedNewlines, delimiter: d };
+}
+
+function ncvDropBlankTail(rows) {
+  var out = rows.slice(0);
+  while (out.length && out[out.length - 1].length === 1 && ncvCell(out[out.length - 1][0]) === '') out.pop();
+  return out;
+}
+
+function ncvCell(v) {
+  return String(v == null ? '' : v).replace(/\u00a0/g, ' ').replace(/^\s+/, '').replace(/\s+$/, '');
+}
+
+function ncvIsNumber(v) {
+  var t = ncvCell(v).replace(/[,\u00a5$\u20ac\u00a3%\s]/g, '');
+  if (!t) return false;
+  return /^[-+]?(\d+(\.\d+)?|\.\d+)$/.test(t);
+}
+
+function ncvNum(v) {
+  var t = ncvCell(v).replace(/[,\u00a5$\u20ac\u00a3%\s]/g, '');
+  var n = Number(t);
+  return isFinite(n) ? n : 0;
+}
+
+function ncvIsDate(v) {
+  var t = ncvCell(v);
+  return /^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}([ T]\d{1,2}:\d{2}(:\d{2})?)?$/.test(t) ||
+         /^\d{4}\u5e74\d{1,2}\u6708\d{1,2}\u65e5$/.test(t);
+}
+
+function ncvDateKey(v) {
+  var t = ncvCell(v);
+  var m = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(t) || /^(\d{4})\u5e74(\d{1,2})\u6708(\d{1,2})\u65e5/.exec(t);
+  if (!m) return t;
+  return m[1] + '-' + (m[2].length < 2 ? '0' + m[2] : m[2]) + '-' + (m[3].length < 2 ? '0' + m[3] : m[3]);
+}
+
+function ncvIsUrl(v) {
+  return /^https?:\/\/\S+$/i.test(ncvCell(v));
+}
+
+function ncvIsEmail(v) {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ncvCell(v));
+}
+
+function ncvTagSplit(v) {
+  var t = ncvCell(v);
+  if (t.indexOf(',') < 0) return null;
+  var parts = t.split(','), out = [], i, p;
+  for (i = 0; i < parts.length; i++) {
+    p = ncvCell(parts[i]);
+    if (!p || p.length > 40) return null;
+    out.push(p);
+  }
+  return out.length > 1 ? out : null;
+}
+
+function ncvColumnType(values) {
+  var n = 0, num = 0, date = 0, url = 0, email = 0, tag = 0, longN = 0, chars = 0, maxLen = 0;
+  var i, v, len;
+  for (i = 0; i < values.length; i++) {
+    v = ncvCell(values[i]);
+    if (!v) continue;
+    n++;
+    len = v.length;
+    chars += len;
+    if (len > maxLen) maxLen = len;
+    if (ncvIsNumber(v)) num++;
+    else if (ncvIsDate(v)) date++;
+    else if (ncvIsUrl(v)) url++;
+    else if (ncvIsEmail(v)) email++;
+    if (ncvTagSplit(v)) tag++;
+    if (len >= 160) longN++;
+  }
+  if (!n) return 'empty';
+  if (tag / n >= 0.6 && n >= 2) return 'tag';
+  if (num / n >= 0.8) return 'number';
+  if (date / n >= 0.8) return 'date';
+  if (url / n >= 0.8) return 'url';
+  if (email / n >= 0.8) return 'email';
+  if (longN / n >= 0.5 || (chars / n >= 140 && maxLen >= 200)) return 'long';
+  return 'text';
+}
+
+function ncvTable(path, text, name) {
+  var delim = ncvDetectDelimiter(text);
+  var parsed = ncvParseCsv(text, delim);
+  var rows = ncvDropBlankTail(parsed.rows);
+  var header = [], data = [], cols = [], i, j, vals;
+  if (rows.length) {
+    for (j = 0; j < rows[0].length; j++) {
+      var h = ncvCell(rows[0][j]);
+      header.push(h || ('Column ' + (j + 1)));
+    }
+    data = rows.slice(1);
+  }
+  var ragged = 0;
+  for (i = 0; i < data.length; i++) {
+    if (data[i].length !== header.length) ragged++;
+  }
+  for (j = 0; j < header.length; j++) {
+    vals = [];
+    for (i = 0; i < data.length; i++) vals.push(data[i][j]);
+    cols.push({ index: j, name: header[j], type: ncvColumnType(vals) });
+  }
+  var split = ncvSplitName(ncvBase(path || '').replace(/\.csv$/i, ''));
+  return {
+    name: name || split.title,
+    title: split.title,
+    id: split.id,
+    path: path || '',
+    delimiter: delim,
+    header: header,
+    rows: data,
+    cols: cols,
+    ragged: ragged,
+    quotedNewlines: parsed.quotedNewlines,
+    errors: parsed.errors
+  };
+}
+
+function ncvRowMatches(row, q) {
+  if (!q) return true;
+  var needle = String(q).toLowerCase(), i;
+  for (i = 0; i < row.length; i++) {
+    if (String(row[i] == null ? '' : row[i]).toLowerCase().indexOf(needle) >= 0) return true;
+  }
+  return false;
+}
+
+function ncvApply(tbl, opt) {
+  opt = opt || {};
+  var q = opt.q || '';
+  var filters = opt.filters || [];
+  var tagFilter = opt.tag || null;
+  var sort = opt.sort || null;
+  var idx = [], i, j, ok, f, cell, parts, hit, row;
+  for (i = 0; i < tbl.rows.length; i++) {
+    row = tbl.rows[i];
+    ok = ncvRowMatches(row, q);
+    if (ok) {
+      for (j = 0; j < filters.length; j++) {
+        f = filters[j];
+        if (f.text === '' || f.text == null) continue;
+        cell = String(row[f.col] == null ? '' : row[f.col]).toLowerCase();
+        if (cell.indexOf(String(f.text).toLowerCase()) < 0) { ok = false; break; }
+      }
+    }
+    if (ok && tagFilter) {
+      parts = ncvTagSplit(row[tagFilter.col]);
+      if (!parts) parts = [ncvCell(row[tagFilter.col])];
+      hit = false;
+      for (j = 0; j < parts.length; j++) {
+        if (parts[j].toLowerCase() === String(tagFilter.value).toLowerCase()) { hit = true; break; }
+      }
+      ok = hit;
+    }
+    if (ok) idx.push(i);
+  }
+  if (sort && sort.col != null && sort.dir) {
+    var col = sort.col, dir = sort.dir === 'desc' ? -1 : 1, type = 'text';
+    for (j = 0; j < tbl.cols.length; j++) {
+      if (tbl.cols[j].index === col) type = tbl.cols[j].type;
+    }
+    idx.sort(function (a, b) {
+      var va = tbl.rows[a][col], vb = tbl.rows[b][col];
+      var ea = ncvCell(va) === '', eb = ncvCell(vb) === '';
+      if (ea && eb) return a - b;
+      if (ea) return 1;
+      if (eb) return -1;
+      var r;
+      if (type === 'number') {
+        r = ncvNum(va) - ncvNum(vb);
+      } else if (type === 'date') {
+        var ka = ncvDateKey(va), kb = ncvDateKey(vb);
+        r = ka < kb ? -1 : (ka > kb ? 1 : 0);
+      } else {
+        var sa = ncvCell(va).toLowerCase(), sb = ncvCell(vb).toLowerCase();
+        r = sa < sb ? -1 : (sa > sb ? 1 : 0);
+      }
+      if (r === 0) return a - b;
+      return r * dir;
+    });
+  }
+  return idx;
+}
+
+function ncvQuote(v) {
+  var t = String(v == null ? '' : v);
+  if (/[",\n\r]/.test(t)) return '"' + t.replace(/"/g, '""') + '"';
+  return t;
+}
+
+function ncvCsvText(header, rows) {
+  var lines = [], i, j, cells;
+  if (header && header.length) {
+    cells = [];
+    for (j = 0; j < header.length; j++) cells.push(ncvQuote(header[j]));
+    lines.push(cells.join(','));
+  }
+  for (i = 0; i < rows.length; i++) {
+    cells = [];
+    for (j = 0; j < rows[i].length; j++) cells.push(ncvQuote(rows[i][j]));
+    lines.push(cells.join(','));
+  }
+  return lines.join('\n') + (lines.length ? '\n' : '');
+}
+
+function ncvJsonText(header, rows) {
+  var out = [], i, j, obj, key;
+  for (i = 0; i < rows.length; i++) {
+    obj = {};
+    for (j = 0; j < header.length; j++) {
+      key = header[j] || ('column' + (j + 1));
+      obj[key] = rows[i][j] == null ? '' : rows[i][j];
+    }
+    out.push(obj);
+  }
+  return JSON.stringify(out, null, 2);
+}
+
+function ncvSampleFiles() {
+  var tasks = [
+    '\u30bf\u30b9\u30af,\u30b9\u30c6\u30fc\u30bf\u30b9,\u62c5\u5f53,\u671f\u9650,\u30bf\u30b0,\u30e1\u30e2',
+    '\u8acb\u6c42\u66f8\u30c6\u30f3\u30d7\u30ec\u30fc\u30c8\u3092\u76f4\u3059,\u9032\u884c\u4e2d,\u81ea\u5206,2026-12-10,"\u7d4c\u7406, \u8acb\u6c42\u66f8","\u5148\u6708\u5206\u306e\u8acb\u6c42\u66f8\u3067\u3001\u7a0e\u629c\u3068\u7a0e\u8fbc\u306e\u5217\u304c\u5165\u308c\u66ff\u308f\u3063\u3066\u3044\u305f\u3002\u6b21\u56de\u306e\u767a\u884c\u524d\u306b\u3001\u5408\u8a08\u884c\u306e\u6570\u5f0f\u30921\u884c\u305a\u3064\u78ba\u304b\u3081\u308b\u3002"',
+    '\u898b\u7a4d\u66f8\u306ePDF\u3092\u307e\u3068\u3081\u308b,\u672a\u7740\u624b,\u81ea\u5206,2026-12-12,"\u55b6\u696d, \u898b\u7a4d",\u5ba2\u5148\u3054\u3068\u306b\u30d5\u30a9\u30eb\u30c0\u3092\u5206\u3051\u308b\u3002\u53e4\u3044\u3082\u306e\u304b\u3089\u9806\u306b\u3002',
+    '\u30d6\u30ed\u30b0\u306e\u4fee\u6b63\u4f9d\u983c\u3092\u8fd4\u4fe1,\u5b8c\u4e86,\u30c1\u30fc\u30e0,2026-12-08,"\u30b3\u30f3\u30c6\u30f3\u30c4",\u4fee\u6b63\u7b87\u6240\u306f3\u3064\u3002\u30a4\u30e1\u30fc\u30b8\u306e\u5dee\u3057\u66ff\u308f\u308a\u3082\u4f9d\u983c\u3055\u308c\u305f\u3002',
+    '\u6765\u6708\u306e\u4e88\u7b97\u3092\u5165\u529b,\u9032\u884c\u4e2d,\u7d4c\u7406,2026-12-20,"\u4e88\u7b97, \u7d4c\u7406","\u56fa\u5b9a\u8cbb\u3068\u5909\u52d5\u8cbb\u3092\u5206\u3051\u3066\u5165\u529b\u3059\u308b\u3002\u53bb\u5e74\u5ea6\u306e\u5b9f\u7e3e\u3068\u6bd4\u3079\u308b\u305f\u3081\u306b\u3001\u6708\u5225\u306e\u30b7\u30fc\u30c8\u3082\u6b8b\u3059\u3002"',
+    '\u30d8\u30eb\u30d7\u30da\u30fc\u30b8\u306eFAQ\u3092\u66f4\u65b0,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-15,"\u30b5\u30dd\u30fc\u30c8, \u30b3\u30f3\u30c6\u30f3\u30c4",\u554f\u3044\u5408\u308f\u305b\u306e\u591a\u3044\u9806\u306b\u4e26\u3079\u76f4\u3059\u3002\u56de\u7b54\u6587\u306f\u30b5\u30dd\u30fc\u30c8\u306e\u30c6\u30f3\u30d7\u30ec\u30fc\u30c8\u3068\u63c3\u3048\u308b\u3002',
+    '\u52d5\u753b\u306e\u53f0\u672c\u3092\u898b\u76f4\u3059,\u5b8c\u4e86,\u81ea\u5206,2026-12-05,"\u52d5\u753b, \u30c6\u30ad\u30b9\u30c8",\u5192\u982d\u306e30\u79d2\u3092\u5207\u308b\u3002\u5b57\u5e55\u3068\u306e\u305a\u308c\u3082\u540c\u6642\u306b\u76f4\u3059\u3002',
+    '\u53d6\u5f15\u5148\u306e\u4f4f\u6240\u3092\u78ba\u8a8d,\u5b8c\u4e86,\u7d4c\u7406,2026-12-03,"\u7d4c\u7406, \u78ba\u8a8d",\u9001\u4ed8\u66f8\u306e\u5b9b\u5148\u3068\u4f4f\u6240\u3092\u7a81\u304d\u5408\u308f\u305b\u308b\u3002',
+    '\u30a2\u30f3\u30b1\u30fc\u30c8\u306e\u96c6\u8a08,\u9032\u884c\u4e2d,\u30c1\u30fc\u30e0,2026-12-18,"\u96c6\u8a08, \u30c7\u30fc\u30bf",\u56de\u7b54\u306f120\u4ef6\u3002\u81ea\u7531\u8a18\u8ff0\u306f\u3044\u304f\u3064\u304b\u306e\u30c6\u30fc\u30de\u306b\u5206\u3051\u3066\u6570\u3048\u308b\u3002',
+    '\u30d0\u30c3\u30af\u30a2\u30c3\u30d7\u3092\u53d6\u308b,\u5b8c\u4e86,\u81ea\u5206,2026-12-01,"\u4f5c\u696d, \u30c7\u30fc\u30bf",\u5916\u4ed8\u3051\u30c7\u30a3\u30b9\u30af\u306b\u4e00\u5ea6\u5199\u3057\u3066\u304b\u3089\u3001\u53e4\u3044\u3082\u306e\u3092\u6d88\u3059\u3002',
+    '\u6761\u4ef6\u4ed8\u304d\u8868\u793a\u306e\u30c6\u30b9\u30c8,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-22,"\u30c6\u30b9\u30c8, \u30c7\u30fc\u30bf","\u30d5\u30a3\u30eb\u30bf\u3067\u7d5e\u308a\u8fbc\u3093\u3060\u5f8c\u306b\u3001\u4e26\u3079\u66ff\u3048\u3068\u691c\u7d22\u304c\u540c\u3058\u7d50\u679c\u3092\u8fd4\u3059\u304b\u78ba\u304b\u3081\u308b\u3002"',
+    '\u30a4\u30d9\u30f3\u30c8\u306e\u5f8c\u62e0,\u5b8c\u4e86,\u81ea\u5206,2026-11-28,"\u30a4\u30d9\u30f3\u30c8, \u30c6\u30ad\u30b9\u30c8",\u53c2\u52a0\u8005\u306b\u793c\u3092\u51fa\u3059\u3002\u5199\u771f\u306f\u4e00\u62ec\u3067\u6e21\u3059\u3002',
+    '\u6b21\u56de\u306e\u8b70\u984c\u3092\u3081\u3082,\u672a\u7740\u624b,\u30c1\u30fc\u30e0,2026-12-24,"\u4f1a\u8b70, \u30e1\u30e2",\u8b70\u984c\u306f3\u3064\u307e\u3067\u3002\u4e0a\u9650\u3092\u6c7a\u3081\u3066\u304b\u3089\u96c6\u3081\u308b\u3002'
+  ].join('\n') + '\n';
+  var books = [
+    'Title,Status,Author,Finished,Tags,Notes',
+    '"The Mom Test",Read,Rob Fitzpatrick,2026-11-02,"startup, interviews","Short, and the questions it suggests are the opposite of a pitch. Use it before the next customer call."',
+    '"Shape Up",Reading,Ryan Singer,,"product, process","The six-week cycle reads well; the part on appetite is the one to bring to planning."',
+    '"Refactoring UI",Read,Adam Wathan,2026-10-14,"design, ui","Spacing and contrast chapters. The before/after examples are the useful part."',
+    '"Effective Engineer",Queued,Edmond Lau,,engineering,"",',
+    '"Database Internals",Reading,Alex Petrov,,"engineering, storage","Read the B-tree chapters first; the LSM part is slower going."',
+    '"Working in Public",Read,Nadia Eghbal,2026-09-30,"writing, community","",',
+    '"The Art of Noticing",Queued,Rob Walker,,attention,"Forty small exercises. Good for a week of mornings."'
+  ].join('\n') + '\n';
+  var notes = [
+    'Date,Page,Body',
+    '2026-12-06,\u9031\u6b21\u30e1\u30e2,"\u4eca\u9031\u306f\u3001\u4f9d\u983c\u306e\u3042\u3063\u305f\u4fee\u6b63\u30923\u4ef6\u3068\u3001\u898b\u7a4d\u66f8\u306e\u4f5c\u6210\u3092\u9032\u3081\u305f\u3002\u4fee\u6b63\u306f\u3069\u308c\u3082\u4e00\u65e5\u4ee5\u5185\u306b\u8fd4\u305b\u305f\u304c\u3001\u898b\u7a4d\u66f8\u306f\u5358\u4fa1\u306e\u78ba\u8a8d\u3067\u4e00\u65e5\u3060\u3051\u6b62\u307e\u3063\u305f\u3002\u6765\u9031\u306f\u5148\u306b\u55b6\u696d\u306e\u4eba\u3068\u8a71\u3059\u3002"',
+    '2026-12-05,\u30d6\u30ed\u30b0\u306e\u4e0b\u66f8\u304d,"\u30c4\u30fc\u30eb\u306e\u4f7f\u3044\u65b9\u3092\u3001\u4f7f\u3046\u4eba\u306e\u8a00\u8449\u3067\u66f8\u304d\u76f4\u3059\u3002\u529f\u80fd\u306e\u4e00\u89a7\u306b\u305b\u305a\u306b\u3001\u3084\u308a\u305f\u3044\u3053\u3068\u306e\u9806\u306b\u4e26\u3079\u308b\u3068\u8aad\u307f\u3084\u3059\u3044\u3002\u898b\u51fa\u3057\u306f\u8cea\u554f\u306e\u5f62\u306b\u3059\u308b\u3002"',
+    '2026-12-03,\u4f1a\u8b70\u306e\u8a18\u9332,"\u8ab2\u984c\u306f\u3001\u4e88\u5b9a\u306e\u78ba\u5b9a\u304c\u9045\u3044\u3053\u3068\u3068\u3001\u78ba\u5b9a\u5f8c\u306e\u5909\u66f4\u304c\u591a\u3044\u3053\u3068\u306e2\u3064\u306b\u5206\u304b\u308c\u305f\u3002\u4e88\u5b9a\u306f\u5047\u62bc\u3055\u3048\u3067\u5148\u306b\u62bc\u3055\u3048\u308b\u904b\u7528\u306b\u3059\u308b\u3002"',
+    '2026-12-01,\u8aad\u66f8\u30e1\u30e2,"\u8aad\u3093\u3060\u3089\u3001\u7ae0\u3054\u3068\u306b\u4e09\u884c\u3067\u307e\u3068\u3081\u308b\u3002\u4f7f\u3048\u305d\u3046\u306a\u6240\u306f\u3001\u5f8c\u3067\u63a2\u305b\u308b\u3088\u3046\u306b\u898b\u51fa\u3057\u3092\u3064\u3051\u308b\u3002"',
+    '2026-11-29,\u4ed5\u4e8b\u306e\u56de\u3057\u65b9,"\u4e00\u5ea6\u306b\u4e8c\u3064\u3092\u9032\u3081\u306a\u3044\u3002\u4eca\u65e5\u306f\u53f0\u672c\u306e\u76f4\u3057\u3060\u3051\u3002\u6b8b\u3063\u305f\u5206\u306f\u660e\u65e5\u306e\u671d\u306b\u56de\u3059\u3002"'
+  ].join('\n') + '\n';
+  return [
+    { name: 'Export-2026-12-06/\u30bf\u30b9\u30af aaaabbbbccccddddeeeeffff00001111.csv', text: tasks },
+    { name: 'Export-2026-12-06/Reading list 22222222222222222222222222222222.csv', text: books },
+    { name: 'Export-2026-12-06/\u30e1\u30e2 33333333333333333333333333333333.csv', text: notes }
+  ];
+}
+
+function ncvSampleZip() {
+  var files = ncvSampleFiles(), out = [], i;
+  for (i = 0; i < files.length; i++) {
+    out.push({ name: files[i].name, data: ncvUtf8Encode(files[i].text) });
+  }
+  return ncvZipBuild(out);
+}
+
+/*==CORE-END==*/
+
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var statusEl = document.getElementById('status');
+  var resultEl = document.getElementById('result');
+  var dsBar = document.getElementById('dsbar');
+  var fileInfo = document.getElementById('fileinfo');
+  var qEl = document.getElementById('q');
+  var countEl = document.getElementById('vcount');
+  var headEl = document.getElementById('vhead');
+  var bodyEl = document.getElementById('vbody');
+  var moreBtn = document.getElementById('more');
+  var allBtn = document.getElementById('all');
+  var exportCsvBtn = document.getElementById('expcsv');
+  var exportJsonBtn = document.getElementById('expjson');
+  var clearBtn = document.getElementById('clear');
+  var sampleBtn = document.getElementById('sample');
+  var chipRow = document.getElementById('chiprow');
+  var tagChip = document.getElementById('tagchip');
+  var tagClear = document.getElementById('tagclear');
+  var nextEl = document.getElementById('nextstep');
+
+  var tables = [];
+  var active = -1;
+  var busy = false;
+  var filterTimer = null;
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function nfmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function state(t) {
+    if (!t.st) {
+      t.st = { q: '', tag: null, sort: null, limit: 100 };
+    }
+    return t.st;
+  }
+  function cur() { return active >= 0 ? tables[active] : null; }
+
+  function renderTabs() {
+    dsBar.innerHTML = '';
+    for (var i = 0; i < tables.length; i++) {
+      var b = el('button', 'dsbtn' + (i === active ? ' on' : ''), null);
+      b.type = 'button';
+      b.setAttribute('data-i', String(i));
+      b.setAttribute('aria-pressed', i === active ? 'true' : 'false');
+      b.appendChild(el('b', null, tables[i].name));
+      b.appendChild(el('small', null, nfmt(tables[i].rows.length) + ' rows \u00b7 ' + tables[i].cols.length + ' cols'));
+      dsBar.appendChild(b);
+    }
+  }
+
+  function renderHead(tbl) {
+    headEl.innerHTML = '';
+    var tr = el('tr', 'hrow');
+    var tr2 = el('tr', 'frow');
+    for (var j = 0; j < tbl.cols.length; j++) {
+      var col = tbl.cols[j];
+      var th = el('th', null, null);
+      var b = el('button', 'sortb', null);
+      b.type = 'button';
+      b.setAttribute('data-col', String(col.index));
+      b.title = col.type;
+      b.appendChild(el('span', 'hn', col.name));
+      b.appendChild(el('span', 'arrow', ''));
+      th.appendChild(b);
+      tr.appendChild(th);
+
+      var th2 = el('th', 'fcell', null);
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'cf';
+      inp.setAttribute('data-col', String(col.index));
+      inp.placeholder = '絞り込む';
+      inp.setAttribute('aria-label', col.name);
+      th2.appendChild(inp);
+      tr2.appendChild(th2);
+    }
+    headEl.appendChild(tr);
+    headEl.appendChild(tr2);
+    updateSortArrows(tbl);
+  }
+
+  function updateSortArrows(tbl) {
+    var st = state(tbl);
+    var btns = headEl.querySelectorAll('button.sortb');
+    for (var i = 0; i < btns.length; i++) {
+      var col = Number(btns[i].getAttribute('data-col'));
+      var a = btns[i].querySelector('.arrow');
+      if (st.sort && st.sort.col === col) {
+        a.textContent = st.sort.dir === 'desc' ? '\u25bc' : '\u25b2';
+      } else {
+        a.textContent = '';
+      }
+    }
+  }
+
+  function cellNode(tbl, col, value) {
+    var td = document.createElement('td');
+    var v = value == null ? '' : String(value);
+    if (!ncvCell(v)) { td.className = 'cell blank'; td.textContent = ''; return td; }
+    if (col.type === 'number') { td.className = 'num'; td.textContent = v; return td; }
+    if (col.type === 'date') {
+      td.className = 'cell';
+      td.appendChild(el('span', 'dv', v));
+      return td;
+    }
+    if (col.type === 'tag') {
+      var parts = ncvTagSplit(v) || [v];
+      td.className = 'cell';
+      var wrap = el('span', 'tags', null);
+      var max = 6;
+      for (var i = 0; i < parts.length; i++) {
+        if (i >= max) { wrap.appendChild(el('span', 'tagmore', '+' + (parts.length - max))); break; }
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tagb';
+        b.textContent = parts[i];
+        b.setAttribute('data-col', String(col.index));
+        b.setAttribute('data-tag', parts[i]);
+        wrap.appendChild(b);
+      }
+      td.appendChild(wrap);
+      return td;
+    }
+    if (col.type === 'url') {
+      td.className = 'cell';
+      var a = document.createElement('a');
+      a.href = v;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'urlc';
+      a.textContent = v;
+      td.appendChild(a);
+      return td;
+    }
+    if (col.type === 'long') {
+      td.className = 'cell long';
+      td.appendChild(el('span', 'txt', v));
+      return td;
+    }
+    td.className = 'cell';
+    td.textContent = v;
+    return td;
+  }
+
+  function currentFilters() {
+    var out = [];
+    var inputs = headEl.querySelectorAll('input.cf');
+    for (var i = 0; i < inputs.length; i++) {
+      var val = inputs[i].value;
+      if (val) out.push({ col: Number(inputs[i].getAttribute('data-col')), text: val });
+    }
+    return out;
+  }
+
+  function filteredIndexes(tbl) {
+    var st = state(tbl);
+    return ncvApply(tbl, { q: st.q, filters: currentFilters(), tag: st.tag, sort: st.sort });
+  }
+
+  function renderBody() {
+    var tbl = cur();
+    if (!tbl) return;
+    var st = state(tbl);
+    var idx = filteredIndexes(tbl);
+    var limit = Math.min(idx.length, st.limit);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < limit; i++) {
+      var row = tbl.rows[idx[i]];
+      var tr = el('tr', null, null);
+      for (var j = 0; j < tbl.cols.length; j++) {
+        tr.appendChild(cellNode(tbl, tbl.cols[j], row[j]));
+      }
+      frag.appendChild(tr);
+    }
+    bodyEl.innerHTML = '';
+    if (!idx.length) {
+      var tr0 = el('tr', null, null);
+      var td0 = el('td', 'nores', null);
+      td0.colSpan = Math.max(1, tbl.cols.length);
+      td0.innerHTML = jp('条件に合う行がありません。検索語や絞り込みを消してみてください。', 'No rows match. Clear the search or the column filters.');
+      tr0.appendChild(td0);
+      bodyEl.appendChild(tr0);
+    } else {
+      bodyEl.appendChild(frag);
+    }
+    countEl.innerHTML = jp(
+      nfmt(limit) + ' / ' + nfmt(idx.length) + ' 行を表示（全 ' + nfmt(tbl.rows.length) + ' 行）',
+      'showing ' + nfmt(limit) + ' of ' + nfmt(idx.length) + ' matching rows (' + nfmt(tbl.rows.length) + ' in all)');
+    moreBtn.hidden = idx.length <= limit;
+    allBtn.hidden = idx.length <= limit;
+    if (st.tag) {
+      chipRow.hidden = false;
+      var cname = '';
+      for (var c = 0; c < tbl.cols.length; c++) if (tbl.cols[c].index === st.tag.col) cname = tbl.cols[c].name;
+      tagChip.innerHTML = jp('タグ：' + esc(st.tag.value) + '（' + esc(cname) + '）', 'tag: ' + esc(st.tag.value) + ' (' + esc(cname) + ')');
+    } else {
+      chipRow.hidden = true;
+    }
+  }
+
+  function show(tbl, i) {
+    active = Number(i);
+    qEl.value = state(tbl).q;
+    renderTabs();
+    renderHead(tbl);
+    renderBody();
+    resultEl.hidden = false;
+    nextEl.hidden = false;
+  }
+
+  function summarize(tbl) {
+    var t = tbl.title;
+    return t + '（' + nfmt(tbl.rows.length) + ' 行 / ' + tbl.cols.length + ' 列）';
+  }
+
+  function loadTables(list, sourceLabel) {
+    if (!list.length) {
+      statusEl.innerHTML = jp('CSVが見つかりませんでした。Notionの「エクスポート」で形式を「Markdown & CSV」にすると、データベースごとにCSVが入ったZIPが落ちてきます。', 'No CSV found. A Notion export with the format set to "Markdown & CSV" gives you a ZIP with one CSV per database.');
+      return;
+    }
+    tables = list;
+    active = 0;
+    resultEl.hidden = false;
+    nextEl.hidden = false;
+    var total = 0, colsMax = 0;
+    for (var i = 0; i < tables.length; i++) {
+      total += tables[i].rows.length;
+      if (tables[i].cols.length > colsMax) colsMax = tables[i].cols.length;
+    }
+    fileInfo.innerHTML = jp(
+      tables.length + 'ファイル・全 ' + nfmt(total) + ' 行（' + esc(sourceLabel) + '）',
+      tables.length + ' files, ' + nfmt(total) + ' rows (' + esc(sourceLabel) + ')');
+    statusEl.innerHTML = jp(
+      '読み込みました。ファイルの中身はこのタブの中だけで開いています。どこにも送っていません。',
+      'Loaded. The files were opened inside this tab only; nothing was sent anywhere.');
+    show(tables[0], 0);
+  }
+
+  function fromCsvFiles(items, done) {
+    var out = [], i = 0, failed = 0;
+    if (!items.length) { done([], failed); return; }
+    function next() {
+      if (i >= items.length) { done(out, failed); return; }
+      var it = items[i++];
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var text = ncvDecodeText(new Uint8Array(reader.result));
+          out.push(ncvTable(it.path, text, it.name));
+        } catch (e) { failed++; }
+        next();
+      };
+      reader.onerror = function () { failed++; next(); };
+      reader.readAsArrayBuffer(it.file);
+    }
+    next();
+  }
+
+  function readZip(file, done) {
+    var reader = new FileReader();
+    reader.onload = function () { done(new Uint8Array(reader.result)); };
+    reader.onerror = function () { done(null); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function loadZip(bytes, label) {
+    var list = ncvZipList(bytes);
+    if (!list.ok) {
+      statusEl.innerHTML = list.error === 'zip64'
+        ? jp('ZIP64形式（4GB超）のZIPには対応していません。ZIPを展開して、中のCSVを直接選んでください。', 'ZIP64 archives (over 4 GB) are not read here. Unzip it and choose the CSVs directly.')
+        : (list.error === 'no-end-record'
+          ? jp('ZIPとして読めませんでした。Notionから落ちてきた.zipをそのまま選んでください。', 'This is not a readable ZIP. Choose the .zip Notion gave you, unopened.')
+          : jp('ZIPを読めませんでした。', 'The ZIP could not be read.'));
+      busy = false;
+      return;
+    }
+    var found = [], failed = 0, i;
+    for (i = 0; i < list.entries.length; i++) {
+      var e = list.entries[i];
+      if (e.name.charAt(e.name.length - 1) === '/') continue;
+      if (ncvJunk(e.name) || ncvExt(e.name) !== 'csv') continue;
+      if (e.encrypted) { failed++; continue; }
+      var data = ncvZipRead(bytes, e);
+      if (!data) { failed++; continue; }
+      try {
+        found.push(ncvTable(e.name, ncvDecodeText(data), null));
+      } catch (err) { failed++; }
+    }
+    if (!found.length) {
+      statusEl.innerHTML = jp('ZIPの中にCSVがありませんでした。Notionの「エクスポート」で「Markdown & CSV」を選んで取り直してください（HTML形式にはCSVが入っていません）。', 'No CSV inside the ZIP. Export again from Notion with "Markdown & CSV"; an HTML export holds no CSVs.');
+      busy = false;
+      return;
+    }
+    loadTables(found, label);
+    if (failed) {
+      statusEl.innerHTML += ' ' + jp(failed + '件のファイルを読めませんでした（暗号化または未対応の圧縮）。', failed + ' files could not be read (encrypted or unsupported compression).');
+    }
+    busy = false;
+  }
+
+  function handleFiles(fileList) {
+    if (busy) return;
+    var files = [], i;
+    for (i = 0; i < fileList.length; i++) files.push(fileList[i]);
+    if (!files.length) return;
+    busy = true;
+    resultEl.hidden = true;
+    nextEl.hidden = true;
+    statusEl.innerHTML = jp('読んでいます…（ファイルはこのタブの中だけ）', 'Reading … (inside this tab only)');
+    setTimeout(function () {
+      var zip = null, csvs = [], other = 0;
+      for (var k = 0; k < files.length; k++) {
+        var f = files[k];
+        if (/\.zip$/i.test(f.name)) { if (!zip) zip = f; else other++; }
+        else if (/\.csv$/i.test(f.name)) csvs.push({ file: f, path: f.name, name: f.name.replace(/\.csv$/i, '') });
+        else other++;
+      }
+      function afterCsv(list, failed) {
+        if (zip) {
+          readZip(zip, function (bytes) {
+            if (!bytes) {
+              statusEl.innerHTML = jp('ZIPを読めませんでした。', 'The ZIP could not be read.');
+              busy = false;
+              return;
+            }
+            loadZip(bytes, zip.name);
+            void list;
+          });
+          return;
+        }
+        if (!list.length) {
+          statusEl.innerHTML = jp('CSVかZIPを選んでください。Notionの「エクスポート」で出たCSV、またはそのZIPです。', 'Choose a CSV or a ZIP — the one Notion gives you when you export.');
+          busy = false;
+          return;
+        }
+        loadTables(list, list.length === 1 ? list[0].name : list.length + ' CSV');
+        if (failed || other) {
+          statusEl.innerHTML += ' ' + jp((failed + other) + '件は読み飛ばしました。', (failed + other) + ' files were skipped.');
+        }
+        busy = false;
+      }
+      fromCsvFiles(csvs, afterCsv);
+    }, 20);
+  }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 0);
+  }
+
+  function exportRows() {
+    var tbl = cur();
+    if (!tbl) return null;
+    var idx = filteredIndexes(tbl), rows = [], i;
+    for (i = 0; i < idx.length; i++) rows.push(tbl.rows[idx[i]]);
+    return { tbl: tbl, rows: rows };
+  }
+
+  function slugName(t) {
+    var s = String(t || 'notion-csv').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-');
+    return s.slice(0, 60) || 'notion-csv';
+  }
+
+  fileEl.addEventListener('change', function () {
+    handleFiles(this.files);
+    this.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    dropEl.addEventListener(evt, function (e) { e.preventDefault(); dropEl.className = 'drop hover'; });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    dropEl.addEventListener(evt, function (e) { e.preventDefault(); dropEl.className = 'drop'; });
+  });
+  dropEl.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+
+  dsBar.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== dsBar && !t.getAttribute('data-i')) t = t.parentNode;
+    if (!t || t === dsBar) return;
+    var i = Number(t.getAttribute('data-i'));
+    if (isNaN(i) || !tables[i]) return;
+    show(tables[i], i);
+  });
+
+  headEl.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== headEl && t.className !== 'sortb') t = t.parentNode;
+    if (!t || t === headEl) return;
+    var tbl = cur();
+    if (!tbl) return;
+    var st = state(tbl);
+    var col = Number(t.getAttribute('data-col'));
+    if (!st.sort || st.sort.col !== col) st.sort = { col: col, dir: 'asc' };
+    else if (st.sort.dir === 'asc') st.sort = { col: col, dir: 'desc' };
+    else st.sort = null;
+    updateSortArrows(tbl);
+    st.limit = 100;
+    renderBody();
+  });
+
+  headEl.addEventListener('input', function (e) {
+    if (!e.target || e.target.className !== 'cf') return;
+    var tbl = cur();
+    if (!tbl) return;
+    state(tbl).limit = 100;
+    if (filterTimer) clearTimeout(filterTimer);
+    filterTimer = setTimeout(renderBody, 120);
+  });
+
+  bodyEl.addEventListener('click', function (e) {
+    var t = e.target;
+    var tagBtn = null, node = t;
+    while (node && node !== bodyEl) {
+      if (node.className === 'tagb') { tagBtn = node; break; }
+      node = node.parentNode;
+    }
+    if (tagBtn) {
+      var tbl = cur();
+      if (!tbl) return;
+      state(tbl).tag = { col: Number(tagBtn.getAttribute('data-col')), value: tagBtn.getAttribute('data-tag') };
+      state(tbl).limit = 100;
+      renderBody();
+      return;
+    }
+    var cell = t;
+    while (cell && cell !== bodyEl && !(cell.className && String(cell.className).indexOf('long') >= 0)) cell = cell.parentNode;
+    if (cell && cell !== bodyEl) {
+      if (String(cell.className).indexOf('open') >= 0) cell.className = 'cell long';
+      else cell.className = 'cell long open';
+    }
+  });
+
+  qEl.addEventListener('input', function () {
+    var tbl = cur();
+    if (!tbl) return;
+    state(tbl).q = qEl.value;
+    state(tbl).limit = 100;
+    if (filterTimer) clearTimeout(filterTimer);
+    filterTimer = setTimeout(renderBody, 120);
+  });
+
+  moreBtn.addEventListener('click', function () {
+    var tbl = cur();
+    if (!tbl) return;
+    state(tbl).limit += 200;
+    renderBody();
+  });
+
+  allBtn.addEventListener('click', function () {
+    var tbl = cur();
+    if (!tbl) return;
+    state(tbl).limit = 1000000;
+    renderBody();
+  });
+
+  tagClear.addEventListener('click', function () {
+    var tbl = cur();
+    if (!tbl) return;
+    state(tbl).tag = null;
+    renderBody();
+  });
+
+  exportCsvBtn.addEventListener('click', function () {
+    var r = exportRows();
+    if (!r) return;
+    download(slugName(r.tbl.title) + '-filtered.csv', '\ufeff' + ncvCsvText(r.tbl.header, r.rows), 'text/csv;charset=utf-8');
+  });
+
+  exportJsonBtn.addEventListener('click', function () {
+    var r = exportRows();
+    if (!r) return;
+    download(slugName(r.tbl.title) + '-filtered.json', ncvJsonText(r.tbl.header, r.rows), 'application/json');
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    if (busy) return;
+    busy = true;
+    statusEl.innerHTML = jp('サンプルを読んでいます…', 'Reading the sample …');
+    setTimeout(function () {
+      loadZip(ncvSampleZip(), 'sample-export.zip');
+      busy = false;
+    }, 20);
+  });
+
+  clearBtn.addEventListener('click', function () {
+    tables = [];
+    active = -1;
+    fileEl.value = '';
+    resultEl.hidden = true;
+    nextEl.hidden = true;
+    statusEl.innerHTML = jp('空にしました。CSVかZIPを選ぶと、この場で読みます。', 'Cleared. Choose a CSV or a ZIP and it is read here.');
+  });
+})();
+
+</script>
+</body>
+</html>
