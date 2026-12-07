@@ -455,7 +455,7 @@
   <div class="wrap">
     <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
     <h1><span class="ja">エクスポートしたCSVを、<br><span class="thin">Notionの表のまま読む。</span></span>
-        <span class="en">The CSVs Notion exported,<br><span class="thin">still readable as tables.</span></span></h1>
+        <span class="en">The CSVs Notion exported, <br><span class="thin">still readable as tables.</span></span></h1>
     <p class="lead"><span class="ja">Notionの「Markdown &amp; CSV」エクスポートから、データベースごとのCSVをそのまま開けます。ZIPを1つ選べば中のCSVを全部読み、タブで切り替え。見出しを押せば並べ替え、列ごとに絞り込み、全列から検索。長い文章は押すと開き、日付は日付のまま、カンマ区切りの複数選択はタグの札として並びます。絞り込んだ行だけをCSVかJSONで書き出せます。ファイルはブラウザの中で読むだけで、どこにも送りません。</span>
         <span class="en">Open the CSVs from a Notion &quot;Markdown &amp; CSV&quot; export, one per database. Choose the ZIP and every CSV inside is read, one tab each: sort by any column, filter a single column, or search across all of them. Long text opens on click, dates stay dates, and comma-separated multi-selects show as tags. Export just the rows you filtered, as CSV or JSON. The files are read inside your browser; nothing is uploaded.</span></p>
     <ul class="chips">
@@ -1515,7 +1515,9 @@ function ncvSampleZip() {
       chipRow.hidden = false;
       var cname = '';
       for (var c = 0; c < tbl.cols.length; c++) if (tbl.cols[c].index === st.tag.col) cname = tbl.cols[c].name;
-      tagChip.innerHTML = jp('タグ：' + esc(st.tag.value) + '（' + esc(cname) + '）', 'tag: ' + esc(st.tag.value) + ' (' + esc(cname) + ')');
+      var label = (cname === 'タグ' || cname === 'Tags' || cname === 'tags') ? '' : '（' + esc(cname) + '）';
+      var labelEn = (cname === 'タグ' || cname === 'Tags' || cname === 'tags') ? '' : ' (' + esc(cname) + ')';
+      tagChip.innerHTML = jp('タグ：' + esc(st.tag.value) + label, 'tag: ' + esc(st.tag.value) + labelEn);
     } else {
       chipRow.hidden = true;
     }
