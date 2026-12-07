@@ -1455,6 +1455,11 @@ function ncvSampleZip() {
       td.appendChild(el('span', 'txt', v));
       return td;
     }
+    if (v.length >= 160) {
+      td.className = 'cell long';
+      td.appendChild(el('span', 'txt', v));
+      return td;
+    }
     td.className = 'cell';
     td.textContent = v;
     return td;
