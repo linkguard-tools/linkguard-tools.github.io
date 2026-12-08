@@ -1928,10 +1928,10 @@
 <section class="principles" id="principles">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow"><span class="ja">ソフトウェア13本に共通していること</span><span class="en">Shared by the thirteen tools</span></p>
+      <p class="eyebrow"><span class="ja">ソフトウェア14本に共通していること</span><span class="en">Shared by the fourteen tools</span></p>
       <h2>
         <span class="ja">同じ設計方針で作っています。</span>
-        <span class="en">One design stance, thirteen times.</span>
+        <span class="en">One design stance, fourteen times.</span>
       </h2>
       <p>
         <span class="ja">機能より先に、失敗したときのことを決めています。取り返しのつかない操作を扱う道具ほど、その順番が大事だからです。</span>
@@ -1997,19 +1997,19 @@
       </div>
 
       <div class="track">
-        <h3><span class="ja">デスクトップアプリ（7本）</span><span class="en">Desktop apps (seven)</span></h3>
-        <p class="track-sub"><span class="ja">ClipDeck・KoeNote・SubStyle・Notion Export Rescue・KotobaProof・JournalSift・Notion Relink Proは、Windows・macOS・Linuxで動くローカルアプリです。</span><span class="en">ClipDeck, KoeNote, SubStyle, Notion Export Rescue, KotobaProof, JournalSift and Notion Relink Pro run locally on Windows, macOS and Linux.</span></p>
+        <h3><span class="ja">デスクトップアプリ（8本）</span><span class="en">Desktop apps (eight)</span></h3>
+        <p class="track-sub"><span class="ja">ClipDeck・KoeNote・SubStyle・Notion Export Rescue・KotobaProof・JournalSift・Notion Relink Pro・QuietCutは、Windows・macOS・Linuxで動くローカルアプリです。</span><span class="en">ClipDeck, KoeNote, SubStyle, Notion Export Rescue, KotobaProof, JournalSift, Notion Relink Pro and QuietCut run locally on Windows, macOS and Linux.</span></p>
         <ol class="steps">
           <li><span class="ja">Python 3.10以上をインストールする（まだの場合）</span><span class="en">Install Python 3.10 or newer, if you don't have it.</span></li>
           <li><span class="ja">ダウンロードしたZIPを展開し、中の起動ファイルを実行する</span><span class="en">Unzip the download and run the launcher inside.</span></li>
-          <li><span class="ja">初回だけ、必要な道具（ClipDeckはyt-dlpとFFmpeg、KoeNoteはFFmpegと音声モデル）を自動で導入する。SubStyleとNotion Export RescueとKotobaProofとJournalSiftとNotion Relink Proは追加パッケージなしでそのまま起動する</span><span class="en">The first run installs what it needs into its own folder (yt-dlp and FFmpeg for ClipDeck; FFmpeg and a speech model for KoeNote). SubStyle, Notion Export Rescue, KotobaProof, JournalSift and Notion Relink Pro need no extra packages.</span></li>
-          <li><span class="ja">ブラウザでアプリの画面が開く。ClipDeckはリンクを貼って「解析」、KoeNoteは音声ファイルをドロップして「文字起こしを開始」、SubStyleはSRTを選んで「プレビュー」→「書き出す」、Notion Export RescueはエクスポートのZIPを選んで「スキャン」→「変換する」、KotobaProofは検査したいファイルを選んで「検査」→「レポートを保存」</span><span class="en">The app opens in your browser: paste a link and press Analyze in ClipDeck, drop an audio file and press Start in KoeNote, pick an SRT and press Preview → Export in SubStyle, pick the export ZIP and press Scan → Convert in Notion Export Rescue, or pick a file and press Check → Save report in KotobaProof.</span></li>
-          <li><span class="ja">書き出し先は初期設定で「ダウンロード/ClipDeck」「ドキュメント/KoeNote」</span><span class="en">Output defaults to Downloads/ClipDeck and Documents/KoeNote.</span></li>
+          <li><span class="ja">初回だけ、必要な道具（ClipDeckはyt-dlpとFFmpeg、KoeNoteはFFmpegと音声モデル）を自動で導入する。SubStyleとNotion Export RescueとKotobaProofとJournalSiftとNotion Relink Proは追加パッケージなしでそのまま起動する（QuietCutはffmpegが必要で、同梱のInstall-Toolsで入る）</span><span class="en">The first run installs what it needs into its own folder (yt-dlp and FFmpeg for ClipDeck; FFmpeg and a speech model for KoeNote). SubStyle, Notion Export Rescue, KotobaProof, JournalSift and Notion Relink Pro need no extra packages; QuietCut needs ffmpeg, which its Install-Tools script installs.</span></li>
+          <li><span class="ja">ブラウザでアプリの画面が開く。ClipDeckはリンクを貼って「解析」、KoeNoteは音声ファイルをドロップして「文字起こしを開始」、SubStyleはSRTを選んで「プレビュー」→「書き出す」、Notion Export RescueはエクスポートのZIPを選んで「スキャン」→「変換する」、KotobaProofは検査したいファイルを選んで「検査」→「レポートを保存」、QuietCutは音声か動画を選んで「無音を検出してプレビュー」→「カットして書き出す」</span><span class="en">The app opens in your browser: paste a link and press Analyze in ClipDeck, drop an audio file and press Start in KoeNote, pick an SRT and press Preview → Export in SubStyle, pick the export ZIP and press Scan → Convert in Notion Export Rescue, or pick a file and press Check → Save report in KotobaProof; in QuietCut, pick the audio or video, Detect and preview, then Cut and write.</span></li>
+          <li><span class="ja">書き出し先は初期設定で「ダウンロード/ClipDeck」「ドキュメント/KoeNote」「ドキュメント/QuietCut」</span><span class="en">Output defaults to Downloads/ClipDeck, Documents/KoeNote and Documents/QuietCut.</span></li>
         </ol>
         <div class="note-box">
           <b><span class="ja">動作環境</span><span class="en">Requirements</span></b><br>
-          <span class="ja">Windows 10/11、macOS 13以降、Linux（SubStyleとNotion Export RescueとKotobaProofとJournalSiftとNotion Relink ProはmacOS 12以降でも動作）。Python 3.10以上。初回の導入と取得のためにインターネット接続。KoeNoteのモデル用に数GBの空き容量（smallで約500MB）。BOOTH版は認証済みでキー入力は不要です（SubStyleとNotion Export RescueとKotobaProofのBOOTH版もキー不要）。</span>
-          <span class="en">Windows 10/11, macOS 13+, Linux (Notion Export Rescue, KotobaProof, JournalSift and Notion Relink Pro also run on macOS 12). Python 3.10+. An internet connection for the first-run installs. A few GB free for the KoeNote model (about 500 MB for small). The BOOTH builds are already activated — no key to type (Notion Export Rescue's and KotobaProof's BOOTH editions need none either; only the Gumroad edition activates with a key).</span>
+          <span class="ja">Windows 10/11、macOS 13以降、Linux（SubStyleとNotion Export RescueとKotobaProofとJournalSiftとNotion Relink ProはmacOS 12以降でも動作。QuietCutはWindows 10/11・macOS 12以降・Linux）。Python 3.10以上。QuietCutはffmpegとffprobeが必要で、Install-Tools（winget / Homebrew）で入ります。初回の導入と取得のためにインターネット接続。KoeNoteのモデル用に数GBの空き容量（smallで約500MB）。BOOTH版は認証済みでキー入力は不要です（SubStyleとNotion Export RescueとKotobaProofのBOOTH版もキー不要）。</span>
+          <span class="en">Windows 10/11, macOS 13+, Linux (Notion Export Rescue, KotobaProof, JournalSift, Notion Relink Pro and QuietCut also run on macOS 12). Python 3.10+. QuietCut needs ffmpeg and ffprobe; its Install-Tools script installs them (winget / Homebrew). An internet connection for the first-run installs. A few GB free for the KoeNote model (about 500 MB for small). The BOOTH builds are already activated — no key to type (Notion Export Rescue's and KotobaProof's BOOTH editions need none either; only the Gumroad edition activates with a key).</span>
         </div>
         <p style="margin-top:14px;font-size:12.8px;color:var(--muted)">
           <span class="ja">Gumroad版はライセンスキーでの認証があります（14日ごとに再確認）。BOOTH版は解除済みです。</span>
@@ -2190,7 +2190,7 @@
     </div>
     <p style="margin-top:16px;font-size:13px;color:var(--muted);max-width:60em">
       <span class="ja">BOOTH版：買い切り・日本語マニュアル付き（拡張はライセンスキー不要、アプリは解除済み、プラグインはキー不要）。Gumroad版：Chrome拡張5本は月額または年額のサブスクで、有料のProライセンスを発行する窓口です。ClipDeck・KoeNote・SubStyle・InvoiceKit・Notion Export Rescue・KotobaProof・JournalSift・Notion Relink Pro・QuietCutは買い切りで、NotionテンプレートのLIFE IS RPGも買い切り（BOOTH ¥980／Gumroad $9・POCKET25で$6.75、日本語4＋英語4の計8テーマ同梱）です。無料で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン）とNotion Clip Pro（月20クリップ）、Notion Export RescueのGumroad版（合計100ページ）、SubStyleのGumroad版（合計100キュー）、KotobaProofのGumroad版（合計500セグメント）、Notion Relink ProのGumroad版（合計100ページ）、QuietCutのGumroad版（3ファイルまたは仕上がり5分）です。動画づくり4点セット（BOOTH ¥11,980 / Gumroad $75）もあります。表示価格は税の扱いがチャネルごとに異なります。最新の価格と条件は各商品ページでご確認ください。</span>
-      <span class="en">BOOTH edition: one payment, Japanese manual (extensions need no key; apps are pre-activated; the plugin needs none either). Gumroad edition: the five extensions are monthly or yearly subscriptions, and Gumroad is where the paid Pro licence is issued; ClipDeck, KoeNote, SubStyle, InvoiceKit, Notion Export Rescue, KotobaProof, JournalSift, Notion Relink Pro and QuietCut are one-time purchases, and so is the Notion template LIFE IS RPG (¥980 on BOOTH, $9 on Gumroad, $6.75 with POCKET25; eight themes, four Japanese and four English). Free to try: the Chrome Web Store editions of Link Guard (50 videos scanned) and Notion Clip Pro (20 clips a month), plus the Gumroad editions of Notion Export Rescue (100 pages in total), SubStyle (100 cues in total) and KotobaProof (500 segments in total) Notion Relink Pro (100 pages in total) and QuietCut (3 files or 5 minutes of finished media). The four-tool video set is ¥11,980 on BOOTH and $75 on Gumroad. Tax treatment differs by channel; check each product page for current prices and terms.</span>
+      <span class="en">BOOTH edition: one payment, Japanese manual (extensions need no key; apps are pre-activated; the plugin needs none either). Gumroad edition: the five extensions are monthly or yearly subscriptions, and Gumroad is where the paid Pro licence is issued; ClipDeck, KoeNote, SubStyle, InvoiceKit, Notion Export Rescue, KotobaProof, JournalSift, Notion Relink Pro and QuietCut are one-time purchases, and so is the Notion template LIFE IS RPG (¥980 on BOOTH, $9 on Gumroad, $6.75 with POCKET25; eight themes, four Japanese and four English). Free to try: the Chrome Web Store editions of Link Guard (50 videos scanned) and Notion Clip Pro (20 clips a month), plus the Gumroad editions of Notion Export Rescue (100 pages in total), SubStyle (100 cues in total) and KotobaProof (500 segments in total), Notion Relink Pro (100 pages in total) and QuietCut (3 files or 5 minutes of finished media). The four-tool video set is ¥11,980 on BOOTH and $75 on Gumroad. Tax treatment differs by channel; check each product page for current prices and terms.</span>
     </p>
   </div>
 </section>
@@ -2206,8 +2206,8 @@
       <details open>
         <summary><span class="ja">買い切り版とGumroad版は何が違いますか？</span><span class="en">What's the difference between the BOOTH and Gumroad editions?</span></summary>
         <p>
-          <span class="ja">中身の機能は同じです。BOOTH版は買い切りで、ライセンスキーが不要、日本語マニュアル付き。Gumroad版は、Chrome拡張5本がサブスクリプション（有料のProライセンスを発行する窓口で、Link Guardは$9/月・$79/年、Notion Clip Proは$6/月・$49/年、CommentScopeは$5/月・$39/年、TweetClean Proは$6/月・$39/年、XVideo Oneは$5/月・$29/年）、ClipDeck・KoeNote・SubStyle・InvoiceKit・Notion Export Rescue・KotobaProofが買い切り（$29 / $49 / $19 / $39 / $29 / $39）、JournalSift（$49・チーム$99）、LIFE IS RPG（$9・POCKET25で$6.75、日英8テーマ同梱）、Notion Relink Pro（$24・POCKET25で$18）です。無料で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン・1回10本の適用）とNotion Clip Pro（月20クリップ）、Notion Export RescueのGumroad版（合計100ページ）、SubStyleのGumroad版（合計100キュー）、KotobaProofのGumroad版（合計500セグメント）、Notion Relink ProのGumroad版（合計100ページ）、QuietCutのGumroad版（3ファイルまたは仕上がり5分）です。</span>
-          <span class="en">The functionality is the same. The BOOTH edition is one payment with no licence key and a Japanese manual. On Gumroad, the five extensions are subscriptions and Gumroad is where the paid Pro licence is issued (Link Guard $9/mo · $79/yr; Notion Clip Pro $6/mo · $49/yr; CommentScope $5/mo · $39/yr; TweetClean Pro $6/mo · $39/yr; XVideo One $5/mo · $29/yr), while ClipDeck, KoeNote, SubStyle, InvoiceKit, Notion Export Rescue and KotobaProof are one-time purchases ($29 / $49 / $19 / $39 / $29 / $39), and JournalSift ($49, team $99), plus the Notion template LIFE IS RPG ($9, or $6.75 with POCKET25; eight themes, Japanese and English). Free to try: the Chrome Web Store editions of Link Guard (50 videos scanned, 10 applied per batch) and Notion Clip Pro (20 clips a month), plus the Gumroad editions of Notion Export Rescue (100 pages), SubStyle (100 cues) and KotobaProof (500 segments).</span>
+          <span class="ja">中身の機能は同じです。BOOTH版は買い切りで、ライセンスキーが不要、日本語マニュアル付き。Gumroad版は、Chrome拡張5本がサブスクリプション（有料のProライセンスを発行する窓口で、Link Guardは$9/月・$79/年、Notion Clip Proは$6/月・$49/年、CommentScopeは$5/月・$39/年、TweetClean Proは$6/月・$39/年、XVideo Oneは$5/月・$29/年）、ClipDeck・KoeNote・SubStyle・InvoiceKit・Notion Export Rescue・KotobaProofが買い切り（$29 / $49 / $19 / $39 / $29 / $39）、JournalSift（$49・チーム$99）、LIFE IS RPG（$9・POCKET25で$6.75、日英8テーマ同梱）、Notion Relink Pro（$24・POCKET25で$18）、QuietCut（$29・POCKET25で$21.75）です。無料で試せるのは、Chrome Web Storeで公開中のLink Guard（50本スキャン・1回10本の適用）とNotion Clip Pro（月20クリップ）、Notion Export RescueのGumroad版（合計100ページ）、SubStyleのGumroad版（合計100キュー）、KotobaProofのGumroad版（合計500セグメント）、Notion Relink ProのGumroad版（合計100ページ）、QuietCutのGumroad版（3ファイルまたは仕上がり5分）です。</span>
+          <span class="en">The functionality is the same. The BOOTH edition is one payment with no licence key and a Japanese manual. On Gumroad, the five extensions are subscriptions and Gumroad is where the paid Pro licence is issued (Link Guard $9/mo · $79/yr; Notion Clip Pro $6/mo · $49/yr; CommentScope $5/mo · $39/yr; TweetClean Pro $6/mo · $39/yr; XVideo One $5/mo · $29/yr), while ClipDeck, KoeNote, SubStyle, InvoiceKit, Notion Export Rescue, KotobaProof, JournalSift, Notion Relink Pro and QuietCut are one-time purchases ($29 / $49 / $19 / $39 / $29 / $39 / $49 / $24 / $29), plus the Notion template LIFE IS RPG ($9, or $6.75 with POCKET25; eight themes, Japanese and English). Free to try: the Chrome Web Store editions of Link Guard (50 videos scanned, 10 applied per batch) and Notion Clip Pro (20 clips a month), plus the Gumroad editions of Notion Export Rescue (100 pages), SubStyle (100 cues) and KotobaProof (500 segments).</span>
         </p>
       </details>
       <details>
@@ -2338,6 +2338,7 @@
           <li><a href="#journalsift">JournalSift</a></li>
           <li><a href="#life-is-rpg">LIFE IS RPG</a></li>
           <li><a href="#notion-relink-pro">Notion Relink Pro</a></li>
+          <li><a href="#quietcut">QuietCut</a></li>
         </ul>
       </div>
       <div>
