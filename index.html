@@ -266,6 +266,22 @@
   }
   .honest.hard-limit b { color: #8a5a12; }
 
+  /* setup video (LIFE IS RPG) */
+  .setup-video { margin: 20px 0 6px; }
+  .vid-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+  .vid-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .vid-meta {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .vid-frame {
+    border: 1px solid var(--line-2); border-radius: 14px; background: #0d0e12;
+    overflow: hidden; line-height: 0;
+    box-shadow: 0 1px 2px rgba(13,14,18,.05), 0 14px 34px rgba(13,14,18,.10);
+  }
+  .vid-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0d0e12; }
+  .vid-note { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
   .buy {
     border: 1px solid var(--line); border-radius: 16px; background: #fcfcfe;
     padding: 18px; display: flex; flex-direction: column; gap: 12px; align-self: start;
@@ -1688,6 +1704,28 @@
               <span class="ja">タスク管理アプリを開いても、すぐ閉じてしまう。目標が散らかって、何のためのタスクか分からなくなる。習慣化に何度も失敗する。続かないのは意志の弱さではなく、進んでいる手応えが見えないからです。『LIFE IS RPG』は、タスクを「クエスト」、習慣を「デイリー」にして、クリアするたびにEXP・ゴールド・SPが貯まる仕組みにしました。レベルとランクが上がり、貯めたゴールドは自分で決めたご褒美と交換できます。</span>
               <span class="en">You open a task app and close it again. Goals scatter until you cannot say what a task is for. A habit breaks for the fifth time. What fails is not willpower but feedback: nothing shows you that you moved. LIFE IS RPG turns tasks into quests and habits into dailies, so clearing one pays EXP, gold and SP. Levels and ranks rise, and the gold buys the rewards you picked yourself.</span>
             </p>
+            <div class="setup-video">
+              <div class="vid-head">
+                <span class="vid-title"><span class="ja">セットアップ動画で見る</span><span class="en">Watch the setup</span></span>
+                <span class="vid-meta"><span class="ja">40秒 ・ 日本語 ・ BGM入り</span><span class="en">40 sec · English · with music</span></span>
+              </div>
+              <div class="vid-frame ja">
+                <video controls playsinline preload="metadata" poster="videos/life-is-rpg-setup-ja-thumb.png" width="1280" height="720">
+                  <source src="videos/life-is-rpg-setup-ja.mp4" type="video/mp4">
+                  お使いのブラウザでは動画を再生できません。
+                </video>
+              </div>
+              <div class="vid-frame en block">
+                <video controls playsinline preload="metadata" poster="videos/life-is-rpg-setup-en-thumb.png" width="1280" height="720">
+                  <source src="videos/life-is-rpg-setup-en.mp4" type="video/mp4">
+                  Your browser cannot play this video.
+                </video>
+              </div>
+              <p class="vid-note">
+                <span class="ja">複製 → 名前とジャンルを書き換え → クエストを1つクリア、の3ステップ。右上の EN / JA を切り替えると、日本語版と英語版の動画が入れ替わります。</span>
+                <span class="en">Three steps: duplicate, rename the player and pick your genres, clear one quest. Switch EN / JA at the top right and the video switches language too.</span>
+              </p>
+            </div>
             <ul class="feats">
               <li><span class="ja"><b>データベースは9つだけ</b>（プレイヤー・ジャンル・ステータス・年間目標・週間目標・クエスト・デイリー・冒険ログ・ご褒美）。数式37本・ボタン7個。20DB超えの海外テンプレを、毎日ひらける9つに絞りました</span><span class="en"><b>Nine databases, no more</b> (player, genre, stats, yearly goal, weekly goal, quest, daily, adventure log, reward) with 37 formulas and seven buttons: a 20-database import cut down to nine you will actually open every day.</span></li>
               <li><span class="ja">クエストは難易度4段階（かんたん／ふつう／むずかしい／ボス）で報酬が変わり、<b>「⚔️ クリア」を1回押すだけ</b>でEXP・ゴールド・SPが冒険ログに記録される。2回押しても二重取りになりません</span><span class="en">Four difficulties (easy, normal, hard, boss) scale the reward. One press of the <b>Complete</b> button records EXP, gold and SP in the adventure log — and a second press cannot double-count.</span></li>
