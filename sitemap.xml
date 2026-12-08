@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://linkguard-tools.github.io/</loc><lastmod>2026-12-04</lastmod><priority>1.0</priority></url>
+  <url><loc>https://linkguard-tools.github.io/</loc><lastmod>2026-12-08</lastmod><priority>1.0</priority></url>
   <url><loc>https://linkguard-tools.github.io/tools/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
   <url><loc>https://linkguard-tools.github.io/tools/image-redactor/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
   <url><loc>https://linkguard-tools.github.io/tools/exif-remover/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
@@ -16,6 +16,6 @@
   <url><loc>https://linkguard-tools.github.io/tools/timestamp-converter/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://linkguard-tools.github.io/tools/notion-export-inspector/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://linkguard-tools.github.io/tools/notion-csv-viewer/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
-  <url><loc>https://linkguard-tools.github.io/privacy.html</loc><lastmod>2026-12-04</lastmod><priority>0.3</priority></url>
-  <url><loc>https://linkguard-tools.github.io/terms.html</loc><lastmod>2026-12-04</lastmod><priority>0.3</priority></url>
+  <url><loc>https://linkguard-tools.github.io/privacy.html</loc><lastmod>2026-12-08</lastmod><priority>0.3</priority></url>
+  <url><loc>https://linkguard-tools.github.io/terms.html</loc><lastmod>2026-12-08</lastmod><priority>0.3</priority></url>
 </urlset>
