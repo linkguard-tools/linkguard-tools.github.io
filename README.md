@@ -28,7 +28,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Notion export inspector](https://linkguard-tools.github.io/tools/notion-export-inspector/) | Find broken links and relations before migrating |
 | [Notion CSV viewer](https://linkguard-tools.github.io/tools/notion-csv-viewer/) | Read and search an exported CSV as a table |
 
-## 15 paid tools (bought once)
+## 16 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -42,6 +42,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [JournalSift](https://linkguard-tools.github.io/#journalsift) — 28 journal-entry tests and audit working papers
 - [Notion Relink Pro](https://linkguard-tools.github.io/#notion-relink-pro) — stable IDs and rebuilt relations for a Notion export
 - [QuietCut](https://linkguard-tools.github.io/#quietcut) — cut silence from audio/video and re-time SRT/VTT subtitles
+- [ArcVault](https://linkguard-tools.github.io/#arcvault) — export Arc's sidebar (spaces, folders, pinned tabs) as bookmark HTML, Markdown, JSON and CSV
 
 **Notion**
 
@@ -63,7 +64,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (15 tools, both languages)
+- `index.html` — the store page (16 tools, both languages)
 - `tools/` — the 15 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
