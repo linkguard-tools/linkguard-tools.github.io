@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcサイドバー・プレビュー＆書き出し — StorableSidebar.jsonをMarkdown・ブックマークHTMLへ（アップロード0） | PocketKit</title>
+<meta name="description" content="2026年12月22日に終わるArcの StorableSidebar.json（またはChrome/EdgeのブックマークJSON、各ブラウザのブックマークHTML）をブラウザで開き、スペース・ピン留めタブ・Today・入れ子フォルダをそのままプレビュー。Markdown・ブックマークHTML・JSONに書き出せます。ファイルはアップロードされません。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/arc-sidebar-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="Arcサイドバー・プレビュー＆書き出し — StorableSidebar.jsonをMarkdown・ブックマークHTMLへ（アップロード0） | PocketKit">
+<meta property="og:description" content="2026年12月22日に終わるArcの StorableSidebar.json（またはChrome/EdgeのブックマークJSON、各ブラウザのブックマークHTML）をブラウザで開き、スペース・ピン留めタブ・Today・入れ子フォルダをそのままプレビュー。Markdown・ブックマークHTML・JSONに書き出せます。ファイルはアップロードされません。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/arc-sidebar-viewer/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/arc-sidebar-viewer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="search"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* arc sidebar viewer */
+  .atree { margin-top: 16px; display: grid; gap: 14px; }
+  .agroup { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 12px 14px 8px; }
+  .ahead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; border-bottom: 1px solid var(--line-2); padding-bottom: 8px; margin-bottom: 8px; }
+  .ahead b { font-size: 15px; letter-spacing: -0.02em; }
+  .aicon { font-size: 17px; line-height: 1; }
+  .acount { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: auto; }
+  .asub { margin: 10px 0 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .alist { display: grid; gap: 2px; }
+  .alist.anest { margin-left: 14px; padding-left: 10px; border-left: 1px solid var(--line-2); }
+  .atab { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 3px 0; }
+  .atab a { font-size: 13.5px; color: #1f4fa8; text-decoration: none; overflow-wrap: anywhere; }
+  .atab a:hover { text-decoration: underline; }
+  .aurl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .afolder { padding: 2px 0; }
+  .afold { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .afold b { font-size: 13.5px; }
+  .mdtext { width: 100%; min-height: 220px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; color: var(--ink-2); background: #fbfbfd; border: 1px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+</style>
+</head>
+<body data-title-en="Arc sidebar viewer & exporter — preview StorableSidebar.json, export Markdown or bookmarks | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">16の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">Arcが終わる前に、<br><span class="thin">サイドバーの中身を見ておく。</span></span>
+        <span class="en">Before Arc goes,<br><span class="thin">see what is in your sidebar.</span></span></h1>
+    <p class="lead"><span class="ja">Arcは2026年12月22日に終わります。Chromeはブックマークを読み込めますが、Arcが持っているのはブックマークではなく <code>StorableSidebar.json</code> という独自のファイルで、どのブラウザもそのままでは読みません。このツールはそのファイルをドロップするだけで、スペース・ピン留めタブ・Today・入れ子のフォルダを構造ごとプレビューし、MarkdownとブックマークHTMLに書き出します。Chrome・EdgeのブックマークJSONや、Safari・FirefoxのブックマークHTMLも同じ画面で開けます。ファイルはこのタブが読むだけで、どこにも送りません。</span>
+        <span class="en">Arc's last day is 22 December 2026. Chrome can import bookmarks, but Arc does not keep bookmarks: it keeps a file called <code>StorableSidebar.json</code> that no browser reads as it is. Drop that file here and this page rebuilds the spaces, pinned tabs, Today tabs and nested folders as a tree, then writes Markdown or a bookmark HTML file. Chrome and Edge bookmark JSON, and the bookmark HTML that Safari and Firefox export, open in the same view. The file is read in this tab and never sent anywhere.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="drop" id="drop">
+  <p><span class="ja"><code>StorableSidebar.json</code> か、ブックマークHTMLをドロップ（1ファイル）</span><span class="en">Drop Arc's <code>StorableSidebar.json</code> or a bookmark HTML file (one at a time)</span></p>
+  <p class="tiny"><span class="ja">ファイルはこのタブが読むだけ。アップロードはしません。</span><span class="en">This tab reads the file; nothing is uploaded.</span></p>
+  <input type="file" id="files" accept=".json,.html,.htm,application/json,text/html">
+</div>
+
+<div class="row" style="margin-top:12px">
+  <button type="button" class="btn btn-primary" id="sample"><span class="ja">サンプルで試す</span><span class="en">Try the sample sidebar</span></button>
+  <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+</div>
+<p class="status" id="status" role="status"><span class="ja">ファイルを選ぶか、サンプルを押すとプレビューします。処理も書き出しも、このタブの中だけです。</span><span class="en">Pick a file or press the sample to preview it. The work and the files stay in this tab.</span></p>
+<p class="tiny" id="fileRow" style="display:none"><span class="ja">読み込み中：</span><span class="en">File: </span><code id="fileName"></code></p>
+
+<div class="stats" id="stats" style="margin-top:14px"></div>
+
+<div class="grid2" style="margin-top:16px">
+  <label class="lbl" for="search"><span class="ja">タイトル・URLで絞り込む</span><span class="en">Filter by title or address</span>
+    <input type="search" id="search" placeholder="figma / github / 記事" autocomplete="off">
+  </label>
+  <label class="lbl" for="area"><span class="ja">表示する範囲</span><span class="en">Show</span>
+    <select id="area">
+      <option value="all">すべて / Everything</option>
+      <option value="pinned">ピン留め / Pinned</option>
+      <option value="today">Today</option>
+      <option value="favorites">お気に入り / Favorites</option>
+    </select>
+  </label>
+</div>
+
+<div class="atree" id="tree"></div>
+
+<div class="row" style="margin-top:14px">
+  <button type="button" class="btn btn-ghost" id="copyMd" disabled><span class="ja">Markdownをコピー</span><span class="en">Copy Markdown</span></button>
+  <button type="button" class="btn btn-ghost" id="saveMd" disabled><span class="ja">Markdownで保存</span><span class="en">Save Markdown</span></button>
+  <button type="button" class="btn btn-ghost" id="saveHtml" disabled><span class="ja">ブックマークHTMLで保存</span><span class="en">Save bookmark HTML</span></button>
+  <button type="button" class="btn btn-ghost" id="saveJson" disabled><span class="ja">JSONで保存</span><span class="en">Save JSON</span></button>
+</div>
+<p class="hint"><span class="ja">ブックマークHTMLはChrome・Edge・Firefox・Vivaldi・Zen・Safariの「ブックマークを読み込む」で、スペースごとのフォルダと入れ子のまま入ります。MarkdownはObsidian・Notionに貼れます。</span><span class="en">The bookmark HTML imports into Chrome, Edge, Firefox, Vivaldi, Zen and Safari with one folder per space and the nesting intact. The Markdown pastes into Obsidian or Notion.</span></p>
+
+<label class="lbl" for="mdOut" style="margin-top:14px"><span class="ja">Markdown（書き出し内容）</span><span class="en">Markdown that will be written</span></label>
+<textarea id="mdOut" class="mdtext" readonly spellcheck="false" placeholder="# Arc sidebar export"></textarea>
+
+<div class="pitch" id="pitch">
+  <div>
+    <b><span class="ja">見る・書き出すはここまで。重複の整理・JSON/CSV・リンク確認まで要るなら ArcVault で。</span><span class="en">Previewing and writing ends here. ArcVault adds duplicate cleanup, JSON/CSV and a link check.</span></b>
+    <span class="sub"><span class="ja">ArcVaultは同じ <code>StorableSidebar.json</code> を読み、重複URLを1か所にまとめて全件レポートし、計測パラメータを除き、JSON・CSV（日時・元URL付き）も一度に書き出します。リンク確認とCLI付き。買い切り（$24・POCKET25で$18 / ¥2,980）。</span><span class="en">ArcVault reads the same <code>StorableSidebar.json</code>, writes a page saved twice only once and lists every duplicate, strips tracking parameters, and adds JSON and CSV (with dates and original URLs) in the same pass, plus a link check and a CLI. One-time ($24, $18 with POCKET25 / ¥2,980).</span></span>
+  </div>
+  <div class="row">
+    <a class="btn btn-primary" href="../../index.html#arcvault"><span class="ja">ArcVault を見る</span><span class="en">See ArcVault</span></a>
+    <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9339929" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH（¥2,980）</span><span class="en">BOOTH · ¥2,980</span></a>
+  </div>
+</div>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">Arcのファイルは、バージョンによって入れ物の形が少しずつ違います。このツールは <code>sidebar.containers</code> の交互リスト・配列・辞書、<code>spaces</code> と <code>items</code> の各形、スペースの <code>newContainerIDs</code>・<code>containerIDs</code>、<code>tab</code>・<code>list</code>・<code>splitView</code>・<code>tabGroup</code>・<code>easel</code> を読みます（ArcVaultと同じ判定）。URLが入っていないタブ、<code>arc://</code> や <code>chrome://</code> などの内部ページは書き出しません。「重複の候補」は計測パラメータを除いて同じとみなした件数で、削除はしません。複数のArcプロフィールが1つのファイルに混ざっている場合、スペースとアイテムを持つ最初の入れ物だけを読みます。壊れたJSONの修復はしません。</span><span class="en">The shape of Arc's file differs between versions. This tool reads <code>sidebar.containers</code> as an alternating list, a plain list or a dictionary; <code>spaces</code> and <code>items</code> in each shape; a space's <code>newContainerIDs</code> and <code>containerIDs</code>; and <code>tab</code>, <code>list</code>, <code>splitView</code>, <code>tabGroup</code> and <code>easel</code> payloads (the same rules as ArcVault). Tabs without a usable URL and internal pages such as <code>arc://</code> and <code>chrome://</code> are not written. \"Duplicate copies\" counts pages that match once tracking parameters are ignored; nothing is removed. If several Arc profiles share one file, only the first container that holds spaces and items is read. Broken JSON is not repaired.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=Arc%E3%81%8C12%E6%9C%8822%E6%97%A5%E3%81%AB%E7%B5%82%E3%82%8F%E3%82%8B%E3%80%82StorableSidebar.json%E3%82%92%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A7%E9%96%8B%E3%81%84%E3%81%A6%E3%80%81%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%83%BB%E3%83%94%E3%83%B3%E7%95%99%E3%82%81%E3%83%BBToday%E3%83%BB%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%81%97%E3%80%81Markdown%E3%81%8B%E3%83%96%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%AFHTML%E3%81%AB%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%9B%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Farc-sidebar-viewer%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Arc%20shuts%20down%20on%2022%20December.%20Open%20StorableSidebar.json%20in%20the%20browser%20to%20preview%20every%20space%2C%20pinned%20tab%2C%20Today%20tab%20and%20folder%2C%20then%20export%20Markdown%20or%20bookmark%20HTML.%20Free%2C%20zero%20uploads%2C%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Farc-sidebar-viewer%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">サイドバーを次のブラウザへ渡すなら、ArcVault で。</span><span class="en">Hand the whole sidebar to the next browser with ArcVault.</span></h2>
+    <p>
+      <span class="ja">この無料ツールは、1つの <code>StorableSidebar.json</code> をプレビューし、Markdown・ブックマークHTML・JSONに書き出します。ArcVault（$24・POCKET25で$18 / ¥2,980）は、その先まで進みます。重複URLを最初の1か所だけ書き出して全件レポートし、<code>utm_*</code> などの計測パラメータを任意で除去、CSV（1行1件・UTF-8 BOM付き）も同時に出力。各URLへのリンク確認（ok / broken / blocked / timeout）と、<code>arcvault inspect</code>・<code>export</code>・<code>demo</code> のCLIも付きます。書き出し先は毎回新しいフォルダで、前の書き出しを上書きしません。Windows・macOS・Linux、Python 3.10以上（pip不要）。1回100件・合計3回まで、キーなしで試せます。</span>
+      <span class="en">This free tool previews one <code>StorableSidebar.json</code> and writes Markdown, bookmark HTML and JSON. ArcVault ($24, $18 with POCKET25 / ¥2,980) goes further: a page saved twice is written once with every duplicate reported, tracking parameters such as <code>utm_*</code> can be removed, and CSV (one row per bookmark, UTF-8 with BOM) comes out in the same pass. It also checks each address (ok / broken / blocked / timeout) and ships <code>arcvault inspect</code>, <code>export</code> and <code>demo</code>. Every export gets a new folder; an earlier one is never overwritten. Windows, macOS or Linux, Python 3.10+ (no pip). The trial writes up to 100 bookmarks per export, 3 exports in total.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/arcvault" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroadで見る（$24）</span><span class="en">See it on Gumroad · $24</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9339929" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH（¥2,980）</span><span class="en">BOOTH · ¥2,980</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">16の道具を見る</span><span class="en">See the sixteen tools</span></a>
+    </div>
+    <small><span class="ja">このツールはサイドバーに保存されたタブだけを読みます。履歴・パスワード・Cookie・拡張機能・保存されていないタブは、Arcのファイルに無いため出せません。他のブラウザへ直接インポートはせず、標準のブックマークHTMLを書き出します。Arcは起動したままで構いません（読み取り専用）。</span><span class="en">This tool reads only the tabs saved to the sidebar. History, passwords, cookies, extensions and tabs that were never saved are not in Arc's file, so they cannot be exported. It does not import into another browser directly; it writes the standard bookmark HTML those browsers import. Arc can stay open; the file is only read.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・追跡パラメータの削除</span><span class="en">strip UTM and tracking</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">描画とNotionブロック数の概算</span><span class="en">render and estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../notion-export-inspector/">
+        <b><span class="ja">Notionエクスポート点検</span><span class="en">Notion export inspector</span></b>
+        <span><span class="ja">移行前のリンク切れ・リレーション</span><span class="en">broken links and relations before migrating</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+      <a class="rellink" href="../exif-remover/">
+        <b><span class="ja">写真の位置情報削除</span><span class="en">EXIF & GPS remover</span></b>
+        <span><span class="ja">撮影場所・機材を消して保存</span><span class="en">strip GPS and camera data</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=Arc%E3%81%8C12%E6%9C%8822%E6%97%A5%E3%81%AB%E7%B5%82%E3%82%8F%E3%82%8B%E3%80%82StorableSidebar.json%E3%82%92%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A7%E9%96%8B%E3%81%84%E3%81%A6%E3%80%81%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%83%BB%E3%83%94%E3%83%B3%E7%95%99%E3%82%81%E3%83%BBToday%E3%83%BB%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%81%97%E3%80%81Markdown%E3%81%8B%E3%83%96%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%AFHTML%E3%81%AB%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%9B%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Farc-sidebar-viewer%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+var AP_MAX_DEPTH = 64;
+var AP_EMOJI = {
+  star: '⭐', book: '📖', bookmark: '🔖', briefcase: '💼', code: '💻',
+  terminal: '⌨️', flash: '⚡', musicalNote: '🎵', music: '🎵',
+  restaurant: '🍽️', planet: '🪐', triangle: '🔺', heart: '❤️',
+  house: '🏠', home: '🏠', graduationcap: '🎓', paintpalette: '🎨',
+  gamecontroller: '🎮', airplane: '✈️', cart: '🛒', folder: '📁',
+  globe: '🌐', leaf: '🌿', moon: '🌙', sun: '☀️', camera: '📷',
+  film: '🎬', newspaper: '📰', chart: '📊'
+};
+var AP_INTERNAL = ['arc:', 'chrome:', 'chrome-extension:', 'chrome-untrusted:', 'about:',
+  'data:', 'javascript:', 'brave:', 'edge:', 'devtools:', 'view-source:', 'arc-'];
+var AP_TRACKING = ['fbclid', 'gclid', 'gclsrc', 'dclid', 'msclkid', 'yclid', 'mc_cid',
+  'mc_eid', 'igshid', 'twclid', 'ttclid', 'si', 'spm', '_ga', '_gl', 'vero_id',
+  'oly_anon_id', 'oly_enc_id'];
+
+function apOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function apIsDict(v) {
+  return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]';
+}
+function apIsList(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+function apTrim(v) { return typeof v === 'string' ? v.replace(/^\s+|\s+$/g, '') : ''; }
+function apKeys(o) { var out = [], k; for (k in o) { if (apOwn(o, k)) out.push(k); } return out; }
+
+/* A Swift dictionary dump alternates key and value; a plain JSON object, a
+   list of objects with ids and a list of containers also turn up. */
+function apPairs(values) {
+  var out = [], keys, i, j, all;
+  if (apIsDict(values)) {
+    keys = apKeys(values);
+    for (i = 0; i < keys.length; i++) out.push([keys[i], values[keys[i]]]);
+    return out;
+  }
+  if (!apIsList(values)) return [];
+  all = values.length > 0;
+  for (j = 0; j < values.length; j++) {
+    if (!apIsDict(values[j]) || !apOwn(values[j], 'id')) { all = false; break; }
+  }
+  if (all) {
+    for (j = 0; j < values.length; j++) out.push([values[j].id, values[j]]);
+    return out;
+  }
+  for (j = 0; j + 1 < values.length; j += 2) out.push([values[j], values[j + 1]]);
+  return out;
+}
+
+function apObjects(values) {
+  var map = {}, pairs = apPairs(values), i, key, value, id;
+  for (i = 0; i < pairs.length; i++) {
+    key = pairs[i][0];
+    value = pairs[i][1];
+    if (!apIsDict(value)) continue;
+    id = (typeof value.id === 'string' && value.id) ? value.id
+      : ((typeof key === 'string' && key) ? key : '');
+    if (id) map[id] = value;
+  }
+  return map;
+}
+
+function apPushUnique(list, item) {
+  var i;
+  for (i = 0; i < list.length; i++) if (list[i] === item) return;
+  list.push(item);
+}
+
+function apContainers(data) {
+  var found = [], containers, i, pairs, c;
+  if (!apIsDict(data) || !apIsDict(data.sidebar)) return found;
+  containers = data.sidebar.containers;
+  if (apIsDict(containers)) {
+    if (!apOwn(containers, 'spaces') && !apOwn(containers, 'items')) return found;
+    found.push(containers);
+    return found;
+  }
+  if (!apIsList(containers)) return found;
+  for (i = 0; i < containers.length; i++) {
+    c = containers[i];
+    if (apIsDict(c) && (apOwn(c, 'spaces') || apOwn(c, 'items'))) apPushUnique(found, c);
+  }
+  pairs = apPairs(containers);
+  for (i = 0; i < pairs.length; i++) {
+    c = pairs[i][1];
+    if (apIsDict(c) && (apOwn(c, 'spaces') || apOwn(c, 'items'))) apPushUnique(found, c);
+  }
+  return found;
+}
+
+function apMarkerKind(marker) {
+  var names = [], i, name;
+  if (apIsDict(marker)) names = apKeys(marker);
+  else if (typeof marker === 'string') names = [marker];
+  for (i = 0; i < names.length; i++) {
+    name = String(names[i]).toLowerCase();
+    if (name === 'pinned') return 'pinned';
+    if (name === 'unpinned' || name === 'today') return 'today';
+    if (name === 'topapps' || name === 'favorites') return 'favorites';
+  }
+  return '';
+}
+
+function apRootIds(space) {
+  var roots = {}, fields = ['newContainerIDs', 'containerIDs', 'topAppsContainerIDs'];
+  var f, pairs, i, kind;
+  for (f = 0; f < fields.length; f++) {
+    if (!apOwn(space, fields[f])) continue;
+    pairs = apPairs(space[fields[f]]);
+    for (i = 0; i < pairs.length; i++) {
+      kind = apMarkerKind(pairs[i][0]);
+      if (kind && typeof pairs[i][1] === 'string' && pairs[i][1] && !apOwn(roots, kind)) {
+        roots[kind] = pairs[i][1];
+      }
+    }
+  }
+  return roots;
+}
+
+/* Nothing is guessed into a URL: Arc's own pages and empty tabs are dropped. */
+function apCleanUrl(value) {
+  var url, lower, i;
+  if (typeof value !== 'string') return '';
+  url = apTrim(value);
+  if (!url) return '';
+  lower = url.toLowerCase();
+  for (i = 0; i < AP_INTERNAL.length; i++) {
+    if (lower.indexOf(AP_INTERNAL[i]) === 0) return '';
+  }
+  if (lower === 'about:blank' || lower === 'chrome://newtab' || lower === 'arc://newtab') return '';
+  if (lower.indexOf('//') !== 0 && !/^[a-z][a-z0-9+.\-]*:/.test(lower)) return '';
+  return url;
+}
+
+function apEmoji(icon) { return AP_EMOJI[icon] || '📁'; }
+
+function apHost(url) {
+  var m = /^[a-z][a-z0-9+.\-]*:\/\/([^\/?#]+)/i.exec(url || ''), host;
+  if (!m) return '';
+  host = m[1].toLowerCase();
+  if (host.indexOf('www.') === 0) host = host.slice(4);
+  return host;
+}
+
+function apTabFromItem(item) {
+  var data = apIsDict(item.data) ? item.data : {};
+  var payload = apIsDict(data.tab) ? data.tab : {};
+  var url = apCleanUrl(payload.savedURL || item.savedURL);
+  var title;
+  if (!url) return null;
+  title = apTrim(item.title);
+  if (!title) title = apTrim(payload.savedTitle);
+  if (!title) title = url;
+  return { type: 'tab', id: String(item.id || ''), title: title, url: url };
+}
+
+function apFolderKind(item) {
+  var data = apIsDict(item.data) ? item.data : {};
+  if (apOwn(data, 'list')) return 'folder';
+  if (apOwn(data, 'splitView')) return 'split';
+  if (apOwn(data, 'easel')) return 'easel';
+  if (apOwn(data, 'tabGroup')) return 'tabgroup';
+  if (apOwn(data, 'arcDocument')) return 'document';
+  if (apOwn(data, 'itemContainer')) return 'container';
+  return '';
+}
+
+function apFolderTitle(kind) {
+  if (kind === 'split') return 'Split view';
+  if (kind === 'easel') return 'Easel';
+  if (kind === 'tabgroup') return 'Tab group';
+  if (kind === 'document') return 'Document';
+  return 'Folder';
+}
+
+function apBuildNodes(rootId, items, order, visited, depth, skipped) {
+  var nodes = [], parent, childIds = [], children = [], i, item, identifier, tab, data, kids, kind, title;
+  if (!rootId || depth > AP_MAX_DEPTH) return nodes;
+  parent = items[rootId];
+  if (apIsDict(parent) && apIsList(parent.childrenIds)) {
+    for (i = 0; i < parent.childrenIds.length; i++) {
+      if (typeof parent.childrenIds[i] === 'string') childIds.push(parent.childrenIds[i]);
+    }
+  }
+  if (childIds.length) {
+    for (i = 0; i < childIds.length; i++) {
+      if (apOwn(items, childIds[i])) children.push(items[childIds[i]]);
+    }
+  } else {
+    for (i = 0; i < order.length; i++) {
+      if (String(order[i].parentID || '') === rootId) children.push(order[i]);
+    }
+  }
+  for (i = 0; i < children.length; i++) {
+    item = children[i];
+    if (!apIsDict(item)) continue;
+    identifier = String(item.id || '');
+    if (!identifier || visited[identifier]) continue;
+    visited[identifier] = 1;
+    tab = apTabFromItem(item);
+    if (tab) { nodes.push(tab); continue; }
+    data = apIsDict(item.data) ? item.data : {};
+    if (apIsDict(data.tab) && skipped) skipped.internal++;
+    kids = apBuildNodes(identifier, items, order, visited, depth + 1, skipped);
+    if (!kids.length) continue;
+    kind = apFolderKind(item) || 'folder';
+    title = apTrim(item.title) || apFolderTitle(kind);
+    nodes.push({ type: 'folder', kind: kind, id: identifier, title: title, children: kids });
+  }
+  return nodes;
+}
+
+function apSpaceItemRoots(spaceId, items, order) {
+  var roots = [], i, item, data, c, related;
+  for (i = 0; i < order.length; i++) {
+    item = order[i];
+    data = apIsDict(item.data) ? item.data : {};
+    c = apIsDict(data.itemContainer) ? data.itemContainer : {};
+    if (String(c.containerType || '').toLowerCase() !== 'spaceitems') continue;
+    related = c.spaceID || c.spaceId || c.space;
+    if (related && String(related) !== String(spaceId)) continue;
+    if (item.id) roots.push(String(item.id));
+  }
+  return roots;
+}
+
+function apFavRoots(container, items, order) {
+  var roots = [], pairs = apPairs(container.topAppsContainerIDs), i, kind, data, c;
+  for (i = 0; i < pairs.length; i++) {
+    kind = apMarkerKind(pairs[i][0]);
+    if (typeof pairs[i][1] === 'string' && pairs[i][1] &&
+        (kind === '' || kind === 'favorites' || apIsDict(pairs[i][0]))) {
+      roots.push(pairs[i][1]);
+    }
+  }
+  if (!roots.length) {
+    for (i = 0; i < order.length; i++) {
+      data = apIsDict(order[i].data) ? order[i].data : {};
+      c = apIsDict(data.itemContainer) ? data.itemContainer : {};
+      if (String(c.containerType || '').toLowerCase() === 'topapps' && order[i].id) {
+        roots.push(String(order[i].id));
+      }
+    }
+  }
+  return roots;
+}
+
+function apParseArc(data, name) {
+  var containers = apContainers(data), container = null, i, c, hasItems, hasSpaces;
+  var items, order = [], keys, j, spaces = [], spacePairs, skipped = { internal: 0 };
+  var key, raw, spaceId, title, custom, iconType, icon, roots, fallback, pinnedRoot, todayRoot;
+  var favorites = [], visited = {}, favRoots, favNodes, f, vault;
+
+  if (!containers.length) return { ok: false, code: 'not-arc' };
+  for (i = 0; i < containers.length; i++) {
+    c = containers[i];
+    hasItems = apIsList(c.items) || apIsDict(c.items);
+    hasSpaces = apIsList(c.spaces) || apIsDict(c.spaces);
+    if (!hasItems || !hasSpaces) continue;
+    if (apPairs(c.spaces).length || apPairs(c.items).length) { container = c; break; }
+    if (!container) container = c;
+  }
+  if (!container) return { ok: false, code: 'not-arc' };
+
+  items = apObjects(container.items);
+  keys = apKeys(items);
+  for (j = 0; j < keys.length; j++) order.push(items[keys[j]]);
+
+  spacePairs = apPairs(container.spaces);
+  for (j = 0; j < spacePairs.length; j++) {
+    key = spacePairs[j][0];
+    raw = spacePairs[j][1];
+    if (!apIsDict(raw)) continue;
+    spaceId = String(raw.id || ((typeof key === 'string') ? key : '') || ('space-' + (spaces.length + 1)));
+    title = apTrim(raw.title) || ('Space ' + (spaces.length + 1));
+    custom = apIsDict(raw.customInfo) ? raw.customInfo : {};
+    iconType = apIsDict(custom.iconType) ? custom.iconType : {};
+    icon = apTrim(iconType.icon) || apTrim(iconType.emoji);
+    roots = apRootIds(raw);
+    fallback = apSpaceItemRoots(spaceId, items, order);
+    pinnedRoot = roots.pinned || (fallback.length ? fallback[0] : '');
+    todayRoot = roots.today || (fallback.length > 1 ? fallback[1] : '');
+    if (!pinnedRoot && !todayRoot && apIsList(raw.childrenIds)) {
+      pinnedRoot = 'space-root-' + spaceId;
+      items[pinnedRoot] = { id: pinnedRoot, childrenIds: raw.childrenIds.slice() };
+      order.push(items[pinnedRoot]);
+    }
+    spaces.push({
+      id: spaceId,
+      title: title,
+      icon: icon,
+      emoji: apEmoji(icon),
+      pinned: pinnedRoot ? apBuildNodes(pinnedRoot, items, order, {}, 0, skipped) : [],
+      today: todayRoot ? apBuildNodes(todayRoot, items, order, {}, 0, skipped) : []
+    });
+  }
+
+  favRoots = apFavRoots(container, items, order);
+  for (j = 0; j < favRoots.length; j++) {
+    favNodes = apBuildNodes(favRoots[j], items, order, visited, 0, skipped);
+    for (f = 0; f < favNodes.length; f++) favorites.push(favNodes[f]);
+  }
+
+  vault = {
+    kind: 'arc',
+    source: String(name || ''),
+    spaces: spaces,
+    favorites: favorites,
+    skipped: skipped.internal
+  };
+  if (!apStats(vault).bookmarks) return { ok: false, code: 'empty' };
+  return { ok: true, vault: vault };
+}
+
+function apChromeNodes(children, depth, skipped) {
+  var nodes = [], i, child, url, kids;
+  if (!apIsList(children) || depth > AP_MAX_DEPTH) return nodes;
+  for (i = 0; i < children.length; i++) {
+    child = children[i];
+    if (!apIsDict(child)) continue;
+    if (child.type === 'url') {
+      url = apCleanUrl(child.url);
+      if (!url) { if (skipped) skipped.internal++; continue; }
+      nodes.push({ type: 'tab', id: String(child.id || ''), title: apTrim(child.name) || url, url: url });
+    } else if (child.type === 'folder' || apIsList(child.children)) {
+      kids = apChromeNodes(child.children, depth + 1, skipped);
+      if (!kids.length) continue;
+      nodes.push({
+        type: 'folder', kind: 'folder', id: String(child.id || ''),
+        title: apTrim(child.name) || 'Folder', children: kids
+      });
+    }
+  }
+  return nodes;
+}
+
+function apParseChrome(data, name) {
+  var roots, labels = { bookmark_bar: 'Bookmarks bar', other: 'Other bookmarks', synced: 'Mobile bookmarks' };
+  var keys = ['bookmark_bar', 'other', 'synced'], spaces = [], skipped = { internal: 0 }, i, node, children, vault;
+  if (!apIsDict(data) || !apIsDict(data.roots)) return { ok: false, code: 'not-json' };
+  roots = data.roots;
+  for (i = 0; i < keys.length; i++) {
+    node = roots[keys[i]];
+    if (!apIsDict(node)) continue;
+    children = apChromeNodes(node.children, 0, skipped);
+    if (!children.length) continue;
+    spaces.push({
+      id: keys[i],
+      title: apTrim(node.name) || labels[keys[i]],
+      icon: 'bookmark',
+      emoji: '🔖',
+      pinned: children,
+      today: []
+    });
+  }
+  if (!spaces.length) return { ok: false, code: 'empty' };
+  vault = { kind: 'chrome', source: String(name || ''), spaces: spaces, favorites: [], skipped: skipped.internal };
+  if (!apStats(vault).bookmarks) return { ok: false, code: 'empty' };
+  return { ok: true, vault: vault };
+}
+
+function apDecodeEntities(text) {
+  return String(text)
+    .replace(/&#x([0-9a-fA-F]+);/g, function (m, h) {
+      var n = parseInt(h, 16);
+      return isFinite(n) ? String.fromCharCode(n) : m;
+    })
+    .replace(/&#(\d+);/g, function (m, d) {
+      var n = parseInt(d, 10);
+      return isFinite(n) ? String.fromCharCode(n) : m;
+    })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+}
+
+function apAttr(attrs, name) {
+  var re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/g, m, value;
+  while ((m = re.exec(attrs))) {
+    if (m[1].toLowerCase() === String(name).toLowerCase()) {
+      value = (m[3] !== undefined) ? m[3] : ((m[4] !== undefined) ? m[4] : m[5]);
+      return apDecodeEntities(value || '');
+    }
+  }
+  return '';
+}
+
+/* Any browser's bookmark HTML (Netscape format): H3 opens a folder, the DL
+   after it holds its children. */
+function apParseBookmarkHtml(text, name) {
+  var cleaned = String(text).replace(/<!--[\s\S]*?-->/g, '');
+  var re = /<\s*(\/?)\s*(h1|h3|a|dl)\b([^>]*)>([\s\S]*?)(?=<\s*\/?\s*(?:h1|h3|a|dl)\b|$)/gi;
+  var rootChildren = [], stack = [rootChildren], pending = null, docTitle = '', skipped = { internal: 0 };
+  var links = 0, m, closing, tag, attrs, inner, folder, href, url, title, spaces, vault;
+
+  while ((m = re.exec(cleaned))) {
+    closing = m[1] === '/';
+    tag = String(m[2]).toLowerCase();
+    attrs = m[3] || '';
+    inner = m[4] || '';
+    if (tag === 'dl') {
+      if (closing) {
+        if (stack.length > 1) stack.pop();
+        pending = null;
+      } else if (pending) {
+        stack.push(pending.children);
+        pending = null;
+      } else {
+        stack.push(stack[stack.length - 1]);
+      }
+      continue;
+    }
+    if (tag === 'h1') {
+      if (!closing && !docTitle) docTitle = apTrim(apDecodeEntities(inner));
+      continue;
+    }
+    if (tag === 'h3') {
+      if (closing) continue;
+      folder = {
+        type: 'folder', kind: 'folder', id: '',
+        title: apTrim(apDecodeEntities(inner)) || 'Folder', children: []
+      };
+      stack[stack.length - 1].push(folder);
+      pending = folder;
+      continue;
+    }
+    if (tag === 'a' && !closing) {
+      href = apAttr(attrs, 'href');
+      url = apCleanUrl(href);
+      if (!url) { skipped.internal++; continue; }
+      title = apTrim(apDecodeEntities(inner)) || url;
+      stack[stack.length - 1].push({ type: 'tab', id: '', title: title, url: url });
+      links++;
+      pending = null;
+    }
+  }
+  if (!links) return { ok: false, code: 'empty' };
+  spaces = [{
+    id: 'bookmarks',
+    title: docTitle || 'Bookmarks',
+    icon: 'bookmark',
+    emoji: '🔖',
+    pinned: rootChildren,
+    today: []
+  }];
+  vault = { kind: 'html', source: String(name || ''), spaces: spaces, favorites: [], skipped: skipped.internal };
+  if (!apStats(vault).bookmarks) return { ok: false, code: 'empty' };
+  return { ok: true, vault: vault };
+}
+
+function apDetect(text) {
+  var body = String(text || '').replace(/^\uFEFF/, '').replace(/^\s+/, ''), data;
+  if (!body) return 'empty';
+  if (body.charAt(0) === '<') return 'html';
+  try {
+    data = JSON.parse(body);
+  } catch (e) {
+    return 'text';
+  }
+  if (apIsDict(data) && apIsDict(data.sidebar) && apOwn(data.sidebar, 'containers')) return 'arc';
+  if (apIsDict(data) && apIsDict(data.roots)) return 'chrome';
+  return 'json';
+}
+
+function apParseText(text, name) {
+  var kind = apDetect(text);
+  var raw = String(text || '').replace(/^\uFEFF/, ''), data;
+  if (kind === 'empty') return { ok: false, code: 'empty' };
+  if (kind === 'html') return apParseBookmarkHtml(text, name);
+  if (kind === 'arc' || kind === 'chrome') {
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return { ok: false, code: 'not-json' };
+    }
+    return (kind === 'arc') ? apParseArc(data, name) : apParseChrome(data, name);
+  }
+  return { ok: false, code: 'not-json' };
+}
+
+function apWalk(nodes, visit) {
+  var i;
+  for (i = 0; i < nodes.length; i++) {
+    visit(nodes[i]);
+    if (nodes[i].type === 'folder') apWalk(nodes[i].children, visit);
+  }
+}
+
+function apQueryPairs(q) {
+  var s = (q.charAt(0) === '?') ? q.slice(1) : q, out = [], parts, i, eq;
+  if (!s) return out;
+  parts = s.split('&');
+  for (i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    eq = parts[i].indexOf('=');
+    out.push(eq < 0 ? [parts[i], ''] : [parts[i].slice(0, eq), parts[i].slice(eq + 1)]);
+  }
+  return out;
+}
+
+function apIsTracking(key) {
+  var k = apTrim(key).toLowerCase(), i;
+  if (k.indexOf('utm_') === 0) return true;
+  for (i = 0; i < AP_TRACKING.length; i++) if (k === AP_TRACKING[i]) return true;
+  return false;
+}
+
+function apCleanQuery(q) {
+  var pairs = apQueryPairs(q), kept = [], parts = [], i, a, b;
+  for (i = 0; i < pairs.length; i++) if (!apIsTracking(pairs[i][0])) kept.push(pairs[i]);
+  kept.sort(function (a, b) { return (a[0] < b[0]) ? -1 : ((a[0] > b[0]) ? 1 : 0); });
+  for (i = 0; i < kept.length; i++) {
+    parts.push(kept[i][1] === '' ? kept[i][0] : kept[i][0] + '=' + kept[i][1]);
+  }
+  return parts.join('&');
+}
+
+/* A comparison key for duplicate counting: http and https, a trailing slash
+   and marketing parameters do not make two bookmarks different. */
+function apNormalizeUrl(url) {
+  var s = apTrim(url);
+  var m = /^([a-zA-Z][a-zA-Z0-9+.\-]*):\/\/([^\/?#]*)([^?#]*)(\?[^#]*)?/i.exec(s);
+  var scheme, host, path, query;
+  if (!m) return s.toLowerCase();
+  scheme = m[1].toLowerCase();
+  if (scheme === 'http') scheme = 'https';
+  host = m[2].toLowerCase();
+  path = m[3] || '/';
+  if (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.replace(/\/+$/g, '');
+  query = apCleanQuery(m[4] || '');
+  return scheme + '://' + host + path + (query ? '?' + query : '');
+}
+
+function apStats(vault) {
+  var stats = {
+    spaces: vault.spaces.length, pinned: 0, today: 0, favorites: 0,
+    folders: 0, bookmarks: 0, duplicates: 0, duplicateGroups: 0, unique: 0, depth: 0
+  };
+  var seen = {}, i, k, dup = 0, groups = 0;
+
+  function count(nodes, area, depth) {
+    var j, n, key;
+    if (depth > stats.depth) stats.depth = depth;
+    for (j = 0; j < nodes.length; j++) {
+      n = nodes[j];
+      if (n.type === 'folder') { stats.folders++; count(n.children, area, depth + 1); continue; }
+      stats.bookmarks++;
+      if (area === 'pinned') stats.pinned++;
+      if (area === 'today') stats.today++;
+      if (area === 'favorites') stats.favorites++;
+      key = apNormalizeUrl(n.url);
+      if (!seen[key]) seen[key] = 0;
+      seen[key]++;
+    }
+  }
+
+  for (i = 0; i < vault.spaces.length; i++) {
+    count(vault.spaces[i].pinned, 'pinned', 1);
+    count(vault.spaces[i].today, 'today', 1);
+  }
+  count(vault.favorites, 'favorites', 1);
+  for (k in seen) {
+    if (apOwn(seen, k) && seen[k] > 1) { groups++; dup += seen[k] - 1; }
+  }
+  stats.duplicates = dup;
+  stats.duplicateGroups = groups;
+  stats.unique = stats.bookmarks - dup;
+  return stats;
+}
+
+function apSpaceCounts(space) {
+  var out = { pinned: 0, today: 0, folders: 0 };
+  function count(nodes, area) {
+    var j;
+    for (j = 0; j < nodes.length; j++) {
+      if (nodes[j].type === 'folder') { out.folders++; count(nodes[j].children, area); continue; }
+      out[area]++;
+    }
+  }
+  count(space.pinned, 'pinned');
+  count(space.today, 'today');
+  return out;
+}
+
+function apCountTabs(nodes) {
+  var total = 0;
+  apWalk(nodes, function (n) { if (n.type === 'tab') total++; });
+  return total;
+}
+
+function apFilterNodes(nodes, query) {
+  var q = apTrim(query).toLowerCase(), out = [], i, n, kids;
+  if (!q) return nodes;
+  for (i = 0; i < nodes.length; i++) {
+    n = nodes[i];
+    if (n.type === 'tab') {
+      if (String(n.title).toLowerCase().indexOf(q) >= 0 || String(n.url).toLowerCase().indexOf(q) >= 0) {
+        out.push(n);
+      }
+    } else {
+      kids = apFilterNodes(n.children, q);
+      if (kids.length || String(n.title).toLowerCase().indexOf(q) >= 0) {
+        out.push({ type: 'folder', kind: n.kind, id: n.id, title: n.title, children: kids });
+      }
+    }
+  }
+  return out;
+}
+
+function apMdEscape(text) {
+  return String(text).replace(/([\[\]`*_\\])/g, '\\$1');
+}
+
+function apMdLines(nodes, depth, out) {
+  var indent = '', i, n;
+  for (i = 0; i < depth; i++) indent += '  ';
+  for (i = 0; i < nodes.length; i++) {
+    n = nodes[i];
+    if (n.type === 'tab') {
+      out.push(indent + '- [' + apMdEscape(n.title) + '](' + String(n.url).replace(/\(/g, '%28').replace(/\)/g, '%29') + ')');
+    } else {
+      out.push(indent + '- **' + apMdEscape(n.title) + '**');
+      apMdLines(n.children, depth + 1, out);
+    }
+  }
+}
+
+function apToMarkdown(vault) {
+  var out = ['# ' + (vault.kind === 'arc' ? 'Arc sidebar export' : 'Bookmarks export'), ''];
+  var i, space;
+  if (vault.source) out.push('Source: ' + vault.source, '');
+  for (i = 0; i < vault.spaces.length; i++) {
+    space = vault.spaces[i];
+    out.push('## ' + space.emoji + ' ' + space.title, '');
+    if (space.pinned.length) {
+      out.push('### Pinned', '');
+      apMdLines(space.pinned, 0, out);
+      out.push('');
+    }
+    if (space.today.length) {
+      out.push('### Today', '');
+      apMdLines(space.today, 0, out);
+      out.push('');
+    }
+  }
+  if (vault.favorites.length) {
+    out.push('## 🔖 Favorites', '');
+    apMdLines(vault.favorites, 0, out);
+    out.push('');
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '') + '\n';
+}
+
+function apHtmlEscape(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function apHtmlLines(nodes, indent, out) {
+  var pad = '', i, n;
+  for (i = 0; i < indent; i++) pad += '    ';
+  for (i = 0; i < nodes.length; i++) {
+    n = nodes[i];
+    if (n.type === 'tab') {
+      out.push(pad + '<DT><A HREF="' + apHtmlEscape(n.url) + '">' + apHtmlEscape(n.title) + '</A>');
+    } else {
+      out.push(pad + '<DT><H3>' + apHtmlEscape(n.title) + '</H3>');
+      out.push(pad + '<DL><p>');
+      apHtmlLines(n.children, indent + 1, out);
+      out.push(pad + '</DL><p>');
+    }
+  }
+}
+
+function apToBookmarksHtml(vault) {
+  var out = [
+    '<!DOCTYPE NETSCAPE-Bookmark-file-1>',
+    '<!-- This is an automatically generated file. Do not edit. -->',
+    '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+    '<TITLE>Bookmarks</TITLE>',
+    '<H1>Bookmarks</H1>',
+    '<DL><p>'
+  ];
+  var i, space;
+  for (i = 0; i < vault.spaces.length; i++) {
+    space = vault.spaces[i];
+    if (!space.pinned.length && !space.today.length) continue;
+    out.push('    <DT><H3>' + apHtmlEscape(space.title) + '</H3>');
+    out.push('    <DL><p>');
+    if (space.pinned.length) {
+      out.push('        <DT><H3>Pinned</H3>');
+      out.push('        <DL><p>');
+      apHtmlLines(space.pinned, 3, out);
+      out.push('        </DL><p>');
+    }
+    if (space.today.length) {
+      out.push('        <DT><H3>Today</H3>');
+      out.push('        <DL><p>');
+      apHtmlLines(space.today, 3, out);
+      out.push('        </DL><p>');
+    }
+    out.push('    </DL><p>');
+  }
+  if (vault.favorites.length) {
+    out.push('    <DT><H3>Favorites</H3>');
+    out.push('    <DL><p>');
+    apHtmlLines(vault.favorites, 2, out);
+    out.push('    </DL><p>');
+  }
+  out.push('</DL><p>');
+  return out.join('\n') + '\n';
+}
+
+function apToJson(vault) {
+  return JSON.stringify({
+    kind: vault.kind,
+    source: vault.source,
+    spaces: vault.spaces,
+    favorites: vault.favorites
+  }, null, 2) + '\n';
+}
+
+/* A made-up Arc sidebar in the same shape Arc writes, so the tool can be
+   tried without opening Arc. Every title and URL here is invented. */
+function apSampleSidebar() {
+  var items = [];
+  function add(obj) { items.push(obj.id, obj); }
+  function tab(id, title, url, parent) {
+    add({ id: id, title: title, parentID: parent, data: { tab: { savedURL: url, savedTitle: title } } });
+  }
+  function folder(id, title, parent, children) {
+    add({ id: id, title: title, parentID: parent, childrenIds: children, data: { list: {} } });
+  }
+  function split(id, title, parent, children) {
+    add({ id: id, title: title, parentID: parent, childrenIds: children, data: { splitView: {} } });
+  }
+  function root(id, children, spaceId) {
+    add({ id: id, childrenIds: children, data: { itemContainer: { containerType: 'spaceitems', spaceID: spaceId } } });
+  }
+  function favRoot(id, children) {
+    add({ id: id, childrenIds: children, data: { itemContainer: { containerType: 'topapps' } } });
+  }
+
+  favRoot('favs', ['fav-arc', 'fav-mdn', 'fav-hn']);
+  tab('fav-arc', 'Arc — the browser', 'https://arc.net/', 'favs');
+  tab('fav-mdn', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/', 'favs');
+  tab('fav-hn', 'Hacker News', 'https://news.ycombinator.com/', 'favs');
+
+  root('personal-pin', ['fld-daily', 'tab-arc-help', 'tab-settings'], 'space-personal');
+  folder('fld-daily', 'Daily', 'personal-pin', ['tab-mail', 'tab-calendar', 'tab-hn-personal']);
+  tab('tab-mail', 'Gmail', 'https://mail.google.com/', 'fld-daily');
+  tab('tab-calendar', 'Google Calendar', 'https://calendar.google.com/', 'fld-daily');
+  tab('tab-hn-personal', 'Hacker News', 'https://news.ycombinator.com/?utm_source=arc&utm_medium=sidebar', 'fld-daily');
+  tab('tab-arc-help', 'Arc help centre', 'https://resources.arc.net/hc/en-us', 'personal-pin');
+  tab('tab-settings', 'Arc settings', 'arc://settings', 'personal-pin');
+
+  root('personal-today', ['tab-verge'], 'space-personal');
+  tab('tab-verge', 'The Verge', 'https://www.theverge.com/', 'personal-today');
+
+  root('work-pin', ['fld-clients', 'split-review', 'tab-linear'], 'space-work');
+  folder('fld-clients', 'Clients', 'work-pin', ['fld-acme']);
+  folder('fld-acme', 'Acme', 'fld-clients', ['tab-figma', 'tab-brief']);
+  tab('tab-figma', 'Acme dashboard — Figma', 'https://www.figma.com/file/acme-dashboard', 'fld-acme');
+  tab('tab-brief', 'Acme brief', 'https://docs.google.com/document/d/acme-brief', 'fld-acme');
+  split('split-review', 'Review', 'work-pin', ['tab-pr', 'tab-preview']);
+  tab('tab-pr', 'Pull request #412', 'https://github.com/example-studio/site/pull/412', 'split-review');
+  tab('tab-preview', 'Preview build', 'https://preview.example-studio.com/', 'split-review');
+  tab('tab-linear', 'Linear — Engineering', 'https://linear.app/example/team/ENG/active', 'work-pin');
+
+  root('reading-pin', ['tab-css', 'tab-mdn'], 'space-reading');
+  tab('tab-css', 'A complete guide to CSS grid', 'https://css-tricks.com/snippets/css/complete-guide-grid/', 'reading-pin');
+  tab('tab-mdn', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/', 'reading-pin');
+  root('reading-today', ['tab-pocket'], 'space-reading');
+  tab('tab-pocket', 'Pocket saves', 'https://getpocket.com/saves', 'reading-today');
+
+  return { sidebar: { containers: [
+    { global: {} },
+    {
+      topAppsContainerIDs: [{ _0: { default: {} } }, 'favs'],
+      spaces: [
+        'space-personal',
+        {
+          id: 'space-personal', title: 'Personal',
+          newContainerIDs: [{ pinned: {} }, 'personal-pin', { unpinned: {} }, 'personal-today'],
+          customInfo: { iconType: { icon: 'star' } }
+        },
+        'space-work',
+        {
+          id: 'space-work', title: 'Work',
+          newContainerIDs: [{ pinned: {} }, 'work-pin'],
+          customInfo: { iconType: { icon: 'briefcase' } }
+        },
+        'space-reading',
+        {
+          id: 'space-reading', title: 'Reading',
+          newContainerIDs: [{ pinned: {} }, 'reading-pin', { unpinned: {} }, 'reading-today'],
+          customInfo: { iconType: { icon: 'book' } }
+        }
+      ],
+      items: items
+    }
+  ] } };
+}
+/*==CORE-END==*/
+
+
+/* ------------------------------------------------------------------- ui */
+(function () {
+  var state = { vault: null, name: '', filter: '', md: '', html: '', json: '' };
+  var dropEl = document.getElementById('drop');
+  var fileEl = document.getElementById('files');
+  var sampleEl = document.getElementById('sample');
+  var clearEl = document.getElementById('clear');
+  var statusEl = document.getElementById('status');
+  var statsEl = document.getElementById('stats');
+  var searchEl = document.getElementById('search');
+  var areaEl = document.getElementById('area');
+  var treeEl = document.getElementById('tree');
+  var mdEl = document.getElementById('mdOut');
+  var copyEl = document.getElementById('copyMd');
+  var saveMdEl = document.getElementById('saveMd');
+  var saveHtmlEl = document.getElementById('saveHtml');
+  var saveJsonEl = document.getElementById('saveJson');
+  var fileRow = document.getElementById('fileRow');
+  var fileNameEl = document.getElementById('fileName');
+
+  function jp(ja, en) { return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>'; }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(n) { return Number(n || 0).toLocaleString(); }
+
+  var MESSAGES = {
+    empty: [jp('ファイルが空でした。', 'That file is empty.')],
+    'not-arc': [jp('Arcのサイドバーでも、ブックマークHTMLでもないようです。',
+      'This does not look like Arc\'s sidebar JSON or a bookmark HTML file.')],
+    'not-json': [jp('JSONとして読めませんでした。Arcの <code>StorableSidebar.json</code> か、ブックマークHTMLを選んでください。',
+      'That JSON could not be read. Pick Arc\'s <code>StorableSidebar.json</code> or a bookmark HTML file.')],
+    'read-error': [jp('ファイルを読み込めませんでした。もう一度選んでください。',
+      'The file could not be read. Please choose it again.')]
+  };
+
+  function setStatus(html) { statusEl.innerHTML = html; }
+  function clearStatus() { setStatus(''); }
+
+  function fail(code) {
+    var msg = MESSAGES[code] || MESSAGES['not-arc'];
+    setStatus('<b>' + jp('読み込めませんでした', 'Could not read it') + '</b> ' + msg[0]);
+    resetView();
+  }
+
+  function resetView() {
+    state.vault = null;
+    statsEl.innerHTML = '';
+    treeEl.innerHTML = '';
+    mdEl.value = '';
+    fileRow.style.display = 'none';
+    setButtons(false);
+  }
+
+  function setButtons(on) {
+    copyEl.disabled = !on;
+    saveMdEl.disabled = !on;
+    saveHtmlEl.disabled = !on;
+    saveJsonEl.disabled = !on;
+  }
+
+  function baseName() {
+    var name = state.name || 'arc-sidebar';
+    return name.replace(/\.[a-z0-9]+$/i, '').replace(/[^\w.-]+/g, '-').slice(0, 60) || 'arc-sidebar';
+  }
+
+  function loadText(text, name) {
+    var result = apParseText(text, name);
+    if (!result.ok) { fail(result.code); return; }
+    state.vault = result.vault;
+    state.name = name || '';
+    fileNameEl.textContent = name || '';
+    fileRow.style.display = name ? 'flex' : 'none';
+    state.md = apToMarkdown(result.vault);
+    state.html = apToBookmarksHtml(result.vault);
+    state.json = apToJson(result.vault);
+    mdEl.value = state.md;
+    setButtons(true);
+    render();
+    var s = apStats(result.vault);
+    setStatus('<b>' + jp('読み込みました', 'Loaded') + '</b> ' +
+      jp(num(s.spaces) + 'スペース・' + num(s.bookmarks) + '件のブックマーク・' + num(s.folders) + 'フォルダ。',
+        num(s.spaces) + ' spaces, ' + num(s.bookmarks) + ' bookmarks, ' + num(s.folders) + ' folders.') +
+      (result.vault.skipped ? ' ' + jp('arc:// など' + num(result.vault.skipped) + '件の内部ページは除外しました。',
+        'Internal pages skipped: ' + num(result.vault.skipped) + ' (arc:// and the like).') : ''));
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    setStatus(jp('読み込んでいます…', 'Reading the file…'));
+    var reader = new FileReader();
+    reader.onload = function () { loadText(String(reader.result || ''), file.name); };
+    reader.onerror = function () { fail('read-error'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function card(value, ja, en) {
+    return '<div class="stat"><b>' + num(value) + '</b><span>' + jp(ja, en) + '</span></div>';
+  }
+
+  function render() {
+    var v = state.vault;
+    if (!v) return;
+    var s = apStats(v);
+    statsEl.innerHTML =
+      card(s.spaces, 'スペース', 'spaces') +
+      card(s.bookmarks, 'ブックマーク', 'bookmarks') +
+      card(s.pinned, 'ピン留め', 'pinned') +
+      card(s.today, 'Today', 'today') +
+      card(s.folders, 'フォルダ', 'folders') +
+      card(s.favorites, 'お気に入り', 'favorites') +
+      card(s.duplicates, '重複の候補', 'duplicate copies');
+    treeEl.innerHTML = treeHtml(v);
+    mdEl.value = state.md;
+  }
+
+  function listHtml(nodes, depth) {
+    var out = ['<ul class="alist' + (depth ? ' anest' : '') + '">'], i, n;
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      if (n.type === 'tab') {
+        out.push('<li class="atab"><a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(n.title) + '</a><span class="aurl">' + esc(apHost(n.url) || n.url) + '</span></li>');
+      } else {
+        out.push('<li class="afolder"><span class="afold"><b>' + esc(n.title) + '</b>' +
+          (n.kind && n.kind !== 'folder' ? '<i class="pill info">' + esc(n.kind) + '</i>' : '') +
+          '</span>' + listHtml(n.children, depth + 1) + '</li>');
+      }
+    }
+    out.push('</ul>');
+    return out.join('');
+  }
+
+  function treeHtml(v) {
+    var q = state.filter, area = areaEl.value, out = [], i, space, pinned, today, counts, favs, total = 0;
+    for (i = 0; i < v.spaces.length; i++) {
+      space = v.spaces[i];
+      pinned = (area === 'today' || area === 'favorites') ? [] : apFilterNodes(space.pinned, q);
+      today = (area === 'pinned' || area === 'favorites') ? [] : apFilterNodes(space.today, q);
+      if (!pinned.length && !today.length) continue;
+      counts = apSpaceCounts(space);
+      total++;
+      out.push('<section class="agroup">');
+      out.push('<div class="ahead"><span class="aicon">' + space.emoji + '</span><b>' + esc(space.title) + '</b>' +
+        '<span class="acount">' + num(counts.pinned) + ' ' + jp('ピン留め', 'pinned') + ' · ' +
+        num(counts.today) + ' Today · ' + num(counts.folders) + ' ' +
+        jp('フォルダ', counts.folders === 1 ? 'folder' : 'folders') + '</span></div>');
+      if (pinned.length) {
+        out.push('<p class="asub">' + jp('ピン留め', 'Pinned') + '</p>' + listHtml(pinned, 0));
+      }
+      if (today.length) {
+        out.push('<p class="asub">Today</p>' + listHtml(today, 0));
+      }
+      out.push('</section>');
+    }
+    if (area === 'all' || area === 'favorites') {
+      favs = apFilterNodes(v.favorites, q);
+      if (favs.length) {
+        total++;
+        out.push('<section class="agroup"><div class="ahead"><span class="aicon">🔖</span><b>' +
+          jp('お気に入り', 'Favorites') + '</b><span class="acount">' + num(apCountTabs(favs)) + '</span></div>' +
+          listHtml(favs, 0) + '</section>');
+      }
+    }
+    if (!total) out.push('<p class="hint">' + jp('条件に合うブックマークがありません。', 'Nothing matches that filter.') + '</p>');
+    return out.join('');
+  }
+
+  function download(name, text, type) {
+    try {
+      var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+      var url = (window.URL || window.webkitURL).createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { (window.URL || window.webkitURL).revokeObjectURL(url); }, 3000);
+      setStatus(jp('書き出しました：', 'Saved: ') + esc(name));
+    } catch (e) {
+      copyText(text);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', 'readonly');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done(); else setStatus(jp('コピーできませんでした。下の欄から選んでコピーしてください。',
+      'Copying was blocked. Select the text below and copy it.'));
+  }
+
+  function copyText(text) {
+    var done = function () { setStatus(jp('Markdownをコピーしました。', 'Markdown copied.')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  fileEl.addEventListener('change', function () {
+    if (this.files && this.files.length) readFile(this.files[0]);
+  });
+
+  ['dragenter', 'dragover'].forEach(function (name) {
+    dropEl.addEventListener(name, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropEl.classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (name) {
+    dropEl.addEventListener(name, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropEl.classList.remove('over');
+    });
+  });
+  dropEl.addEventListener('drop', function (e) {
+    var files = (e.dataTransfer && e.dataTransfer.files) ? e.dataTransfer.files : null;
+    if (files && files.length) readFile(files[0]);
+  });
+  dropEl.addEventListener('click', function (e) {
+    if (e.target !== fileEl) fileEl.click();
+  });
+
+  sampleEl.addEventListener('click', function () {
+    loadText(JSON.stringify(apSampleSidebar()), 'sample-StorableSidebar.json');
+  });
+
+  clearEl.addEventListener('click', function () {
+    fileEl.value = '';
+    state.filter = '';
+    searchEl.value = '';
+    areaEl.value = 'all';
+    resetView();
+    setStatus(jp('ファイルを選ぶか、サンプルを押すとプレビューします。処理も書き出しも、このタブの中だけです。',
+      'Pick a file or press the sample to preview it. The work and the files stay in this tab.'));
+  });
+
+  searchEl.addEventListener('input', function () {
+    state.filter = this.value;
+    render();
+  });
+  areaEl.addEventListener('change', function () { render(); });
+
+  copyEl.addEventListener('click', function () { if (state.md) copyText(state.md); });
+  saveMdEl.addEventListener('click', function () {
+    if (state.md) download(baseName() + '-arc-sidebar.md', state.md, 'text/markdown;charset=utf-8');
+  });
+  saveHtmlEl.addEventListener('click', function () {
+    if (state.html) download(baseName() + '-bookmarks.html', state.html, 'text/html;charset=utf-8');
+  });
+  saveJsonEl.addEventListener('click', function () {
+    if (state.json) download(baseName() + '-arc-sidebar.json', state.json, 'application/json;charset=utf-8');
+  });
+})();
+
+</script>
+</body>
+</html>
