@@ -3,15 +3,16 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **15 free browser tools:** https://linkguard-tools.github.io/tools/
+- **16 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 15 free browser tools (nothing uploaded)
+## 16 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
 | Tool | What it does |
 |---|---|
+| [Arc sidebar viewer](https://linkguard-tools.github.io/tools/arc-sidebar-viewer/) | Preview Arc's `StorableSidebar.json` (or Chrome bookmark JSON / any bookmark HTML) and export Markdown, bookmark HTML or JSON |
 | [Screenshot redactor](https://linkguard-tools.github.io/tools/image-redactor/) | Hide names, avatars and amounts, then save PNG/JPEG |
 | [EXIF & GPS remover](https://linkguard-tools.github.io/tools/exif-remover/) | Show the location and camera data, save a copy without it |
 | [PII & secret scanner](https://linkguard-tools.github.io/tools/pii-scanner/) | Spot emails, cards, My Numbers and API keys in JSON or CSV |
@@ -64,8 +65,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (16 tools, both languages)
-- `tools/` — the 15 free browser tools and their index
+- `index.html` — the store page (16 paid tools and 16 free tools, both languages)
+- `tools/` — the 16 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
