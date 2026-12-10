@@ -45,6 +45,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [QuietCut](https://linkguard-tools.github.io/#quietcut) — cut silence from audio/video and re-time SRT/VTT subtitles
 - [ArcVault](https://linkguard-tools.github.io/#arcvault) — export Arc's sidebar (spaces, folders, pinned tabs) as bookmark HTML, Markdown, JSON and CSV
 - [ClientPane](https://linkguard-tools.github.io/#clientpane) — turn a Notion export into one client portal HTML file (no guest seat)
+
 **Notion**
 
 - [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS, 9 databases, 37 formulas, 8 themes (EN + JA), no AI
