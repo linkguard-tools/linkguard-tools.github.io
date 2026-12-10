@@ -1444,6 +1444,7 @@ function apSampleSidebar() {
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function num(n) { return Number(n || 0).toLocaleString(); }
+  function pl(n, one, many) { return Number(n) === 1 ? one : many; }
 
   var MESSAGES = {
     empty: [jp('ファイルが空でした。', 'That file is empty.')],
@@ -1501,7 +1502,9 @@ function apSampleSidebar() {
     var s = apStats(result.vault);
     setStatus('<b>' + jp('読み込みました', 'Loaded') + '</b> ' +
       jp(num(s.spaces) + 'スペース・' + num(s.bookmarks) + '件のブックマーク・' + num(s.folders) + 'フォルダ。',
-        num(s.spaces) + ' spaces, ' + num(s.bookmarks) + ' bookmarks, ' + num(s.folders) + ' folders.') +
+        num(s.spaces) + ' ' + pl(s.spaces, 'space', 'spaces') + ', ' + num(s.bookmarks) + ' ' +
+        pl(s.bookmarks, 'bookmark', 'bookmarks') + ', ' + num(s.folders) + ' ' +
+        pl(s.folders, 'folder', 'folders') + '.') +
       (result.vault.skipped ? ' ' + jp('arc:// など' + num(result.vault.skipped) + '件の内部ページは除外しました。',
         'Internal pages skipped: ' + num(result.vault.skipped) + ' (arc:// and the like).') : ''));
   }
