@@ -503,7 +503,7 @@
       <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
       <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
     </p>
-    <p class="toolnote"><span class="ja">ラウドネスは、K特性（38 Hzのハイパスと1.5 kHz付近+4 dBのハイシェルフ）をかけた信号を400ミリ秒のブロック（100ミリ秒ずつ重ねる）に分け、絶対ゲート（-70 LUFS）と相対ゲート（-10 LU）で測っています。値はブラウザ内の概算で、認定計測器の値とは0.1〜0.5 LU程度ずれることがあります。True Peakは4倍の補間による推定で、実際のインターサンプルピークとはわずかに差が出ます。マルチチャンネル（3ch以上）はすべて同じ重みで計算しています。MP3/M4Aのエンコード前の値ではありません。動画の音声トラックが読めない形式（一部のMOV/HEVCなど）は、ブラウザが解析できずエラーになります。</span><span class="en">Loudness is measured on a K-weighted signal (a 38 Hz high-pass and a +4 dB high shelf around 1.5 kHz) split into 400 ms blocks overlapping every 100 ms, with an absolute gate at -70 LUFS and a relative gate at -10 LU. The figure is an approximation inside the browser and can differ from a certified meter by 0.1–0.5 LU. True peak is estimated with 4× interpolation and can differ slightly from the real inter-sample peak. Every channel gets the same weight, including 3+ channel files. This is the loudness of the decoded file, not of a pre-encode master. If the browser cannot decode the audio track (some MOV/HEVC files), the analysis stops with an error.</span></p>
+    <p class="toolnote"><span class="ja">ラウドネスは、K特性（38 Hzのハイパスと1.5 kHz付近+4 dBのハイシェルフ）をかけた信号を400ミリ秒のブロック（100ミリ秒ずつ重ねる）に分け、絶対ゲート（-70 LUFS）と相対ゲート（-10 LU）で測っています。値はブラウザ内の概算で、認定計測器の値とは0.1〜0.5 LU程度ずれることがあります。True Peakは4倍の補間による推定で、実際のインターサンプルピークとはわずかに差が出ます。マルチチャンネル（3ch以上）はすべて同じ重みで計算しています。MP3/M4Aのエンコード前の値ではありません。サンプルレートは、ファイルのヘッダーから読めた場合は本来の値、読めない形式ではデコード後の値（多くは48 kHz）です。動画の音声トラックが読めない形式（一部のMOV/HEVCなど）は、ブラウザが解析できずエラーになります。</span><span class="en">Loudness is measured on a K-weighted signal (a 38 Hz high-pass and a +4 dB high shelf around 1.5 kHz) split into 400 ms blocks overlapping every 100 ms, with an absolute gate at -70 LUFS and a relative gate at -10 LU. The figure is an approximation inside the browser and can differ from a certified meter by 0.1–0.5 LU. True peak is estimated with 4× interpolation and can differ slightly from the real inter-sample peak. Every channel gets the same weight, including 3+ channel files. This is the loudness of the decoded file, not of a pre-encode master. The sample rate is the file's own when the header could be read, and the decoded rate (usually 48 kHz) otherwise. If the browser cannot decode the audio track (some MOV/HEVC files), the analysis stops with an error.</span></p>
     <div class="share">
   <div class="share-inner">
     <div class="share-brand">
@@ -662,6 +662,10 @@ function lcRound(x, n) {
 function lcSigned(x) {
   var s = (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
   return (x > 0.05 ? '+' : '') + s;
+}
+
+function lcDbText(x) {
+  return (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
 }
 
 /* RBJ cookbook biquad. The K-weighting of BS.1770 is a 38 Hz high-pass
@@ -863,8 +867,17 @@ function lcFileInfo(u8) {
     }
   }
   var idx = -1, i;
-  for (i = 4; i < Math.min(u8.length - 4, 4096); i++) {
+  var win = 4 * 1024 * 1024;
+  var stop = Math.min(u8.length - 4, win);
+  for (i = 4; i < stop; i++) {
     if (u8[i] === 0x6D && u8[i + 1] === 0x70 && u8[i + 2] === 0x34 && u8[i + 3] === 0x61) { idx = i; break; }
+  }
+  if (idx < 0 && u8.length > win + 8) {
+    /* Without faststart the moov atom sits at the end of the file. */
+    var from = Math.max(4, u8.length - win);
+    for (i = from; i < u8.length - 4; i++) {
+      if (u8[i] === 0x6D && u8[i + 1] === 0x70 && u8[i + 2] === 0x34 && u8[i + 3] === 0x61) { idx = i; break; }
+    }
   }
   if (idx > 0 && idx + 31 < u8.length) {
     info.channels = lcU16le(u8, idx + 20);
@@ -939,9 +952,9 @@ function lcReport(result, meta) {
   lines.push('Duration: ' + lcFmtTime(result.duration));
   lines.push('Format: ' + result.channels + ' ch / ' + (result.sampleRate ? result.sampleRate.toLocaleString() : '?') + ' Hz');
   lines.push('Integrated loudness: ' + (result.lufs == null ? 'n/a' : lcRound(result.lufs, 1).toFixed(1) + ' LUFS') + ' (estimate)');
-  lines.push('Sample peak: ' + result.peakDb.toFixed(1) + ' dBFS');
-  lines.push('True peak (4x estimate): ' + result.truePeakDb.toFixed(1) + ' dBTP');
-  lines.push('Crest factor: ' + result.crest.toFixed(1) + ' dB');
+  lines.push('Sample peak: ' + lcDbText(result.peakDb) + ' dBFS');
+  lines.push('True peak (4x estimate): ' + lcDbText(result.truePeakDb) + ' dBTP');
+  lines.push('Crest factor: ' + lcDbText(result.crest) + ' dB');
   lines.push('Clipping: ' + result.clipRuns + ' runs (' + lcRound(result.clipSeconds, 2).toFixed(2) + ' s)');
   lines.push('');
   lines.push('# target             diff');
@@ -1055,10 +1068,10 @@ function lcReport(result, meta) {
     var clipTone = r.clipRuns ? 'bad' : 'ok';
     var crestTone = r.crest < 6 ? 'warn' : '';
     statsEl.innerHTML = [
-      stat(r.truePeakDb.toFixed(1) + ' dBTP', 'True Peak（推定）', 'True peak (est.)', tpTone),
-      stat(r.peakDb.toFixed(1) + ' dBFS', '最大サンプルピーク', 'Sample peak', r.peakDb > -0.1 ? 'bad' : ''),
-      stat(r.crest.toFixed(1) + ' dB', 'クレストファクター', 'Crest factor', crestTone),
-      stat(String(r.clipRuns) + (r.clipRuns ? '（' + lcRound(r.clipSeconds, 2).toFixed(2) + 's）' : ''), 'クリッピング箇所', 'Clipping runs', clipTone),
+      stat(lcDbText(r.truePeakDb) + ' dBTP', 'True Peak（推定）', 'True peak (est.)', tpTone),
+      stat(lcDbText(r.peakDb) + ' dBFS', '最大サンプルピーク', 'Sample peak', r.peakDb > -0.1 ? 'bad' : ''),
+      stat(lcDbText(r.crest) + ' dB', 'クレストファクター', 'Crest factor', crestTone),
+      stat(String(r.clipRuns) + (r.clipRuns ? jp('（' + lcRound(r.clipSeconds, 2).toFixed(2) + 's）', ' (' + lcRound(r.clipSeconds, 2).toFixed(2) + ' s)') : ''), 'クリッピング箇所', 'Clipping runs', clipTone),
       stat(lcFmtTime(r.duration), '再生時間', 'Duration'),
       stat((r.channels || 0) + ' ch / ' + (r.sampleRate ? r.sampleRate.toLocaleString() : '?') + ' Hz', 'チャンネル・サンプルレート', 'Channels & sample rate', '', true)
     ].join('');
@@ -1109,15 +1122,15 @@ function lcReport(result, meta) {
       flags.push(['warn', jp('ラウドネスを測れませんでした。無音に近いか、短すぎるファイルの可能性があります。', 'Loudness could not be measured. The file may be close to silence or too short.')]);
     }
     if (r.truePeakDb > -1) {
-      flags.push(['bad', jp('True Peak が <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>。配信先の上限（-1 dBTP）を超えているため、エンコードで歪むことがあります。', 'True peak is <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>, above the usual -1 dBTP ceiling; encoding may distort.')]);
+      flags.push(['bad', jp('True Peak が <b>' + lcDbText(r.truePeakDb) + ' dBTP</b>。配信先の上限（-1 dBTP）を超えているため、エンコードで歪むことがあります。', 'True peak is <b>' + lcDbText(r.truePeakDb) + ' dBTP</b>, above the usual -1 dBTP ceiling; encoding may distort.')]);
     } else {
-      flags.push(['ok', jp('True Peak は <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b> で、-1 dBTP の上限内です。', 'True peak is <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>, inside the -1 dBTP ceiling.')]);
+      flags.push(['ok', jp('True Peak は <b>' + lcDbText(r.truePeakDb) + ' dBTP</b> で、-1 dBTP の上限内です。', 'True peak is <b>' + lcDbText(r.truePeakDb) + ' dBTP</b>, inside the -1 dBTP ceiling.')]);
     }
     if (r.clipRuns) {
       flags.push(['bad', jp('<b>' + r.clipRuns + ' 箇所</b>（合計 ' + lcRound(r.clipSeconds, 2).toFixed(2) + ' 秒）で 0 dBFS に張り付いています。録り直すか、少し下げて書き出すのが安全です。', '<b>' + r.clipRuns + ' run(s)</b> hitting 0 dBFS (' + lcRound(r.clipSeconds, 2).toFixed(2) + ' s in total). Re-record or export a little lower.')]);
     }
     if (r.crest < 6) {
-      flags.push(['warn', jp('クレストファクターが <b>' + r.crest.toFixed(1) + ' dB</b> と低めです。圧縮・リミッターが強くかかっていて、ダイナミクスが少ない音です。', 'Crest factor is low at <b>' + r.crest.toFixed(1) + ' dB</b>; heavy compression leaves little dynamics.')]);
+      flags.push(['warn', jp('クレストファクターが <b>' + lcDbText(r.crest) + ' dB</b> と低めです。圧縮・リミッターが強くかかっていて、ダイナミクスが少ない音です。', 'Crest factor is low at <b>' + lcDbText(r.crest) + ' dB</b>; heavy compression leaves little dynamics.')]);
     }
     if (r.lufs != null && r.lufs - LC_PLATFORMS[0].lufs > 6) {
       flags.push(['warn', jp('YouTube の目安より <b>' + (r.lufs - LC_PLATFORMS[0].lufs).toFixed(1) + ' dB</b> 大きい音です。再生時に下げられるため、持ち上がりません。', 'This is <b>' + (r.lufs - LC_PLATFORMS[0].lufs).toFixed(1) + ' dB</b> louder than the YouTube target, so playback will turn it down and it will not sound louder.')]);
@@ -1187,7 +1200,7 @@ function lcReport(result, meta) {
   function analyseArrayBuffer(arrayBuffer, info) {
     busy = true;
     setStatus('読み込んでいます…（長いファイルは少し時間がかかります）', 'Reading… (a long file takes a moment)');
-    var head = lcFileInfo(new Uint8Array(arrayBuffer, 0, Math.min(arrayBuffer.byteLength, 1024 * 1024)));
+    var head = lcFileInfo(new Uint8Array(arrayBuffer));
     decodeBuffer(arrayBuffer, head.sampleRate || 0).then(function (buffer) {
       if (buffer.duration > 20 * 60) {
         setStatus('20分を超えるファイルは、ブラウザのメモリに収まらないことがあります。短く分けて試してください。ファイルはどこにも送っていません。',
