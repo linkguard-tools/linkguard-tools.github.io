@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声・動画のラウドネス＆True Peakチェッカー — LUFSとピークをブラウザだけで測る（アップロード0） | PocketKit</title>
+<meta name="description" content="音声・動画の統合ラウドネス（LUFS概算）、最大サンプルピーク、True Peak、クレストファクター、クリッピング箇所をブラウザだけで計測。YouTube（-14 LUFS）・Spotify（-14）・Apple Podcasts（-16）・放送基準（-24 LKFS）との差をdBで表示します。WAV/MP3/M4A/MP4/MOV/WebM対応。ファイルはアップロードされません。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/loudness-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="音声・動画のラウドネス＆True Peakチェッカー — LUFSとピークをブラウザだけで測る（アップロード0） | PocketKit">
+<meta property="og:description" content="統合ラウドネス（LUFS概算）、最大ピーク、True Peak、クレストファクター、クリッピングをブラウザ内だけで計測。YouTube・Spotify・Apple Podcasts・放送基準との差をdBで表示します。ファイルはアップロードされません。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/loudness-checker/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/loudness-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+
+
+  /* loudness checker */
+  .stats.lc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .stats.lc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .headline {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px;
+    margin-top: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line-2);
+  }
+  .headline .big { display: flex; align-items: baseline; gap: 7px; }
+  .headline .big b { font-size: clamp(44px, 7vw, 62px); line-height: .95; letter-spacing: -0.05em; }
+  .headline .big small { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+  .headline .who { font-size: 12.5px; color: var(--muted); max-width: 34em; }
+  .headline .who b { color: var(--ink); }
+  .verdict { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; border-radius: 999px; padding: 3px 9px; }
+  .verdict.ok { background: #e8f6ee; color: #12803f; }
+  .verdict.warn { background: #fff2e0; color: #8a4b00; }
+  .verdict.bad { background: #fdecea; color: #b42318; }
+
+  .plats { margin-top: 18px; display: grid; gap: 9px; }
+  .plat { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 11px 13px 12px; }
+  .plat-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .plat-top b { font-size: 13.5px; }
+  .plat-top .tgt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .plat-top .diff { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+  .plat-top .diff.ok { color: #12803f; }
+  .plat-top .diff.warn { color: #8a4b00; }
+  .plat-top .diff.bad { color: #b42318; }
+  .plat-act { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .plat-act b { color: var(--ink-2); }
+  .track { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #eef0f6, #e4e7f0 50%, #eef0f6); margin-top: 9px; }
+  .track .zero { position: absolute; top: -3px; bottom: -3px; left: 50%; width: 1px; background: #c3c7d4; }
+  .track .dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(13,14,18,.28); }
+  .track .dot.ok { background: #12803f; }
+  .track .dot.warn { background: #b4690e; }
+  .track .dot.bad { background: #b42318; }
+  .track-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: #9aa0b0; margin-top: 4px; }
+
+  .lc-note { margin-top: 14px; }
+  .lc-note .flag { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fbfbfd; margin-top: 7px; }
+  .lc-note .flag b { flex: none; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; margin-top: 2px; }
+  .lc-note .flag.bad b { background: #fdecea; color: #b42318; }
+  .lc-note .flag.warn b { background: #fff2e0; color: #8a4b00; }
+  .lc-note .flag.ok b { background: #e8f6ee; color: #12803f; }
+</style>
+</head>
+<body data-title-en="Loudness &amp; true peak checker — measure LUFS and peaks in your browser | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">18の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">その音、YouTubeの基準で<br><span class="thin">何dBずれていますか。</span></span>
+        <span class="en">How far is your audio<br><span class="thin">from the level platforms want?</span></span></h1>
+    <p class="lead"><span class="ja">音声・動画を選ぶだけで、統合ラウドネス（LUFSの概算）・最大サンプルピーク・True Peakの推定・クレストファクター・クリッピング箇所を、このタブの中だけで測ります。YouTube（-14 LUFS）・Spotify（-14）・Apple Podcasts（-16）・放送基準（-24 LKFS）との差をdBで並べるので、上げるのか下げるのかがその場で分かります。解析も再生もブラウザの中で終わり、ファイルはどこにも送りません。</span>
+        <span class="en">Pick an audio or video file and this page measures the integrated loudness (an estimate in LUFS), the sample peak, an estimated true peak, the crest factor and where the signal clips — all inside this tab. It then lines the result up against YouTube (-14 LUFS), Spotify (-14), Apple Podcasts (-16) and broadcast (-24 LKFS) so you can see how many dB to raise or lower it. Analysis and playback stay in the browser; the file is never uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+<div class="drop" id="drop">
+  <p><span class="ja">音声・動画をドロップ（WAV / MP3 / M4A / MP4 / MOV / WebM・1ファイル）</span><span class="en">Drop an audio or video file (WAV / MP3 / M4A / MP4 / MOV / WebM, one at a time)</span></p>
+  <p class="tiny"><span class="ja">ファイルはこのタブが読むだけ。アップロードはしません。</span><span class="en">This tab reads the file; nothing is uploaded.</span></p>
+  <input type="file" id="files" accept="audio/*,video/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.m4v,.mov,.webm">
+</div>
+
+<div class="row" style="margin-top:12px">
+  <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプル音声で試す</span><span class="en">Try the sample audio</span></button>
+  <button type="button" class="btn btn-ghost" id="clear"><span class="ja">クリア</span><span class="en">Clear</span></button>
+</div>
+<p class="status" id="status" role="status"><span class="ja">ファイルを選ぶか、サンプルを押すと計測します。解析も再生もこのタブの中だけです。</span><span class="en">Pick a file or press the sample to measure it. The analysis and playback stay in this tab.</span></p>
+<audio id="player" controls preload="metadata" style="width:100%;margin-top:12px;display:none"></audio>
+
+<div id="results" style="display:none">
+  <div class="headline">
+    <div>
+      <div class="big"><b id="lufsVal">—</b><small><span class="ja">LUFS 統合</span><span class="en">LUFS integrated</span></small></div>
+      <p class="who"><span class="ja">推定統合ラウドネス（ITU-R BS.1770 / EBU R128 方式の概算）</span><span class="en">Estimated integrated loudness (an approximation of ITU-R BS.1770 / EBU R128)</span></p>
+    </div>
+    <span class="verdict" id="lufsVerdict"></span>
+  </div>
+
+  <div class="stats lc" id="stats" style="margin-top:16px"></div>
+
+  <div class="wavewrap"><canvas id="wave" aria-hidden="true"></canvas></div>
+  <p class="hint"><span class="ja">波形の赤い部分がクリッピング（0 dBFS付近で頭打ち）の箇所です。</span><span class="en">Red marks on the waveform are where the signal clips at the 0 dBFS ceiling.</span></p>
+
+  <div class="plats" id="plats" style="margin-top:18px"></div>
+  <p class="hint"><span class="ja">「そのまま使える範囲」は目標値±0.5 dB。ずれが正なら大きすぎ（下げる）、負なら小さすぎ（上げる）です。</span><span class="en">"In range" means within ±0.5 dB of the target. A positive gap is too loud (lower it); a negative one is too quiet (raise it).</span></p>
+
+  <div class="lc-note" id="flags"></div>
+
+  <div class="row" style="margin-top:14px">
+    <button type="button" class="btn btn-ghost" id="copyReport"><span class="ja">レポートをコピー</span><span class="en">Copy the report</span></button>
+    <button type="button" class="btn btn-ghost" id="copyEq"><span class="ja">推奨ゲインをコピー</span><span class="en">Copy the gain figure</span></button>
+  </div>
+
+  <div class="pitch">
+    <div>
+      <b><span class="ja">測れたら、次は一括で規定値へ。LoudNorm Studio は2パス解析で正確に合わせます。</span><span class="en">Now that you have the number, LoudNorm Studio takes it to the target in one pass.</span></b>
+      <span class="sub"><span class="ja">EBU R128 の2パス正規化で、指定したLUFSへ正確に。True Peakの上限も同時に守る、端末内完結の買い切り（$24 / ¥2,980）。</span><span class="en">Two-pass EBU R128 normalisation lands exactly on your LUFS target while holding the true-peak ceiling — local-only, one-time ($24 / ¥2,980).</span></span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/loudnorm-studio?utm_source=free_tool&amp;utm_medium=loudness_checker&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">LoudNorm Studio を見る</span><span class="en">See LoudNorm Studio</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9356656?utm_source=free_tool&amp;utm_medium=loudness_checker&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span>BOOTH</span></a>
+    </div>
+  </div>
+</div>
+    </div>
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file is read inside this tab and the result stays here. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">ラウドネスは、K特性（38 Hzのハイパスと1.5 kHz付近+4 dBのハイシェルフ）をかけた信号を400ミリ秒のブロック（100ミリ秒ずつ重ねる）に分け、絶対ゲート（-70 LUFS）と相対ゲート（-10 LU）で測っています。値はブラウザ内の概算で、認定計測器の値とは0.1〜0.5 LU程度ずれることがあります。True Peakは4倍の補間による推定で、実際のインターサンプルピークとはわずかに差が出ます。マルチチャンネル（3ch以上）はすべて同じ重みで計算しています。MP3/M4Aのエンコード前の値ではありません。動画の音声トラックが読めない形式（一部のMOV/HEVCなど）は、ブラウザが解析できずエラーになります。</span><span class="en">Loudness is measured on a K-weighted signal (a 38 Hz high-pass and a +4 dB high shelf around 1.5 kHz) split into 400 ms blocks overlapping every 100 ms, with an absolute gate at -70 LUFS and a relative gate at -10 LU. The figure is an approximation inside the browser and can differ from a certified meter by 0.1–0.5 LU. True peak is estimated with 4× interpolation and can differ slightly from the real inter-sample peak. Every channel gets the same weight, including 3+ channel files. This is the loudness of the decoded file, not of a pre-encode master. If the browser cannot decode the audio track (some MOV/HEVC files), the analysis stops with an error.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E3%81%9D%E3%81%AE%E9%9F%B3%E3%80%81YouTube%E3%81%AE%E5%9F%BA%E6%BA%96%E3%81%A7%E4%BD%95dB%E3%81%9A%E3%82%8C%E3%81%A6%E3%81%84%E3%82%8B%E3%81%8B%E7%9F%A5%E3%81%A3%E3%81%A6%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%9F%20%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7LUFS%E3%83%BBTrue%20Peak%E3%83%BB%E3%82%AF%E3%83%AA%E3%83%83%E3%83%94%E3%83%B3%E3%82%B0%E3%82%92%E6%B8%AC%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Floudness-checker%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Check%20your%20audio%27s%20LUFS%2C%20true%20peak%20and%20clipping%20against%20YouTube%2C%20Spotify%2C%20Apple%20Podcasts%20and%20broadcast%20targets%20%E2%80%94%20entirely%20in%20the%20browser.%20Free%2C%20zero%20uploads%2C%20by%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Floudness-checker%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルは、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">測るのはここまで。合わせ込むのは LoudNorm Studio で。</span><span class="en">Measuring ends here. LoudNorm Studio does the matching.</span></h2>
+    <p>
+      <span class="ja">この無料ツールは、いまのラウドネスとピークを測って、目標との差をdBで出すところまで。LoudNorm Studio（$24 / ¥2,980）は、EBU R128 の2パス解析でYouTube（-14 LUFS）・ポッドキャスト（-16）・放送（-23）へ正確に合わせ、True Peakの上限（-1 dBTP）も守って書き出します。MP3・WAV・M4A・動画の音声トラックに対応し、処理は端末の中だけで終わります。</span>
+      <span class="en">This free tool measures where your audio sits and how far it is from each target. LoudNorm Studio ($24 / ¥2,980) then does a two-pass EBU R128 analysis and lands exactly on the target — YouTube (-14 LUFS), podcast (-16) or broadcast (-23) — while holding the true-peak ceiling at -1 dBTP. It reads MP3, WAV, M4A and the audio track of videos, and everything runs on your machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/loudnorm-studio?utm_source=free_tool&amp;utm_medium=loudness_checker&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad で見る（$24）</span><span class="en">See it on Gumroad · $24</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9356656?utm_source=free_tool&amp;utm_medium=loudness_checker&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH で見る（¥2,980）</span><span class="en">See it on BOOTH · ¥2,980</span></a>
+      <a class="btn btn-ghost" href="../audio-silence-checker/"><span class="ja">無音区間チェッカー</span><span class="en">Silence checker</span></a>
+    </div>
+    <small><span class="ja">このツールは音声を解析するだけで、ファイルを書き換えたり正規化したりはしません。プラットフォーム側でも自動のラウドネス調整が行われるため、表示される差は「配信時の目安」です。</span><span class="en">This tool only analyses the audio; it never rewrites or normalises the file. Platforms also adjust loudness on playback, so the gap shown is a guide for delivery.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../audio-silence-checker/">
+        <b><span class="ja">無音区間チェッカー</span><span class="en">Audio silence checker</span></b>
+        <span><span class="ja">無音の位置・合計・カット後の長さ</span><span class="en">where the silence is and how much</span></span>
+      </a>
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・改行・重なり</span><span class="en">length, CPS, overlaps</span></span>
+      </a>
+      <a class="rellink" href="../timestamp-converter/">
+        <b><span class="ja">日時・Unix変換</span><span class="en">Timestamp converter</span></b>
+        <span><span class="ja">Unix・ISO・JSTの相互変換</span><span class="en">Unix, ISO, JST</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・追跡パラメータの削除</span><span class="en">strip UTM and tracking</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E3%81%9D%E3%81%AE%E9%9F%B3%E3%80%81YouTube%E3%81%AE%E5%9F%BA%E6%BA%96%E3%81%A7%E4%BD%95dB%E3%81%9A%E3%82%8C%E3%81%A6%E3%81%84%E3%82%8B%E3%81%8B%E7%9F%A5%E3%81%A3%E3%81%A6%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%9F%20%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%A0%E3%81%91%E3%81%A7LUFS%E3%83%BBTrue%20Peak%E3%83%BB%E3%82%AF%E3%83%AA%E3%83%83%E3%83%94%E3%83%B3%E3%82%B0%E3%82%92%E6%B8%AC%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BC%89%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Floudness-checker%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+(function () {
+  var jaTitle = document.title;
+  var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+  function setLang(lang, remember) {
+    lang = (lang === 'en') ? 'en' : 'ja';
+    document.documentElement.lang = lang;
+    document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+    }
+    if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    if (window.__lcRedraw) window.__lcRedraw();
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+  var fromUrl = null;
+  try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+  setLang(fromUrl || saved || browser, false);
+  var buttons = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+  }
+})();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+function lcDb(amp) {
+  var a = Math.abs(+amp || 0);
+  if (!(a > 0)) return -100;
+  var db = 20 * Math.log(a) / Math.LN10;
+  return db < -100 ? -100 : db;
+}
+
+function lcFmtTime(sec) {
+  var s = +sec;
+  if (!isFinite(s) || s < 0) s = 0;
+  var cs = Math.round(s * 100);
+  var h = Math.floor(cs / 360000);
+  var m = Math.floor((cs % 360000) / 6000);
+  var rest = (cs % 6000) / 100;
+  var ss = (rest < 10 ? '0' : '') + rest.toFixed(2);
+  var mm = (m < 10 ? '0' : '') + m;
+  return h ? (h + ':' + mm + ':' + ss) : (mm + ':' + ss);
+}
+
+function lcRound(x, n) {
+  var f = Math.pow(10, n == null ? 1 : n);
+  return Math.round(x * f) / f;
+}
+
+/* RBJ cookbook biquad. The K-weighting of BS.1770 is a 38 Hz high-pass
+   followed by a +4 dB high shelf around 1.5 kHz; these two approximate it
+   closely enough for a browser-side meter. */
+function lcBiquad(type, sr, f0, Q, gainDb) {
+  var w0 = 2 * Math.PI * f0 / sr;
+  var cw = Math.cos(w0), sw = Math.sin(w0);
+  var b0, b1, b2, a0, a1, a2;
+  if (type === 'highpass') {
+    var alpha = sw / (2 * Q);
+    b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = (1 + cw) / 2;
+    a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha;
+  } else {
+    var A = Math.pow(10, gainDb / 40);
+    var al = sw / 2 * Math.SQRT2;
+    var sa = Math.sqrt(A);
+    b0 = A * ((A + 1) + (A - 1) * cw + 2 * sa * al);
+    b1 = -2 * A * ((A - 1) + (A + 1) * cw);
+    b2 = A * ((A + 1) + (A - 1) * cw - 2 * sa * al);
+    a0 = (A + 1) - (A - 1) * cw + 2 * sa * al;
+    a1 = 2 * ((A - 1) - (A + 1) * cw);
+    a2 = (A + 1) - (A - 1) * cw - 2 * sa * al;
+  }
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+}
+
+/* K-weight every channel and return the energy per 100 ms hop, summed over
+   channels (channels are equally weighted, as BS.1770 does for L/R). */
+function lcKWeightSums(channels, sr, subLen) {
+  var nCh = channels.length;
+  var n = 0, c, i;
+  for (c = 0; c < nCh; c++) if (channels[c].length > n) n = channels[c].length;
+  var nSub = Math.floor(n / subLen);
+  var subs = new Float64Array(nSub);
+  var hp = lcBiquad('highpass', sr, 38, 0.5, 0);
+  var hs = lcBiquad('highshelf', sr, 1681, Math.SQRT1_2, 4);
+  var total = nSub * subLen;
+  for (c = 0; c < nCh; c++) {
+    var ch = channels[c];
+    var chLen = ch.length;
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+    for (i = 0; i < total; i++) {
+      var x = i < chLen ? ch[i] : 0;
+      var y = hp.b0 * x + hp.b1 * x1 + hp.b2 * x2 - hp.a1 * y1 - hp.a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      var v = hs.b0 * y + hs.b1 * u1 + hs.b2 * u2 - hs.a1 * v1 - hs.a2 * v2;
+      u2 = u1; u1 = y; v2 = v1; v1 = v;
+      subs[(i / subLen) | 0] += v * v;
+    }
+  }
+  return { subs: subs, subLen: subLen, nCh: nCh };
+}
+
+/* 400 ms blocks every 100 ms, absolute gate -70 LUFS, relative gate -10 LU. */
+function lcIntegrated(sums) {
+  var hops = 4;
+  var nSub = sums.subs.length;
+  var blocks = nSub - hops + 1;
+  var out = { lufs: null, blocks: 0, gated: 0, blockLufs: [] };
+  if (blocks < 1) return out;
+  var denom = sums.subLen * hops * sums.nCh;
+  var zs = [], b, k, i;
+  for (b = 0; b < blocks; b++) {
+    var s = 0;
+    for (k = 0; k < hops; k++) s += sums.subs[b + k];
+    zs.push(s / denom);
+  }
+  function L(z) { return z > 0 ? -0.691 + 10 * Math.log(z) / Math.LN10 : -Infinity; }
+  var abs = [];
+  for (i = 0; i < zs.length; i++) if (L(zs[i]) > -70) abs.push(zs[i]);
+  out.blocks = zs.length;
+  out.blockLufs = [];
+  for (i = 0; i < zs.length; i++) out.blockLufs.push(L(zs[i]));
+  if (!abs.length) return out;
+  var m1 = 0;
+  for (i = 0; i < abs.length; i++) m1 += abs[i];
+  m1 /= abs.length;
+  var rel = L(m1) - 10;
+  var fin = [];
+  for (i = 0; i < abs.length; i++) if (L(abs[i]) > rel) fin.push(abs[i]);
+  if (!fin.length) return out;
+  var m2 = 0;
+  for (i = 0; i < fin.length; i++) m2 += fin[i];
+  m2 /= fin.length;
+  out.lufs = L(m2);
+  out.gated = fin.length;
+  return out;
+}
+
+/* Sample peak, RMS, crest, clipping runs and a 4x-interpolated true peak. */
+function lcPeaks(channels, sr) {
+  var nCh = channels.length, c, i;
+  var n = 0;
+  for (c = 0; c < nCh; c++) if (channels[c].length > n) n = channels[c].length;
+  var peak = 0, sumSq = 0, cnt = 0, clipRuns = 0, clipSamples = 0;
+  var CLIP = 0.999;
+  for (c = 0; c < nCh; c++) {
+    var ch = channels[c], inRun = false, len = ch.length;
+    for (i = 0; i < len; i++) {
+      var a = ch[i];
+      var abs = a < 0 ? -a : a;
+      if (abs > peak) peak = abs;
+      sumSq += a * a;
+      cnt++;
+      if (abs >= CLIP) {
+        clipSamples++;
+        if (!inRun) { clipRuns++; inRun = true; }
+      } else {
+        inRun = false;
+      }
+    }
+  }
+  var rms = cnt ? Math.sqrt(sumSq / cnt) : 0;
+  var tp = lcTruePeak(channels, peak);
+  var peakDb = lcDb(peak), rmsDb = lcDb(rms);
+  return {
+    peak: peak, peakDb: peakDb, rmsDb: rmsDb,
+    truePeak: tp, truePeakDb: lcDb(tp),
+    crest: peakDb - rmsDb,
+    clipRuns: clipRuns, clipSamples: clipSamples,
+    clipSeconds: nCh ? clipSamples / (sr * nCh) : 0,
+    duration: sr ? n / sr : 0
+  };
+}
+
+function lcTruePeak(channels, peak) {
+  if (!(peak > 0.01)) return peak;
+  var thr = peak * 0.72;
+  var best = peak, c, i, t, u, y, ay;
+  var T = [0.25, 0.5, 0.75];
+  for (c = 0; c < channels.length; c++) {
+    var ch = channels[c], n = ch.length;
+    for (i = 1; i < n - 2; i++) {
+      var a = ch[i];
+      var aa = a < 0 ? -a : a;
+      if (aa < thr) continue;
+      var p = ch[i - 1], q = ch[i + 1], r = ch[i + 2];
+      var ap = p < 0 ? -p : p, aq = q < 0 ? -q : q;
+      if (aa < ap || aa < aq) continue;
+      for (t = 0; t < 3; t++) {
+        u = T[t];
+        var L0 = -u * (u - 1) * (u - 2) / 6;
+        var L1 = (u + 1) * (u - 1) * (u - 2) / 2;
+        var L2 = -(u + 1) * u * (u - 2) / 2;
+        var L3 = (u + 1) * u * (u - 1) / 6;
+        y = L0 * p + L1 * a + L2 * q + L3 * r;
+        ay = y < 0 ? -y : y;
+        if (ay > best) best = ay;
+      }
+    }
+  }
+  return Math.min(best, 2);
+}
+
+/* Header sniffing so the reported sample rate is the file's own, not the
+   rate the browser resampled to while decoding. */
+function lcU16le(u8, off) { return u8[off] | (u8[off + 1] << 8); }
+function lcU32le(u8, off) {
+  return (u8[off] | (u8[off + 1] << 8) | (u8[off + 2] << 16) | (u8[off + 3] << 24)) >>> 0;
+}
+function lcStr(u8, off, len) {
+  var s = '';
+  for (var i = 0; i < len && off + i < u8.length; i++) s += String.fromCharCode(u8[off + i]);
+  return s;
+}
+function lcFileInfo(u8) {
+  var info = { sampleRate: 0, channels: 0, bits: 0, source: '' };
+  if (!u8 || u8.length < 32) return info;
+  if (lcStr(u8, 0, 4) === 'RIFF' && lcStr(u8, 8, 4) === 'WAVE') {
+    var pos = 12;
+    while (pos + 8 <= u8.length) {
+      var id = lcStr(u8, pos, 4);
+      var size = lcU32le(u8, pos + 4);
+      if (id === 'fmt ') {
+        info.channels = lcU16le(u8, pos + 10);
+        info.sampleRate = lcU32le(u8, pos + 12);
+        info.bits = lcU16le(u8, pos + 22);
+        info.source = 'header';
+        return info;
+      }
+      pos += 8 + size + (size % 2);
+    }
+    return info;
+  }
+  var off = 0;
+  if (lcStr(u8, 0, 3) === 'ID3') off = 10 + ((u8[6] << 21) | (u8[7] << 14) | (u8[8] << 7) | u8[9]);
+  if (u8[off] === 0xFF && (u8[off + 1] & 0xE0) === 0xE0) {
+    var ver = (u8[off + 1] >> 3) & 3;
+    var brIdx = (u8[off + 2] >> 4) & 15;
+    var srIdx = (u8[off + 2] >> 2) & 3;
+    var rates = ver === 3 ? [44100, 48000, 32000] : ver === 2 ? [22050, 24000, 16000] : [11025, 12000, 8000];
+    if (srIdx < 3 && brIdx !== 15) {
+      info.sampleRate = rates[srIdx];
+      info.channels = ((u8[off + 3] >> 6) & 3) === 3 ? 1 : 2;
+      info.source = 'header';
+      return info;
+    }
+  }
+  var idx = -1, i;
+  for (i = 4; i < Math.min(u8.length - 4, 4096); i++) {
+    if (u8[i] === 0x6D && u8[i + 1] === 0x70 && u8[i + 2] === 0x34 && u8[i + 3] === 0x61) { idx = i; break; }
+  }
+  if (idx > 0 && idx + 31 < u8.length) {
+    info.channels = lcU16le(u8, idx + 20);
+    info.sampleRate = lcU32le(u8, idx + 28) / 65536;
+    info.sampleRate = Math.round(info.sampleRate);
+    info.source = 'header';
+  }
+  return info;
+}
+
+/* The sample: an 8 s music-ish stereo tone (220/440/660 Hz) with a quiet
+   intro, a loud middle and a deliberately clipped burst at 5.6 s. Built in
+   the page, so the sample never leaves the tab. */
+function lcBuildSample(sampleRate) {
+  var sr = Math.round(sampleRate || 44100);
+  var seconds = 8;
+  var frames = Math.round(sr * seconds);
+  var dataBytes = frames * 2 * 2;
+  var u8 = new Uint8Array(44 + dataBytes);
+  function ascii(off, s) { for (var k = 0; k < s.length; k++) u8[off + k] = s.charCodeAt(k); }
+  ascii(0, 'RIFF');
+  var riffSize = 36 + dataBytes;
+  u8[4] = riffSize & 255; u8[5] = (riffSize >> 8) & 255; u8[6] = (riffSize >> 16) & 255; u8[7] = (riffSize >> 24) & 255;
+  ascii(8, 'WAVE');
+  ascii(12, 'fmt ');
+  u8[16] = 16; u8[20] = 1; u8[22] = 2;
+  u8[24] = sr & 255; u8[25] = (sr >> 8) & 255; u8[26] = (sr >> 16) & 255; u8[27] = (sr >> 24) & 255;
+  var byteRate = sr * 4;
+  u8[28] = byteRate & 255; u8[29] = (byteRate >> 8) & 255; u8[30] = (byteRate >> 16) & 255; u8[31] = (byteRate >> 24) & 255;
+  u8[32] = 4; u8[34] = 16;
+  ascii(36, 'data');
+  u8[40] = dataBytes & 255; u8[41] = (dataBytes >> 8) & 255; u8[42] = (dataBytes >> 16) & 255; u8[43] = (dataBytes >> 24) & 255;
+  var pos = 44;
+  for (var f = 0; f < frames; f++) {
+    var t = f / sr;
+    var amp;
+    if (t < 0.9) amp = 0.16;
+    else if (t < 5.6) amp = 0.5 * (0.84 + 0.16 * Math.sin(2 * Math.PI * 2.7 * t));
+    else if (t < 5.85) amp = 1.35;
+    else amp = 0.46;
+    var base = 0.62 * Math.sin(2 * Math.PI * 220 * t)
+      + 0.24 * Math.sin(2 * Math.PI * 440 * t + 0.5)
+      + 0.14 * Math.sin(2 * Math.PI * 660 * t + 1.1);
+    var l = amp * base;
+    var r = amp * (0.95 * base + 0.05 * Math.sin(2 * Math.PI * 110 * t));
+    var vals = [l, r];
+    for (var c = 0; c < 2; c++) {
+      var v = vals[c];
+      if (v > 1) v = 1;
+      if (v < -1) v = -1;
+      var s16 = Math.round(v * 32767);
+      if (s16 < 0) s16 += 65536;
+      u8[pos] = s16 & 255;
+      u8[pos + 1] = (s16 >> 8) & 255;
+      pos += 2;
+    }
+  }
+  return u8;
+}
+
+var LC_PLATFORMS = [
+  { id: 'youtube', name: 'YouTube', lufs: -14, noteJa: '動画の目安（再生時に正規化）', noteEn: 'video target (normalised on playback)' },
+  { id: 'spotify', name: 'Spotify', lufs: -14, noteJa: '配信の目安', noteEn: 'streaming target' },
+  { id: 'apple', name: 'Apple Podcasts', lufs: -16, noteJa: 'ポッドキャストの目安', noteEn: 'podcast target' },
+  { id: 'broadcast', name: '放送（ATSC A/85）', nameEn: 'Broadcast (ATSC A/85)', lufs: -24, noteJa: 'テレビ放送の基準', noteEn: 'TV broadcast spec' }
+];
+
+function lcReport(result, meta) {
+  var lines = [];
+  lines.push('Loudness & True Peak Checker - report');
+  lines.push('File: ' + (meta.name || '-'));
+  lines.push('Duration: ' + lcFmtTime(result.duration));
+  lines.push('Format: ' + result.channels + ' ch / ' + (result.sampleRate ? result.sampleRate.toLocaleString() : '?') + ' Hz');
+  lines.push('Integrated loudness: ' + (result.lufs == null ? 'n/a' : lcRound(result.lufs, 1).toFixed(1) + ' LUFS') + ' (estimate)');
+  lines.push('Sample peak: ' + result.peakDb.toFixed(1) + ' dBFS');
+  lines.push('True peak (4x estimate): ' + result.truePeakDb.toFixed(1) + ' dBTP');
+  lines.push('Crest factor: ' + result.crest.toFixed(1) + ' dB');
+  lines.push('Clipping: ' + result.clipRuns + ' runs (' + lcRound(result.clipSeconds, 2).toFixed(2) + ' s)');
+  lines.push('');
+  lines.push('# target             diff');
+  for (var i = 0; i < LC_PLATFORMS.length; i++) {
+    var p = LC_PLATFORMS[i];
+    var d = result.lufs == null ? null : result.lufs - p.lufs;
+    lines.push(p.name + ' ' + p.lufs + ' LUFS: ' + (d == null ? 'n/a' : (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'));
+  }
+  return lines.join('\n') + '\n';
+}
+/*==CORE-END==*/
+
+(function () {
+  var drop = document.getElementById('drop');
+  var input = document.getElementById('files');
+  var sampleBtn = document.getElementById('sample');
+  var clearBtn = document.getElementById('clear');
+  var statusEl = document.getElementById('status');
+  var resultsEl = document.getElementById('results');
+  var lufsVal = document.getElementById('lufsVal');
+  var lufsVerdict = document.getElementById('lufsVerdict');
+  var statsEl = document.getElementById('stats');
+  var platsEl = document.getElementById('plats');
+  var flagsEl = document.getElementById('flags');
+  var waveEl = document.getElementById('wave');
+  var copyBtn = document.getElementById('copyReport');
+  var eqBtn = document.getElementById('copyEq');
+  var playerEl = document.getElementById('player');
+
+  var loaded = null;
+  var result = null;
+  var audioCtx = null;
+  var playerUrl = null;
+  var busy = false;
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function setStatus(ja, en) {
+    statusEl.innerHTML = jp(ja, en);
+  }
+
+  function getAudioCtx() {
+    if (audioCtx) return audioCtx;
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try { audioCtx = new Ctor(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+
+  function decodeBuffer(arrayBuffer) {
+    return new Promise(function (resolve, reject) {
+      var ctx = getAudioCtx();
+      if (!ctx || !ctx.decodeAudioData) { reject(new Error('decode-unavailable')); return; }
+      var done = false;
+      var ok = function (buf) { if (!done) { done = true; resolve(buf); } };
+      var bad = function (err) { if (!done) { done = true; reject(err || new Error('decode-failed')); } };
+      var ret;
+      try {
+        ret = ctx.decodeAudioData(arrayBuffer.slice(0), ok, bad);
+      } catch (e) { bad(e); return; }
+      if (ret && typeof ret.then === 'function') {
+        ret.then(ok, function (e) { if (!done) { done = true; reject(e || new Error('decode-failed')); } });
+      }
+    });
+  }
+
+  function setPlayer(src, visible) {
+    if (playerUrl) { URL.revokeObjectURL(playerUrl); playerUrl = null; }
+    if (!src) { playerEl.style.display = 'none'; playerEl.removeAttribute('src'); return; }
+    playerUrl = URL.createObjectURL(src);
+    playerEl.src = playerUrl;
+    playerEl.style.display = visible === false ? 'none' : 'block';
+  }
+
+  function stat(value, labelJa, labelEn, tone, small) {
+    return '<div class="stat' + (tone ? ' ' + tone : '') + '"><b' + (small ? ' style="font-size:15px"' : '') + '>' + value + '</b>' +
+      '<span>' + jp(labelJa, labelEn) + '</span></div>';
+  }
+
+  function toneFor(diff) {
+    var a = Math.abs(diff);
+    return a <= 0.5 ? 'ok' : a <= 3 ? 'warn' : 'bad';
+  }
+
+  function render() {
+    if (!result) { resultsEl.style.display = 'none'; return; }
+    var r = result;
+    resultsEl.style.display = '';
+    lufsVal.textContent = r.lufs == null ? '—' : lcRound(r.lufs, 1).toFixed(1);
+    var yt = LC_PLATFORMS[0].lufs;
+    if (r.lufs == null) {
+      lufsVerdict.className = 'verdict warn';
+      lufsVerdict.innerHTML = jp('測れませんでした', 'not measurable');
+    } else {
+      var d = r.lufs - yt;
+      var tone = toneFor(d);
+      lufsVerdict.className = 'verdict ' + tone;
+      lufsVerdict.innerHTML = 'YouTube ' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' dB';
+    }
+
+    var tpTone = r.truePeakDb > -1 ? 'bad' : r.truePeakDb > -2 ? 'warn' : 'ok';
+    var clipTone = r.clipRuns ? 'bad' : 'ok';
+    var crestTone = r.crest < 6 ? 'warn' : '';
+    statsEl.innerHTML = [
+      stat(r.truePeakDb.toFixed(1) + ' dBTP', 'True Peak（推定）', 'True peak (est.)', tpTone),
+      stat(r.peakDb.toFixed(1) + ' dBFS', '最大サンプルピーク', 'Sample peak', r.peakDb > -0.1 ? 'bad' : ''),
+      stat(r.crest.toFixed(1) + ' dB', 'クレストファクター', 'Crest factor', crestTone),
+      stat(String(r.clipRuns) + (r.clipRuns ? '（' + lcRound(r.clipSeconds, 2).toFixed(2) + 's）' : ''), 'クリッピング箇所', 'Clipping runs', clipTone),
+      stat(lcFmtTime(r.duration), '再生時間', 'Duration'),
+      stat((r.channels || 0) + ' ch / ' + (r.sampleRate ? r.sampleRate.toLocaleString() : '?') + ' Hz', 'チャンネル・サンプルレート', 'Channels & sample rate', '', true)
+    ].join('');
+
+    drawWave();
+    renderPlatforms();
+    renderFlags();
+    copyBtn.disabled = false;
+    eqBtn.disabled = r.lufs == null;
+  }
+
+  function renderPlatforms() {
+    var r = result;
+    var rows = [];
+    for (var i = 0; i < LC_PLATFORMS.length; i++) {
+      var p = LC_PLATFORMS[i];
+      var name = window.__lcLang === 'en' && p.nameEn ? p.nameEn : p.name;
+      var d = r.lufs == null ? null : r.lufs - p.lufs;
+      var tone = d == null ? 'warn' : toneFor(d);
+      var diffText = d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' dB';
+      var act;
+      if (d == null) {
+        act = jp('測れませんでした', 'not measurable');
+      } else if (Math.abs(d) <= 0.5) {
+        act = jp('<b>そのまま使える範囲</b>（±0.5 dB）', '<b>in range</b> (±0.5 dB)');
+      } else if (d > 0) {
+        act = jp('<b>' + Math.abs(d).toFixed(1) + ' dB 下げる</b> — 大きすぎます', '<b>lower by ' + Math.abs(d).toFixed(1) + ' dB</b> — too loud');
+      } else {
+        act = jp('<b>' + Math.abs(d).toFixed(1) + ' dB 上げる</b> — 小さすぎます', '<b>raise by ' + Math.abs(d).toFixed(1) + ' dB</b> — too quiet');
+      }
+      var left = d == null ? 50 : Math.max(2, Math.min(98, 50 + (d / 24) * 50));
+      rows.push('<div class="plat">' +
+        '<div class="plat-top"><b>' + name + '</b>' +
+        '<span class="tgt">' + p.lufs + ' LUFS</span>' +
+        '<span class="diff ' + tone + '">' + diffText + '</span></div>' +
+        '<div class="track"><span class="zero"></span><span class="dot ' + tone + '" style="left:' + left + '%"></span></div>' +
+        '<div class="track-scale"><span>-24 dB</span><span>' + jp('基準', 'target') + '</span><span>+24 dB</span></div>' +
+        '<div class="plat-act">' + act + '</div>' +
+        '</div>');
+    }
+    platsEl.innerHTML = rows.join('');
+  }
+
+  function renderFlags() {
+    var r = result;
+    var flags = [];
+    if (r.lufs == null) {
+      flags.push(['warn', jp('ラウドネスを測れませんでした。無音に近いか、短すぎるファイルの可能性があります。', 'Loudness could not be measured. The file may be close to silence or too short.')]);
+    }
+    if (r.truePeakDb > -1) {
+      flags.push(['bad', jp('True Peak が <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>。配信先の上限（-1 dBTP）を超えているため、エンコードで歪むことがあります。', 'True peak is <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>, above the usual -1 dBTP ceiling; encoding may distort.')]);
+    } else {
+      flags.push(['ok', jp('True Peak は <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b> で、-1 dBTP の上限内です。', 'True peak is <b>' + r.truePeakDb.toFixed(1) + ' dBTP</b>, inside the -1 dBTP ceiling.')]);
+    }
+    if (r.clipRuns) {
+      flags.push(['bad', jp('<b>' + r.clipRuns + ' 箇所</b>（合計 ' + lcRound(r.clipSeconds, 2).toFixed(2) + ' 秒）で 0 dBFS に張り付いています。録り直すか、少し下げて書き出すのが安全です。', '<b>' + r.clipRuns + ' run(s)</b> hitting 0 dBFS (' + lcRound(r.clipSeconds, 2).toFixed(2) + ' s in total). Re-record or export a little lower.')]);
+    }
+    if (r.crest < 6) {
+      flags.push(['warn', jp('クレストファクターが <b>' + r.crest.toFixed(1) + ' dB</b> と低めです。圧縮・リミッターが強くかかっていて、ダイナミクスが少ない音です。', 'Crest factor is low at <b>' + r.crest.toFixed(1) + ' dB</b>; heavy compression leaves little dynamics.')]);
+    }
+    if (r.lufs != null && r.lufs - LC_PLATFORMS[0].lufs > 6) {
+      flags.push(['warn', jp('YouTube の目安より <b>' + (r.lufs - LC_PLATFORMS[0].lufs).toFixed(1) + ' dB</b> 大きい音です。再生時に下げられるため、持ち上がりません。', 'This is <b>' + (r.lufs - LC_PLATFORMS[0].lufs).toFixed(1) + ' dB</b> louder than the YouTube target, so playback will turn it down and it will not sound louder.')]);
+    }
+    flagsEl.innerHTML = flags.map(function (f) {
+      return '<div class="flag ' + f[0] + '"><b>' + (f[0] === 'bad' ? 'NG' : f[0] === 'warn' ? 'CHECK' : 'OK') + '</b><span>' + f[1] + '</span></div>';
+    }).join('');
+  }
+
+  function drawWave() {
+    var r = result;
+    if (!r || !loaded || !loaded.channels) return;
+    var wrap = waveEl.parentNode;
+    var cssW = Math.max(300, wrap.clientWidth - 16);
+    var cssH = 130;
+    var dpr = window.devicePixelRatio || 1;
+    waveEl.width = Math.round(cssW * dpr);
+    waveEl.height = Math.round(cssH * dpr);
+    var ctx = waveEl.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    var chs = loaded.channels;
+    var n = chs[0].length;
+    if (!n) return;
+    var cols = Math.max(1, Math.floor(cssW));
+    var y0 = 8, y1 = cssH - 16, mid = (y0 + y1) / 2, half = (y1 - y0) / 2;
+    var step = n / cols;
+    for (var x = 0; x < cols; x++) {
+      var from = Math.floor(x * step), to = Math.min(n, Math.max(from + 1, Math.floor((x + 1) * step)));
+      var lo = 0, hi = 0, clipped = false;
+      for (var c = 0; c < chs.length; c++) {
+        var ch = chs[c];
+        for (var i = from; i < to; i += 1) {
+          var v = ch[i];
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+          if (v >= 0.999 || v <= -0.999) clipped = true;
+        }
+      }
+      var top = mid - hi * half;
+      var bot = mid - lo * half;
+      ctx.fillStyle = clipped ? '#b42318' : '#2f323b';
+      ctx.fillRect(x, top, 1, Math.max(1, bot - top));
+    }
+    ctx.strokeStyle = '#dcdde5';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y1 + 0.5);
+    ctx.lineTo(cssW, y1 + 0.5);
+    ctx.stroke();
+    ctx.fillStyle = '#6b7080';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textBaseline = 'top';
+    for (var k = 0; k <= 4; k++) {
+      var label = lcFmtTime((r.duration * k) / 4);
+      var tw = ctx.measureText(label).width;
+      var tx = Math.min(cssW - tw, Math.max(0, (cssW * k) / 4 - (k === 0 ? 0 : k === 4 ? tw : tw / 2)));
+      ctx.fillText(label, tx, cssH - 13);
+    }
+  }
+  window.__lcRedraw = function () {
+    window.__lcLang = document.documentElement.lang;
+    if (result) { renderPlatforms(); renderFlags(); drawWave(); }
+  };
+
+  function analyseArrayBuffer(arrayBuffer, info) {
+    busy = true;
+    setStatus('読み込んでいます…（長いファイルは少し時間がかかります）', 'Reading… (a long file takes a moment)');
+    decodeBuffer(arrayBuffer).then(function (buffer) {
+      if (buffer.duration > 45 * 60) {
+        setStatus('45分を超えるファイルは、ブラウザのメモリに収まらないことがあります。短く分けて試してください。ファイルはどこにも送っていません。',
+          'Files longer than 45 minutes may not fit in browser memory. Try a shorter section. Nothing was sent anywhere.');
+        busy = false;
+        return;
+      }
+      var channels = [], c;
+      for (c = 0; c < buffer.numberOfChannels; c++) channels.push(buffer.getChannelData(c));
+      var sr = buffer.sampleRate;
+      var head = lcFileInfo(new Uint8Array(arrayBuffer, 0, Math.min(arrayBuffer.byteLength, 1024 * 1024)));
+      var shownRate = head.sampleRate || sr;
+      var peaks = lcPeaks(channels, sr);
+      var sums = lcKWeightSums(channels, sr, Math.max(1, Math.round(sr * 0.1)));
+      var loud = lcIntegrated(sums);
+      result = {
+        lufs: loud.lufs,
+        duration: buffer.duration,
+        channels: buffer.numberOfChannels,
+        sampleRate: shownRate,
+        decodedRate: sr,
+        fromHeader: !!head.sampleRate,
+        peakDb: peaks.peakDb,
+        truePeakDb: peaks.truePeakDb,
+        rmsDb: peaks.rmsDb,
+        crest: peaks.crest,
+        clipRuns: peaks.clipRuns,
+        clipSamples: peaks.clipSamples,
+        clipSeconds: peaks.clipSeconds
+      };
+      loaded = { channels: channels, name: info.name, size: info.size };
+      if (info.blob) setPlayer(info.blob, true);
+      var meta = info.name + ' ・ ' + lcFmtTime(buffer.duration) + ' ・ ' +
+        (shownRate ? shownRate.toLocaleString() : '?') + ' Hz ・ ' +
+        (buffer.numberOfChannels > 1 ? buffer.numberOfChannels + ' ch' : 'mono');
+      setStatus(meta + ' ／ このタブだけで計測しました。', meta + ' / measured in this tab only.');
+      render();
+      busy = false;
+    }, function () {
+      setStatus('この形式はブラウザが解析できませんでした（MP3 / WAV / M4A / MP4 / MOV / WebM のいずれかを試してください）。ファイルはどこにも送っていません。',
+        'This browser could not decode that format. Try MP3, WAV, M4A, MP4, MOV or WebM. Nothing was sent anywhere.');
+      busy = false;
+    });
+  }
+
+  function analyseFile(file) {
+    if (busy) return;
+    setPlayer(null);
+    var reader = new FileReader();
+    reader.onload = function () {
+      analyseArrayBuffer(reader.result, { name: file.name, size: file.size, blob: file });
+    };
+    reader.onerror = function () { setStatus('ファイルを読めませんでした。', 'The file could not be read.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function useSample() {
+    if (busy) return;
+    setStatus('サンプル音声を作っています…', 'Building the sample…');
+    var wav = lcBuildSample(44100);
+    var blob = new Blob([wav], { type: 'audio/wav' });
+    blob.arrayBuffer().then(function (buf) {
+      analyseArrayBuffer(buf, { name: 'sample-loudness-8s.wav', size: wav.length, blob: blob });
+    });
+  }
+
+  function clearAll() {
+    loaded = null;
+    result = null;
+    resultsEl.style.display = 'none';
+    setPlayer(null);
+    setStatus('ファイルを選ぶか、サンプルを押すと計測します。解析も再生もこのタブの中だけです。',
+      'Pick a file or press the sample to measure it. The analysis and playback stay in this tab.');
+    input.value = '';
+  }
+
+  function copyText(text, btn, doneJa, doneEn) {
+    function done() {
+      var old = btn.innerHTML;
+      btn.innerHTML = jp(doneJa, doneEn);
+      setTimeout(function () { btn.innerHTML = old; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('hover'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('hover'); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault();
+    drop.classList.remove('hover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) analyseFile(e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) analyseFile(input.files[0]);
+  });
+  sampleBtn.addEventListener('click', useSample);
+  clearBtn.addEventListener('click', clearAll);
+  copyBtn.addEventListener('click', function () {
+    if (!result) return;
+    copyText(lcReport(result, loaded), copyBtn, 'コピーしました', 'Copied');
+  });
+  eqBtn.addEventListener('click', function () {
+    if (!result || result.lufs == null) return;
+    var d = result.lufs - LC_PLATFORMS[0].lufs;
+    var txt = (d >= 0 ? '-' : '+') + Math.abs(d).toFixed(1) + ' dB';
+    copyText(txt, eqBtn, 'コピーしました', 'Copied');
+  });
+  window.addEventListener('resize', function () { if (result) drawWave(); });
+  window.__lcLang = document.documentElement.lang;
+})();
+
+</script>
+</body>
+</html>
