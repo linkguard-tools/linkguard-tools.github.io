@@ -833,6 +833,10 @@ function lcStr(u8, off, len) {
   for (var i = 0; i < len && off + i < u8.length; i++) s += String.fromCharCode(u8[off + i]);
   return s;
 }
+function lcU16be(u8, off) { return (u8[off] << 8) | u8[off + 1]; }
+function lcU32be(u8, off) {
+  return ((u8[off] << 24) | (u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]) >>> 0;
+}
 function lcFileInfo(u8) {
   var info = { sampleRate: 0, channels: 0, bits: 0, source: '' };
   if (!u8 || u8.length < 32) return info;
@@ -880,9 +884,8 @@ function lcFileInfo(u8) {
     }
   }
   if (idx > 0 && idx + 31 < u8.length) {
-    info.channels = lcU16le(u8, idx + 20);
-    info.sampleRate = lcU32le(u8, idx + 28) / 65536;
-    info.sampleRate = Math.round(info.sampleRate);
+    info.channels = lcU16be(u8, idx + 20);
+    info.sampleRate = Math.round(lcU32be(u8, idx + 28) / 65536);
     info.source = 'header';
   }
   return info;
