@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **16 free browser tools:** https://linkguard-tools.github.io/tools/
+- **17 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 16 free browser tools (nothing uploaded)
+## 17 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -22,6 +22,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Timestamp converter](https://linkguard-tools.github.io/tools/timestamp-converter/) | Unix, ISO 8601, UTC and JST side by side |
 | [SRT subtitle checker](https://linkguard-tools.github.io/tools/srt-checker/) | Characters per second, overlaps, line breaks |
 | [Audio silence checker](https://linkguard-tools.github.io/tools/audio-silence-checker/) | Where the silence is in audio or video, the totals, and the length after cutting |
+| [Loudness & true peak checker](https://linkguard-tools.github.io/tools/loudness-checker/) | Integrated LUFS, sample and true peak, crest factor and clipping, with the gap to YouTube, Spotify, Apple Podcasts and broadcast targets in dB |
 | [Markdown preview](https://linkguard-tools.github.io/tools/notion-markdown/) | Render Markdown and estimate Notion blocks |
 | [Text cleaner](https://linkguard-tools.github.io/tools/text-cleaner/) | Line breaks, duplicate lines, counts |
 | [Link cleaner](https://linkguard-tools.github.io/tools/link-cleaner/) | Strip UTM and tracking parameters |
@@ -67,8 +68,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (18 paid tools and 16 free tools, both languages)
-- `tools/` — the 16 free browser tools and their index
+- `index.html` — the store page (18 paid tools and 17 free tools, both languages)
+- `tools/` — the 17 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
