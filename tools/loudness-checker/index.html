@@ -993,9 +993,16 @@ function lcReport(result, meta) {
     return audioCtx;
   }
 
-  function decodeBuffer(arrayBuffer) {
+  function decodeBuffer(arrayBuffer, preferredRate) {
     return new Promise(function (resolve, reject) {
-      var ctx = getAudioCtx();
+      var ctx = null;
+      var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (preferredRate && Off) {
+        /* Decoding at the file's own rate keeps the samples untouched; the
+           shared AudioContext would resample to 48 kHz and overshoot peaks. */
+        try { ctx = new Off(1, 1, preferredRate); } catch (e) { ctx = null; }
+      }
+      if (!ctx) ctx = getAudioCtx();
       if (!ctx || !ctx.decodeAudioData) { reject(new Error('decode-unavailable')); return; }
       var done = false;
       var ok = function (buf) { if (!done) { done = true; resolve(buf); } };
@@ -1180,17 +1187,17 @@ function lcReport(result, meta) {
   function analyseArrayBuffer(arrayBuffer, info) {
     busy = true;
     setStatus('読み込んでいます…（長いファイルは少し時間がかかります）', 'Reading… (a long file takes a moment)');
-    decodeBuffer(arrayBuffer).then(function (buffer) {
-      if (buffer.duration > 45 * 60) {
-        setStatus('45分を超えるファイルは、ブラウザのメモリに収まらないことがあります。短く分けて試してください。ファイルはどこにも送っていません。',
-          'Files longer than 45 minutes may not fit in browser memory. Try a shorter section. Nothing was sent anywhere.');
+    var head = lcFileInfo(new Uint8Array(arrayBuffer, 0, Math.min(arrayBuffer.byteLength, 1024 * 1024)));
+    decodeBuffer(arrayBuffer, head.sampleRate || 0).then(function (buffer) {
+      if (buffer.duration > 20 * 60) {
+        setStatus('20分を超えるファイルは、ブラウザのメモリに収まらないことがあります。短く分けて試してください。ファイルはどこにも送っていません。',
+          'Files longer than 20 minutes may not fit in browser memory. Try a shorter section. Nothing was sent anywhere.');
         busy = false;
         return;
       }
       var channels = [], c;
       for (c = 0; c < buffer.numberOfChannels; c++) channels.push(buffer.getChannelData(c));
       var sr = buffer.sampleRate;
-      var head = lcFileInfo(new Uint8Array(arrayBuffer, 0, Math.min(arrayBuffer.byteLength, 1024 * 1024)));
       var shownRate = head.sampleRate || sr;
       var peaks = lcPeaks(channels, sr);
       var sums = lcKWeightSums(channels, sr, Math.max(1, Math.round(sr * 0.1)));
