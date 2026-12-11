@@ -658,6 +658,12 @@ function lcRound(x, n) {
   return Math.round(x * f) / f;
 }
 
+/* "-0.0" reads like a negative measurement; show it as "0.0". */
+function lcSigned(x) {
+  var s = (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
+  return (x > 0.05 ? '+' : '') + s;
+}
+
 /* RBJ cookbook biquad. The K-weighting of BS.1770 is a 38 Hz high-pass
    followed by a +4 dB high shelf around 1.5 kHz; these two approximate it
    closely enough for a browser-side meter. */
@@ -684,7 +690,8 @@ function lcBiquad(type, sr, f0, Q, gainDb) {
 }
 
 /* K-weight every channel and return the energy per 100 ms hop, summed over
-   channels (channels are equally weighted, as BS.1770 does for L/R). */
+   channels without averaging: BS.1770 adds the weighted power of each channel,
+   so two identical channels read 3 dB louder than one. */
 function lcKWeightSums(channels, sr, subLen) {
   var nCh = channels.length;
   var n = 0, c, i;
@@ -717,7 +724,7 @@ function lcIntegrated(sums) {
   var blocks = nSub - hops + 1;
   var out = { lufs: null, blocks: 0, gated: 0, blockLufs: [] };
   if (blocks < 1) return out;
-  var denom = sums.subLen * hops * sums.nCh;
+  var denom = sums.subLen * hops;
   var zs = [], b, k, i;
   for (b = 0; b < blocks; b++) {
     var s = 0;
@@ -1034,7 +1041,7 @@ function lcReport(result, meta) {
       var d = r.lufs - yt;
       var tone = toneFor(d);
       lufsVerdict.className = 'verdict ' + tone;
-      lufsVerdict.innerHTML = 'YouTube ' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' dB';
+      lufsVerdict.innerHTML = 'YouTube ' + lcSigned(d) + ' dB';
     }
 
     var tpTone = r.truePeakDb > -1 ? 'bad' : r.truePeakDb > -2 ? 'warn' : 'ok';
@@ -1064,7 +1071,7 @@ function lcReport(result, meta) {
       var name = window.__lcLang === 'en' && p.nameEn ? p.nameEn : p.name;
       var d = r.lufs == null ? null : r.lufs - p.lufs;
       var tone = d == null ? 'warn' : toneFor(d);
-      var diffText = d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' dB';
+      var diffText = d == null ? '—' : lcSigned(d) + ' dB';
       var act;
       if (d == null) {
         act = jp('測れませんでした', 'not measurable');
@@ -1289,7 +1296,7 @@ function lcReport(result, meta) {
   eqBtn.addEventListener('click', function () {
     if (!result || result.lufs == null) return;
     var d = result.lufs - LC_PLATFORMS[0].lufs;
-    var txt = (d >= 0 ? '-' : '+') + Math.abs(d).toFixed(1) + ' dB';
+    var txt = (d >= 0 ? '-' : '+') + (Math.abs(d) < 0.05 ? '0.0' : Math.abs(d).toFixed(1)) + ' dB';
     copyText(txt, eqBtn, 'コピーしました', 'Copied');
   });
   window.addEventListener('resize', function () { if (result) drawWave(); });
