@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **17 free browser tools:** https://linkguard-tools.github.io/tools/
+- **18 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 17 free browser tools (nothing uploaded)
+## 18 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -29,8 +29,9 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Tax & withholding calculator](https://linkguard-tools.github.io/tools/tax-calculator/) | 10% / 8%, rounding, withholding |
 | [Notion export inspector](https://linkguard-tools.github.io/tools/notion-export-inspector/) | Find broken links and relations before migrating |
 | [Notion CSV viewer](https://linkguard-tools.github.io/tools/notion-csv-viewer/) | Read and search an exported CSV as a table |
+| [X bookmark previewer](https://linkguard-tools.github.io/tools/x-bookmark-viewer/) | Open the official X archive's `bookmarks.js` (or like.js / tweets.js) in the browser: a timeline, keyword search, and the first 10 results as Markdown |
 
-## 18 paid tools (bought once)
+## 19 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -47,6 +48,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [ArcVault](https://linkguard-tools.github.io/#arcvault) — export Arc's sidebar (spaces, folders, pinned tabs) as bookmark HTML, Markdown, JSON and CSV
 - [ClientPane](https://linkguard-tools.github.io/#clientpane) — turn a Notion export into one client portal HTML file (no guest seat)
 - [LoudNorm Studio](https://linkguard-tools.github.io/#loudnorm-studio) — two-pass EBU R128 loudness normalisation with a measured true peak (YouTube −14, podcast −16, broadcast −23 LUFS)
+- [XBookmark Vault](https://linkguard-tools.github.io/#xbookmark-vault) — X bookmarks, likes and posts into a searchable SQLite vault, with tags, notes and a self-contained HTML archive
 
 **Notion**
 
@@ -68,8 +70,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (18 paid tools and 17 free tools, both languages)
-- `tools/` — the 17 free browser tools and their index
+- `index.html` — the store page (19 paid tools and 18 free tools, both languages)
+- `tools/` — the 18 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
