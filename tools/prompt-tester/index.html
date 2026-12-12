@@ -275,7 +275,7 @@
   .side-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
   .side-head h3, .out-head h3 { font-size: 15px; letter-spacing: -0.02em; }
   .side-head .meta, .out-head .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  .vars { margin-top: 10px; display: grid; gap: 10px; max-height: 430px; overflow: auto; padding-right: 2px; }
+  .vars { margin-top: 10px; display: grid; gap: 10px; max-height: 68vh; overflow: auto; padding-right: 2px; }
   .vars .empty { font-size: 12.5px; padding: 18px 14px; }
   .var { border: 1px solid var(--line-2); background: #fbfbfd; border-radius: 12px; padding: 10px 12px; }
   .var-name { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: baseline; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
@@ -898,7 +898,7 @@ function pvSample(id) {
     downloadBtn: document.getElementById('downloadBtn'),
     resetBtn: document.getElementById('resetBtn')
   };
-  var state = { values: {}, signature: '', last: null, loaded: '' };
+  var state = { values: {}, signature: '', last: null, jsonLast: null, loaded: '' };
 
   function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ja'; }
   function t(ja, en) { return lang() === 'en' ? en : ja; }
@@ -914,8 +914,19 @@ function pvSample(id) {
     paintStatus();
   }
   function jsonMsg(ja, en, err) {
-    el.jsonMsg.textContent = t(ja, en);
-    el.jsonMsg.className = err ? 'jsonmsg err' : 'jsonmsg';
+    state.jsonLast = { ja: ja, en: en, err: !!err };
+    paintJsonMsg();
+  }
+  function paintJsonMsg() {
+    var last = state.jsonLast;
+    el.jsonMsg.textContent = last ? t(last.ja, last.en) : '';
+    el.jsonMsg.className = (last && last.err) ? 'jsonmsg err' : 'jsonmsg';
+  }
+
+  var PROMPT_PLACEHOLDER_JA = '{{topic:AIで議事録を自動化する方法}} について、{{audience:中小企業の総務担当者}} 向けに書いてください。';
+  var PROMPT_PLACEHOLDER_EN = 'Write about {{topic:automating meeting notes}} for {{audience:an office manager}}, in {{length:600}} words.';
+  function paintPlaceholder() {
+    el.prompt.placeholder = t(PROMPT_PLACEHOLDER_JA, PROMPT_PLACEHOLDER_EN);
   }
 
   function signatureOf(scan) {
@@ -1226,12 +1237,15 @@ function pvSample(id) {
   window.__pvRedraw = function () {
     var scan = pvScan(el.prompt.value);
     paintSamples();
+    paintPlaceholder();
     paintForm(scan);
     paintOut(scan);
     paintStatus();
+    paintJsonMsg();
   };
 
   paintSamples();
+  paintPlaceholder();
   loadSample(state.loaded || PV_SAMPLES[0].id);
 })();
 </script>
