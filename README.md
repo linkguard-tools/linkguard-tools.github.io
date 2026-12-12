@@ -31,7 +31,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Notion CSV viewer](https://linkguard-tools.github.io/tools/notion-csv-viewer/) | Read and search an exported CSV as a table |
 | [X bookmark previewer](https://linkguard-tools.github.io/tools/x-bookmark-viewer/) | Open the official X archive's `bookmarks.js` (or like.js / tweets.js) in the browser: a timeline, keyword search, and the first 10 results as Markdown |
 
-## 19 paid tools (bought once)
+## 20 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -49,6 +49,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [ClientPane](https://linkguard-tools.github.io/#clientpane) — turn a Notion export into one client portal HTML file (no guest seat)
 - [LoudNorm Studio](https://linkguard-tools.github.io/#loudnorm-studio) — two-pass EBU R128 loudness normalisation with a measured true peak (YouTube −14, podcast −16, broadcast −23 LUFS)
 - [XBookmark Vault](https://linkguard-tools.github.io/#xbookmark-vault) — X bookmarks, likes and posts into a searchable SQLite vault, with tags, notes and a self-contained HTML archive
+- [PromptShelf](https://linkguard-tools.github.io/#prompt-shelf) — a local prompt library: full-text search, `{{variables}}` with defaults and live preview, line-diff version history, JSON/Markdown export
 
 **Notion**
 
@@ -70,7 +71,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (19 paid tools and 18 free tools, both languages)
+- `index.html` — the store page (20 paid tools and 18 free tools, both languages)
 - `tools/` — the 18 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
