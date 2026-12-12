@@ -1083,16 +1083,23 @@ var XB_SAMPLE = [
   function load(text, name, size) {
     var parsed = xbParseArchive(text);
     if (!parsed.ok) {
-      var why = t(
-        'このファイルは読めませんでした。Xのアーカイブ内の data/bookmarks.js（window.YTD.bookmarks.part0 = [...]）か、同じ形のJSONを選んでください。',
-        'That file could not be read. Choose data/bookmarks.js from the X archive (window.YTD.bookmarks.part0 = [...]) or JSON of the same shape.'
-      );
-      if (parsed.error === 'empty') why = t('ファイルが空です。', 'The file is empty.');
-      if (parsed.error === 'none') why = t('投稿が1件も見つかりませんでした。中身がブックマークの配列か確認してください。', 'No posts were found in it. Check that the file holds an array of bookmarks.');
-      if (parsed.error === 'shape') why = t('JSONは読めましたが、投稿の配列が見つかりません。', 'The JSON was read, but it holds no array of posts.');
+      var whyJa = 'このファイルは読めませんでした。Xのアーカイブ内の data/bookmarks.js（window.YTD.bookmarks.part0 = [...]）か、同じ形のJSONを選んでください。';
+      var whyEn = 'That file could not be read. Choose data/bookmarks.js from the X archive (window.YTD.bookmarks.part0 = [...]) or JSON of the same shape.';
+      if (parsed.error === 'empty') {
+        whyJa = 'ファイルが空です。';
+        whyEn = 'The file is empty.';
+      }
+      if (parsed.error === 'none') {
+        whyJa = '投稿が1件も見つかりませんでした。中身がブックマークの配列か確認してください。';
+        whyEn = 'No posts were found in it. Check that the file holds an array of bookmarks.';
+      }
+      if (parsed.error === 'shape') {
+        whyJa = 'JSONは読めましたが、投稿の配列が見つかりません。';
+        whyEn = 'The JSON was read, but it holds no array of posts.';
+      }
       state.entries = []; state.filtered = [];
       el.results.style.display = 'none';
-      setStatus(why, why, true);
+      setStatus(whyJa, whyEn, true);
       return;
     }
     state.entries = parsed.entries;
@@ -1100,14 +1107,17 @@ var XB_SAMPLE = [
     if (el.search) el.search.value = '';
     if (el.mediaOnly) el.mediaOnly.checked = false;
     refresh(false);
-    var kindText = parsed.kind === 'bookmark' ? t('ブックマーク', 'bookmarks')
-      : parsed.kind === 'like' ? t('いいね', 'likes') : t('投稿', 'posts');
+    var kindJa = parsed.kind === 'bookmark' ? 'ブックマーク' : parsed.kind === 'like' ? 'いいね' : '投稿';
+    var kindEn = parsed.kind === 'bookmark' ? 'bookmarks' : parsed.kind === 'like' ? 'likes' : 'posts';
     var kilo = size ? ' · ' + (size / 1024).toFixed(1) + ' KB' : '';
-    var extra = parsed.truncated ? t('（先頭50,000件まで）', ' (first 50,000)') : '';
-    var skipped = parsed.skipped ? t('・空の項目' + xbNum(parsed.skipped) + '件は除外', ' · ' + xbNum(parsed.skipped) + ' empty items skipped') : '';
+    var extraJa = parsed.truncated ? '（先頭50,000件まで）' : '';
+    var extraEn = parsed.truncated ? ' (first 50,000)' : '';
+    var skipJa = parsed.skipped ? '・空の項目' + xbNum(parsed.skipped) + '件は除外' : '';
+    var skipEn = parsed.skipped ? ' · ' + xbNum(parsed.skipped) + ' empty items skipped' : '';
+    var prefix = name ? name + ' — ' : '';
     setStatus(
-      (name ? name + ' — ' : '') + kindText + ' ' + xbNum(parsed.total) + '件を読み込みました' + extra + kilo + skipped + '。',
-      (name ? name + ' — ' : '') + xbNum(parsed.total) + ' ' + kindText + ' loaded' + extra + kilo + skipped + '.',
+      prefix + kindJa + ' ' + xbNum(parsed.total) + '件を読み込みました' + extraJa + kilo + skipJa + '。',
+      prefix + xbNum(parsed.total) + ' ' + kindEn + ' loaded' + extraEn + kilo + skipEn + '.',
       false
     );
   }
@@ -1149,7 +1159,7 @@ var XB_SAMPLE = [
 
   el.sample.addEventListener('click', function () {
     var text = 'window.YTD.bookmarks.part0 = ' + JSON.stringify(XB_SAMPLE) + ';\n';
-    load(text, t('サンプルデータ', 'sample data'), text.length);
+    load(text, 'bookmarks.js (sample)', text.length);
   });
 
   el.clear.addEventListener('click', function () {
