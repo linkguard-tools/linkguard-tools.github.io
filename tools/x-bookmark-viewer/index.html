@@ -142,7 +142,10 @@
   @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; min-width: 0; }
   .stat b { display: block; font-size: 20px; letter-spacing: -0.03em; line-height: 1.25; overflow-wrap: anywhere; }
-  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat .k { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat .k .ja, .stat .k .en { display: inline; }
+  html[lang="ja"] .stat .k .en { display: none; }
+  html[lang="en"] .stat .k .ja { display: none; }
   .stat.ok b { color: #12803f; }
 
   .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; min-height: 1.2em; }
@@ -320,10 +323,10 @@
 
       <div id="results" style="display:none">
         <div class="stats" style="margin-top:16px">
-          <div class="stat"><b id="statTotal">0</b><span><span class="ja">読み込んだ投稿</span><span class="en">posts loaded</span></span></div>
-          <div class="stat ok"><b id="statShown">0</b><span><span class="ja">いま表示中</span><span class="en">showing now</span></span></div>
-          <div class="stat"><b id="statRange">—</b><span><span class="ja">期間</span><span class="en">date range</span></span></div>
-          <div class="stat"><b id="statMedia">0</b><span><span class="ja">メディア付き</span><span class="en">with media</span></span></div>
+          <div class="stat"><b id="statTotal">0</b><span class="k"><span class="ja">読み込んだ投稿</span><span class="en">posts loaded</span></span></div>
+          <div class="stat ok"><b id="statShown">0</b><span class="k"><span class="ja">いま表示中</span><span class="en">showing now</span></span></div>
+          <div class="stat"><b id="statRange">—</b><span class="k"><span class="ja">期間</span><span class="en">date range</span></span></div>
+          <div class="stat"><b id="statMedia">0</b><span class="k"><span class="ja">メディア付き</span><span class="en">with media</span></span></div>
         </div>
 
         <div class="toolbar">
@@ -767,6 +770,14 @@ function xbNum(n) {
   return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
+/* "2026-03" — the month an ISO date falls in, in local time. */
+function xbFmtMonth(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + xbPad(d.getMonth() + 1);
+}
+
 /* Markdown for the first `limit` entries (default 10). */
 function xbToMarkdown(entries, limit, lang) {
   var list = entries || [];
@@ -961,7 +972,8 @@ var XB_SAMPLE = [
       if (!first || d < first) first = d;
       if (!last || d > last) last = d;
     }
-    el.statRange.textContent = first ? (xbFmtDate(first) + ' – ' + xbFmtDate(last)) : '—';
+    el.statRange.textContent = first ? (xbFmtMonth(first) + ' – ' + xbFmtMonth(last)) : '—';
+    el.statRange.title = first ? (xbFmtDate(first) + ' – ' + xbFmtDate(last)) : '';
   }
 
   function countMedia(list) {
