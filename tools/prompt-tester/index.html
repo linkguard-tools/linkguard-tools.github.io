@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロンプトの変数チェッカー＆一括展開 — {{変数}}をフォームにして、その場で埋める | PocketKit</title>
+<meta name="description" content="{{変数}} や {{変数:既定値}} を含むプロンプトを貼るだけで、変数を自動で拾って入力フォームを作り、打った端から置換した完成文を表示します。文字数・行数・概算トークン・1クリックコピーつき。サーバー送信ゼロ、ブラウザだけで動く無料ツールです。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/prompt-tester/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="プロンプトの変数チェッカー＆一括展開 — {{変数}}をフォームにして、その場で埋める | PocketKit">
+<meta property="og:description" content="{{変数}} と {{変数:既定値}} を拾って入力フォームにし、置換プレビュー・文字数・概算トークン・コピーまで。アップロード0、通信0。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/prompt-tester/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/prompt-tester/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 17c-5 0-7 3-7 7v3c0 3-1 4-3 5 2 1 3 2 3 5v3c0 4 2 7 7 7' stroke='%23ffb020' stroke-width='4.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M38 17c5 0 7 3 7 7v3c0 3 1 4 3 5-2 1-3 2-3 5v3c0 4-2 7-7 7' stroke='%23ffb020' stroke-width='4.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+
+
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 880px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 48em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="search"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 18px 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 14px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; min-width: 0; }
+  .stat b { display: block; font-size: 20px; letter-spacing: -0.03em; line-height: 1.25; overflow-wrap: anywhere; }
+  .stat .k { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat .k .ja, .stat .k .en { display: inline; }
+  html[lang="ja"] .stat .k .en { display: none; }
+  html[lang="en"] .stat .k .ja { display: none; }
+  .stat.ok b { color: #12803f; }
+
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; min-height: 1.2em; }
+  .status.err { color: #b42318; }
+
+  /* toolbar */
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 168px auto; gap: 8px; align-items: end; margin-top: 18px; }
+  @media (max-width: 720px) { .toolbar { grid-template-columns: minmax(0, 1fr) 1fr; } .toolbar .chk { grid-column: 1 / 3; } }
+  .toolbar .field { min-width: 0; }
+  .chk { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; padding: 10px 2px; }
+  .chk input { width: 16px; height: 16px; accent-color: #0d0e12; }
+
+  /* timeline */
+  .feed { margin-top: 16px; display: grid; gap: 10px; }
+  .post {
+    border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    padding: 13px 15px; box-shadow: 0 1px 2px rgba(13,14,18,.03);
+  }
+  .post-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .kind {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase;
+    border-radius: 999px; padding: 2px 7px; background: #eef0f6; color: var(--muted); flex: none;
+  }
+  .kind.bookmark { background: #e8f6ee; color: #0f6b36; }
+  .kind.like { background: #fdecef; color: #a3213a; }
+  .post-top b { font-size: 13.5px; letter-spacing: -0.01em; }
+  .post-top .when { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .post-top .src { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .post-top .src:hover { border-color: var(--ink); }
+  .post .body { margin-top: 8px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .post .body:empty { display: none; }
+  .post-links { margin-top: 9px; display: grid; gap: 3px; }
+  .post-links a { font-family: var(--mono); font-size: 11.5px; color: #1f4fa8; text-decoration: none; overflow-wrap: anywhere; }
+  .post-links a:hover { text-decoration: underline; }
+  .post-media { margin-top: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 12px; padding: 22px 16px; text-align: center; }
+
+  /* markdown panel */
+  .mdpanel { margin-top: 22px; border-top: 1px solid var(--line-2); padding-top: 18px; }
+  .md-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; }
+  .md-head h3 { font-size: 16px; letter-spacing: -0.02em; }
+  .md-head .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  #mdOut { min-height: 360px; max-height: 460px; font-size: 12px; background: #fcfcfe; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+
+  .pitch { margin-top: 18px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; max-width: 52em; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 64em; }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 48em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink > b { display: block; font-size: 14px; }
+  .rellink > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  html[lang="ja"] .share-brand > span.en { display: none; }
+  html[lang="en"] .share-brand > span.ja { display: none; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+  /* ---- prompt tester ---- */
+  .edit-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 22px; align-items: start; }
+  @media (max-width: 880px) { .edit-grid { grid-template-columns: 1fr; } }
+  .edit-col { min-width: 0; }
+  #prompt { min-height: 300px; font-size: 12.5px; line-height: 1.65; background: #fcfcfe; }
+  .lbl-sm { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .field.grow { flex: 1 1 210px; min-width: 0; }
+  .side-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
+  .side-head h3, .out-head h3 { font-size: 15px; letter-spacing: -0.02em; }
+  .side-head .meta, .out-head .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .vars { margin-top: 10px; display: grid; gap: 10px; max-height: 430px; overflow: auto; padding-right: 2px; }
+  .vars .empty { font-size: 12.5px; padding: 18px 14px; }
+  .var { border: 1px solid var(--line-2); background: #fbfbfd; border-radius: 12px; padding: 10px 12px; }
+  .var-name { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: baseline; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .var-name code { font-family: var(--mono); font-size: 12px; background: #eef0f6; border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+  .var-count { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #e8f6ee; border-radius: 999px; padding: 1px 7px; }
+  .var-def { font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+  .var input { font-family: var(--sans); font-size: 13px; }
+  .var .var-hint { display: block; margin-top: 5px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .jsonbox { margin-top: 12px; border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; background: #fbfbfd; }
+  .jsonbox summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .jsonbox textarea { margin-top: 8px; min-height: 94px; font-size: 12px; }
+  .jsonmsg { margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 1.2em; }
+  .jsonmsg.err { color: #b42318; }
+  .outpanel { margin-top: 20px; border-top: 1px solid var(--line-2); padding-top: 16px; }
+  .out-head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; justify-content: space-between; }
+  .preview {
+    margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #fcfcfe;
+    padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+    white-space: pre-wrap; overflow-wrap: anywhere; min-height: 150px; max-height: 440px; overflow: auto;
+  }
+  .preview mark { border-radius: 4px; padding: 0 2px; color: inherit; }
+  .preview mark.pv-val { background: #dff3e7; }
+  .preview mark.pv-hole { background: #fff1c9; color: #7a5200; }
+  .preview .ph { color: var(--muted); font-family: var(--sans); font-size: 12.5px; }
+
+</style>
+</head>
+<body data-title-en="Prompt variable tester — turn {{variables}} into a form and fill it live | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4c-2 0-3 1.2-3 3v2c0 1.3-.6 1.8-1.5 2.2.9.4 1.5 1 1.5 2.2v2c0 1.8 1 3 3 3"/>
+          <path d="M15 4c2 0 3 1.2 3 3v2c0 1.3.6 1.8 1.5 2.2-.9.4-1.5 1-1.5 2.2v2c0 1.8-1 3-3 3"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">20の道具</span><span class="en">The tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ 変数つきプロンプト</span><span class="en">Free browser tool · prompts with variables</span></p>
+    <h1><span class="ja">{{変数}} のまま、<br><span class="thin">毎回コピーして手で書き換えていませんか。</span></span>
+        <span class="en">Still filling in <br><span class="thin">the same blanks by hand every time?</span></span></h1>
+    <p class="lead"><span class="ja"><code>{{topic}}</code> や <code>{{tone:やさしく}}</code> のように書かれたプロンプトを、下の欄にそのまま貼ってください。書式を読んで変数を拾い、入力欄を並べ、打った端から置換した完成文を出します。文字数・行数・概算トークンもその場で数えます。本文はこのタブの外に出ません。</span>
+        <span class="en">Paste a prompt written with <code>{{topic}}</code> or <code>{{tone:friendly}}</code> into the box below. It reads the syntax, picks up the variables, lays out a field for each one and shows the finished text as you type. Characters, lines and a rough token count are counted on the spot. Nothing leaves this tab.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <div class="edit-grid">
+        <div class="edit-col">
+          <label class="lbl" for="prompt"><span class="ja">プロンプト本文（{{変数}} ／ {{変数:既定値}}）</span><span class="en">Prompt text ({{variable}} / {{variable:default}})</span></label>
+          <textarea id="prompt" spellcheck="false" placeholder="{{topic:AIで議事録を自動化する方法}} について、{{audience:中小企業の総務担当者}} 向けに書いてください。"></textarea>
+          <div class="row" style="margin-top:10px">
+            <div class="field grow">
+              <label class="lbl-sm" for="samples"><span class="ja">サンプルを読み込む</span><span class="en">Load a sample</span></label>
+              <select id="samples"></select>
+            </div>
+            <button type="button" class="btn btn-ghost" id="clearBtn"><span class="ja">クリア</span><span class="en">Clear</span></button>
+          </div>
+          <p class="status" id="status" role="status"><span class="ja">サンプルを読み込みました。本文を書き換えると、右の入力欄と下のプレビューがすぐ追従します。</span><span class="en">The sample is loaded. Edit it and the fields and preview follow at once.</span></p>
+        </div>
+
+        <div class="edit-col">
+          <div class="side-head">
+            <h3><span class="ja">変数</span><span class="en">Variables</span></h3>
+            <span class="meta" id="varMeta">—</span>
+          </div>
+          <div id="vars" class="vars"></div>
+          <details class="jsonbox" id="jsonBox">
+            <summary><span class="ja">JSONで値をまとめて入れる</span><span class="en">Fill every value from JSON</span></summary>
+            <textarea id="jsonIn" spellcheck="false" placeholder='{"topic": "AIで議事録を自動化する方法", "tone": "やさしく、具体例多め"}'></textarea>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn btn-ghost" id="jsonApply"><span class="ja">この値を入れる</span><span class="en">Apply these values</span></button>
+              <button type="button" class="btn btn-ghost" id="jsonSkel"><span class="ja">ひな形を入れる</span><span class="en">Insert a skeleton</span></button>
+            </div>
+            <p class="jsonmsg" id="jsonMsg"></p>
+          </details>
+        </div>
+      </div>
+
+      <div class="stats" style="margin-top:20px">
+        <div class="stat"><b id="statVars">0</b><span class="k"><span class="ja">変数</span><span class="en">variables</span></span></div>
+        <div class="stat"><b id="statChars">0</b><span class="k"><span class="ja">文字数</span><span class="en">characters</span></span></div>
+        <div class="stat"><b id="statLines">0</b><span class="k"><span class="ja">行数</span><span class="en">lines</span></span></div>
+        <div class="stat ok"><b id="statTokens">0</b><span class="k"><span class="ja">概算トークン</span><span class="en">est. tokens</span></span></div>
+      </div>
+
+      <div class="outpanel">
+        <div class="out-head">
+          <h3><span class="ja">置換プレビュー</span><span class="en">Filled preview</span></h3>
+          <span class="meta" id="outMeta">—</span>
+        </div>
+        <pre id="preview" class="preview" aria-live="polite"></pre>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" id="copyBtn"><span class="ja">完成したプロンプトをコピー</span><span class="en">Copy the finished prompt</span></button>
+          <button type="button" class="btn btn-ghost" id="downloadBtn"><span class="ja">.txt で保存</span><span class="en">Save as .txt</span></button>
+          <button type="button" class="btn btn-ghost" id="resetBtn"><span class="ja">既定値に戻す</span><span class="en">Back to defaults</span></button>
+        </div>
+        <p class="hint"><span class="ja">緑は入力した値、黄色はまだ埋まっていない変数です。空欄のままの変数は既定値で補い、既定値のないものは <code>{{変数}}</code> のまま残ります（プロンプトエディタで書き直すときに、どこが残っているか分かるように）。</span><span class="en">Green is a value you typed; yellow is a variable still open. A field left empty falls back to its default, and a variable with no default stays as <code>{{variable}}</code>, so you can see what is left when you take the text back to your editor.</span></p>
+      </div>
+
+      <div class="pitch">
+        <div>
+          <b><span class="ja">何百本ものプロンプトを抱えるなら、手元の図書館へ。</span><span class="en">When the prompts pile up, keep them in a library on your machine.</span></b>
+          <span class="sub"><span class="ja">PromptShelf は、プロンプトをSQLiteに貯めて全文検索し、{{変数}}を同じ書式のフォームで埋め、版の履歴を差分で残し、Markdown／JSONへ一括書き出しする買い切りのデスクトップアプリです（Gumroad $19 ／ BOOTH ¥2,480）。</span><span class="en">PromptShelf stores your prompts in SQLite on your computer, searches every word, fills the same {{variables}} from a form, keeps a real version history with diffs, and exports everything to Markdown or JSON — a one-time desktop app (Gumroad $19 · BOOTH ¥2,480).</span></span>
+        </div>
+        <div class="row">
+          <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/prompt-shelf?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=prompt_tester&amp;utm_campaign=prompt_shelf" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad で見る（$19 → $14.25）</span><span class="en">See it on Gumroad · $19 → $14.25</span></a>
+          <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9361947?utm_source=free_tool&amp;utm_medium=prompt_tester&amp;utm_campaign=prompt_shelf" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH（¥2,480）</span><span class="en">BOOTH · ¥2,480</span></a>
+        </div>
+      </div>
+    </div>
+
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。貼ったプロンプトも入力した値も、このタブの中だけで扱います。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The prompt you paste and the values you type stay inside this tab. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">書式は PromptShelf と同じです。<code>{{名前}}</code> と <code>{{名前:既定値}}</code> を読み、同じ名前はまとめて1つの欄になります。変数名は40文字・既定値は200文字・1本のプロンプトにつき40個まで。名前は1文字目が数字以外の文字で、使えるのは文字・数字・<code>_ . -</code> と空白です（日本語の名前も使えます）。1行をまたぐ <code>{{ … }}</code>、変数名に使えない文字を含むもの、閉じていない <code>{{</code> は置換せず本文のまま残し、上の状態欄で知らせます。トークン数は文字種から出した概算で、実際のモデルの数え方とは少しずれます。</span><span class="en">The syntax is the same as PromptShelf: <code>{{name}}</code> and <code>{{name:default}}</code>, and a repeated name fills one field. Names up to 40 characters, defaults up to 200, and 40 variables per prompt. A name starts with a non-digit letter and may use letters, digits, <code>_ . -</code> and spaces (non-Latin names work too). Anything that spans a line break, holds a character a name cannot use, or is an unclosed <code>{{</code> is left exactly as written and reported in the status line. The token count is an estimate from the characters, so expect it to differ a little from a real model's count.</span></p>
+
+    <div class="share">
+      <div class="share-inner">
+        <div class="share-brand">
+          <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+          <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+          <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+        </div>
+        <div class="row">
+          <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%81%AE%7B%7B%E5%A4%89%E6%95%B0%7D%7D%E3%82%92%E5%B8%96%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E5%85%A5%E5%8A%9B%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%81%AB%E3%81%AA%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%E3%80%82%E7%BD%AE%E6%8F%9B%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%83%BB%E6%96%87%E5%AD%97%E6%95%B0%E3%83%BB%E6%A6%82%E7%AE%97%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%83%BB%E3%83%AF%E3%83%B3%E3%82%AF%E3%83%AA%E3%83%83%E3%82%AF%E3%82%B3%E3%83%94%E3%83%BC%E3%80%82%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-tester%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+          <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Paste%20a%20prompt%20with%20%7B%7Bvariables%7D%7D%20and%20it%20becomes%20a%20form%3A%20live%20fill-in%2C%20character%20count%2C%20token%20estimate%2C%20one-click%20copy.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-tester%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+          <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+        </div>
+      </div>
+      <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">プロンプトも値も、このタブが読むだけ。どこにも送信しません。</span><span class="en">The prompt and the values are read in this tab; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">ログインもAPIキーも要りません。開いた瞬間から使えます。</span><span class="en">No sign-in and no API key. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">置換も数え方も端末の中で計算します。外部AIに渡しません。</span><span class="en">Filling and counting run on your machine, not in an outside AI service.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">PocketKit ／ 有料版</span><span class="en">PocketKit · Paid editions</span></p>
+    <h2><span class="ja">その場で埋めるのはここまで。貯めて、探して、戻すのは PromptShelf で。</span><span class="en">Filling one prompt ends here. Keeping, searching and rolling back is PromptShelf.</span></h2>
+    <p>
+      <span class="ja">この無料ツールは、1本のプロンプトを貼って、変数を埋めて、完成文をコピーするところまで。有料版『PromptShelf』（Gumroad $19・コード <b>POCKET25</b> で $14.25 ／ BOOTH ¥2,480）は、何百本ものプロンプトをSQLiteの図書館に貯め、全文検索し、同じ <code>{{変数}}</code> 書式をフォームで埋め、版の履歴を差分で残し、Markdown／JSON／CSVへ一括書き出しする買い切りのデスクトップアプリです。Python標準ライブラリだけで動き、Windows / macOS / Linux に対応、アカウントも通信も要りません。</span>
+      <span class="en">This free tool takes one prompt, fills its variables and copies the finished text. PromptShelf ($19 on Gumroad, $14.25 with code <b>POCKET25</b> · ¥2,480 on BOOTH) keeps hundreds of prompts in a SQLite library on your machine — full-text search, the same <code>{{variable}}</code> form, a real version history with line diffs, and one-shot export to Markdown, JSON or CSV. It is a one-time desktop app built on the Python standard library, runs on Windows, macOS and Linux, and needs no account and no network.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/prompt-shelf?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=prompt_tester&amp;utm_campaign=prompt_shelf" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad で見る（$19 → $14.25）</span><span class="en">See it on Gumroad · $19 → $14.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9361947?utm_source=free_tool&amp;utm_medium=prompt_tester&amp;utm_campaign=prompt_shelf" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTH で見る（¥2,480）</span><span class="en">See it on BOOTH · ¥2,480</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">ほかの有料ツール</span><span class="en">Other paid tools</span></a>
+    </div>
+    <small><span class="ja">このツールは文章を置き換えて表示するだけで、どこにも保存しません。タブを閉じると入力した値は消えます（プロンプト本文はこのページを再読み込みするまで残ります）。</span><span class="en">This tool only substitutes text for display and saves nothing. Closing the tab clears the values you typed (the prompt text stays until this page is reloaded).</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">見出し・表・コードを描画してNotionブロック数を概算</span><span class="en">render headings, tables and code; estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">改行整理・重複行削除・文字数</span><span class="en">line breaks, duplicates, counts</span></span>
+      </a>
+      <a class="rellink" href="../x-bookmark-viewer/">
+        <b><span class="ja">Xブックマークビューア</span><span class="en">X bookmark previewer</span></b>
+        <span><span class="ja">bookmarks.jsをプレビュー・検索・Markdown化</span><span class="en">preview, search and export bookmarks.js</span></span>
+      </a>
+      <a class="rellink" href="../notion-export-inspector/">
+        <b><span class="ja">Notionエクスポート点検</span><span class="en">Notion export inspector</span></b>
+        <span><span class="ja">壊れたリンク・ID・リレーション列を数える</span><span class="en">count broken links, IDs and relation columns</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・追跡パラメータの削除</span><span class="en">strip UTM and tracking</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%81%AE%7B%7B%E5%A4%89%E6%95%B0%7D%7D%E3%82%92%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%81%AB%E3%81%99%E3%82%8B%E7%84%A1%E6%96%99%E3%83%84%E3%83%BC%E3%83%AB%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-tester%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+    </p>
+  </div>
+</footer>
+<script>
+/* ---------------------------------------------------------------- lang */
+(function () {
+  var jaTitle = document.title;
+  var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+  function setLang(lang, remember) {
+    lang = (lang === 'en') ? 'en' : 'ja';
+    document.documentElement.lang = lang;
+    document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+    }
+    if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    if (window.__pvRedraw) window.__pvRedraw();
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+  var fromUrl = null;
+  try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+  setLang(fromUrl || saved || browser, false);
+  var buttons = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+  }
+})();
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* The same placeholder grammar as PromptShelf: {{name}} and
+   {{name:default}}. Nothing spans a line break, a name may not contain a
+   character a name cannot use, and a single or unclosed "{{" stays text. */
+var PV_MAX_NAME = 40;
+var PV_MAX_DEFAULT = 200;
+var PV_MAX_VARIABLES = 40;
+
+function pvTrim(s) {
+  return String(s == null ? '' : s).replace(/^[ \t]+/, '').replace(/[ \t]+$/, '');
+}
+
+function pvLength(s) {
+  var text = String(s == null ? '' : s);
+  var n = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < text.length) {
+      var d = text.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) i++;
+    }
+    n++;
+  }
+  return n;
+}
+
+/* Letters of any script that a variable name may start with. */
+function pvIsLetterCode(cp) {
+  if (cp >= 65 && cp <= 90) return true;
+  if (cp >= 97 && cp <= 122) return true;
+  if (cp === 95) return true;
+  if (cp >= 0x00C0 && cp <= 0x024F) return true;
+  if (cp >= 0x0370 && cp <= 0x052F) return true;
+  if (cp >= 0x3040 && cp <= 0x30FF) return true;
+  if (cp >= 0x3400 && cp <= 0x4DBF) return true;
+  if (cp >= 0x4E00 && cp <= 0x9FFF) return true;
+  if (cp >= 0xAC00 && cp <= 0xD7AF) return true;
+  if (cp >= 0xFF21 && cp <= 0xFF3A) return true;
+  if (cp >= 0xFF41 && cp <= 0xFF5A) return true;
+  return false;
+}
+
+function pvIsNameChar(ch) {
+  var cp = ch.charCodeAt(0);
+  if (pvIsLetterCode(cp)) return true;
+  if (cp >= 48 && cp <= 57) return true;
+  if (cp === 46 || cp === 45 || cp === 32) return true;
+  return false;
+}
+
+function pvNormalizeName(value) {
+  var s = String(value == null ? '' : value);
+  s = s.replace(/[ \t]+/g, ' ');
+  s = pvTrim(s);
+  if (s.length > PV_MAX_NAME) s = s.slice(0, PV_MAX_NAME);
+  return s;
+}
+
+function pvNameOk(name) {
+  if (!name) return false;
+  if (!pvIsLetterCode(name.charCodeAt(0))) return false;
+  for (var i = 0; i < name.length; i++) {
+    if (!pvIsNameChar(name.charAt(i))) return false;
+  }
+  return true;
+}
+
+/* One pass over the text. Returns the tokens (so a render never re-parses),
+   the distinct variables in first-appearance order, and what was refused. */
+function pvScan(text) {
+  var s = String(text == null ? '' : text);
+  var tokens = [];
+  var vars = [];
+  var byName = {};
+  var errors = [];
+  var count = 0;
+  var i = 0;
+  while (true) {
+    var open = s.indexOf('{{', i);
+    if (open < 0) {
+      if (i < s.length) tokens.push({ t: 'text', s: s.slice(i) });
+      break;
+    }
+    if (open > i) tokens.push({ t: 'text', s: s.slice(i, open) });
+    var close = s.indexOf('}}', open + 2);
+    if (close < 0) {
+      errors.push({ kind: 'unclosed', at: open });
+      tokens.push({ t: 'text', s: s.slice(open) });
+      break;
+    }
+    var inner = s.slice(open + 2, close);
+    if (inner.indexOf('\n') >= 0 || inner.indexOf('\r') >= 0) {
+      errors.push({ kind: 'multiline', at: open });
+      tokens.push({ t: 'text', s: s.slice(open, open + 2) });
+      i = open + 2;
+      continue;
+    }
+    if (inner.indexOf('{') >= 0) {
+      tokens.push({ t: 'text', s: s.slice(open, open + 2) });
+      i = open + 2;
+      continue;
+    }
+    var body = pvTrim(inner);
+    var namePart = body;
+    var def = '';
+    var colon = body.indexOf(':');
+    if (colon >= 0) {
+      namePart = pvTrim(body.slice(0, colon));
+      def = pvTrim(body.slice(colon + 1));
+    }
+    var name = pvNormalizeName(namePart);
+    if (!pvNameOk(name)) {
+      errors.push({ kind: 'badname', at: open, raw: s.slice(open, close + 2) });
+      tokens.push({ t: 'text', s: s.slice(open, close + 2) });
+      i = close + 2;
+      continue;
+    }
+    if (def.length > PV_MAX_DEFAULT) def = def.slice(0, PV_MAX_DEFAULT);
+    var known = byName[name];
+    if (!known) {
+      if (vars.length >= PV_MAX_VARIABLES) {
+        errors.push({ kind: 'toomany', at: open, raw: s.slice(open, close + 2) });
+        tokens.push({ t: 'text', s: s.slice(open, close + 2) });
+        i = close + 2;
+        continue;
+      }
+      known = { name: name, def: def, count: 0 };
+      byName[name] = known;
+      vars.push(known);
+    } else if (!known.def && def) {
+      known.def = def;
+    }
+    known.count++;
+    count++;
+    tokens.push({ t: 'var', name: name, def: def, raw: s.slice(open, close + 2) });
+    i = close + 2;
+  }
+  return { text: s, tokens: tokens, vars: vars, errors: errors, count: count };
+}
+
+function pvParse(text) {
+  return pvScan(text);
+}
+
+function pvValueFor(variable, values) {
+  var given = values ? values[variable.name] : null;
+  if (given != null && String(given).replace(/[ \t\r\n]/g, '') !== '') return String(given);
+  return variable.def || '';
+}
+
+function pvRender(text, values) {
+  var scan = pvScan(text);
+  var map = {};
+  for (var i = 0; i < scan.vars.length; i++) map[scan.vars[i].name] = scan.vars[i];
+  var out = '';
+  for (var j = 0; j < scan.tokens.length; j++) {
+    var tok = scan.tokens[j];
+    if (tok.t === 'text') { out += tok.s; continue; }
+    var value = pvValueFor(map[tok.name], values);
+    out += value ? value : tok.raw;
+  }
+  return out;
+}
+
+/* Pieces for the preview: text, a value that was filled in, or a place that
+   is still open. The page draws these with text nodes, never as HTML. */
+function pvSegments(text, values) {
+  var scan = pvScan(text);
+  var map = {};
+  for (var i = 0; i < scan.vars.length; i++) map[scan.vars[i].name] = scan.vars[i];
+  var segs = [];
+  for (var j = 0; j < scan.tokens.length; j++) {
+    var tok = scan.tokens[j];
+    if (tok.t === 'text') {
+      segs.push({ t: 'text', s: tok.s });
+      continue;
+    }
+    var value = pvValueFor(map[tok.name], values);
+    if (value) segs.push({ t: 'value', s: value, name: tok.name });
+    else segs.push({ t: 'empty', s: tok.raw, name: tok.name });
+  }
+  return segs;
+}
+
+function pvMissing(text, values) {
+  var scan = pvScan(text);
+  var names = [];
+  var map = {};
+  for (var i = 0; i < scan.vars.length; i++) map[scan.vars[i].name] = scan.vars[i];
+  for (var j = 0; j < scan.vars.length; j++) {
+    if (!pvValueFor(map[scan.vars[j].name], values)) names.push(scan.vars[j].name);
+  }
+  return names;
+}
+
+function pvIsCjkCode(cp) {
+  if (cp >= 0x1100 && cp <= 0x11FF) return true;
+  if (cp >= 0x2E80 && cp <= 0x303F) return true;
+  if (cp >= 0x3040 && cp <= 0x9FFF) return true;
+  if (cp >= 0xAC00 && cp <= 0xD7AF) return true;
+  if (cp >= 0xF900 && cp <= 0xFAFF) return true;
+  if (cp >= 0xFF00 && cp <= 0xFF60) return true;
+  return false;
+}
+
+/* A rough token count: one token per CJK character, one per four characters
+   of a Latin run. Meant as an order-of-magnitude figure, not a model's count. */
+function pvTokens(text) {
+  var s = String(text == null ? '' : text);
+  if (!s) return 0;
+  var cjk = 0;
+  var latin = 0;
+  var run = 0;
+  function flush() {
+    if (run > 0) { latin += Math.ceil(run / 4); run = 0; }
+  }
+  for (var i = 0; i < s.length; i++) {
+    var cp = s.charCodeAt(i);
+    if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < s.length) {
+      var d = s.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) { cp = 0x10000 + ((cp - 0xD800) * 0x400) + (d - 0xDC00); i++; }
+    }
+    if (cp === 32 || cp === 9 || cp === 10 || cp === 13 || cp === 0x3000) { flush(); continue; }
+    if (pvIsCjkCode(cp)) { flush(); cjk++; continue; }
+    run++;
+  }
+  flush();
+  return cjk + latin;
+}
+
+function pvStats(text) {
+  var s = String(text == null ? '' : text);
+  var lines = s ? s.split('\n').length : 0;
+  var words = 0;
+  var m = s.match(/[^ \t\r\n\u3000]+/g);
+  if (m) words = m.length;
+  return {
+    chars: pvLength(s),
+    charsNoSpace: pvLength(s.replace(/[ \t\r\n\u3000]/g, '')),
+    lines: lines,
+    words: words,
+    tokens: pvTokens(s)
+  };
+}
+
+/* A JSON object of name -> value, for pasting a set of values at once. */
+function pvValuesFromJson(raw) {
+  var text = String(raw == null ? '' : raw).replace(/^\s+|\s+$/g, '');
+  if (!text) return { ok: false, error: 'empty', values: {}, ignored: [] };
+  var data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, error: 'json', values: {}, ignored: [] };
+  }
+  if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]') {
+    return { ok: false, error: 'shape', values: {}, ignored: [] };
+  }
+  var values = {};
+  var ignored = [];
+  for (var key in data) {
+    if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+    var name = pvNormalizeName(key);
+    if (!pvNameOk(name)) { ignored.push(key); continue; }
+    var v = data[key];
+    if (v == null) values[name] = '';
+    else if (typeof v === 'object') values[name] = JSON.stringify(v);
+    else values[name] = String(v);
+  }
+  return { ok: true, error: '', values: values, ignored: ignored };
+}
+
+function pvJsonSkeleton(vars) {
+  var lines = [];
+  for (var i = 0; i < vars.length; i++) {
+    var name = String(vars[i].name).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    var def = String(vars[i].def || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ');
+    lines.push('  "' + name + '": "' + def + '"');
+  }
+  return lines.length ? '{\n' + lines.join(',\n') + '\n}' : '{}';
+}
+
+/* Four sample prompts. The signature in the reply sample is the same
+   fictional identity the other free tools use. */
+var PV_SAMPLES = [
+  {
+    id: 'blog',
+    title: { ja: 'ブログ記事の構成', en: 'Blog post outline' },
+    body: {
+      ja: 'あなたは経験10年の編集者です。次のテーマで、読者が最後まで読むブログ記事の構成を作ってください。\n\nテーマ: {{topic:AIで議事録を自動化する方法}}\n読者: {{audience:中小企業の総務担当者}}\n記事の長さ: {{length:2500}}字\nトーン: {{tone:やさしく、具体例多め}}\n\n出力の形:\n1. タイトル案を3つ（32文字以内）\n2. 導入（読者の悩みを1文で）\n3. 見出しH2を4〜6個、各見出しに書く内容を2文\n4. 最後に、読者が今日やる1ステップ\n\n注意:\n- {{ng:根拠のない数字や実績を書かない}}\n- 「{{topic}}」から外れない\n- {{tone}}の空気を全体に通す\n',
+      en: 'You are an editor with ten years of experience. Build the outline of a blog post a reader will finish.\n\nTopic: {{topic:automating meeting notes with AI}}\nReader: {{audience:an office manager at a small company}}\nLength: {{length:1200}} words\nTone: {{tone:warm, with concrete examples}}\n\nShape of the answer:\n1. Three title options (under 60 characters)\n2. An opening that names the reader\'s problem in one sentence\n3. Four to six H2 headings, each with two sentences of what goes there\n4. One step the reader can do today\n\nRules:\n- {{ng:no numbers or results we cannot back up}}\n- Stay on "{{topic}}"\n- Keep the whole piece in this tone: {{tone}}\n'
+    }
+  },
+  {
+    id: 'reply',
+    title: { ja: 'お客様への返信メール', en: 'Customer reply email' },
+    body: {
+      ja: 'あなたはカスタマーサポート担当です。次のお客様メールに返信してください。\n\nお客様名: {{name:田中様}}\n件名: {{subject:請求書の宛名について}}\n困りごと: {{issue:会社名が旧社名のまま請求書が届いた}}\n使える解決策: {{fix:次回分から新社名に変更し、今回分は再発行する}}\n署名: {{signature:Alex Rivera / Example Labs サポート}}\n\n条件:\n- 200字以内、敬語、言い訳から入らない\n- 最初の1文でお詫びと結論\n- 次のアクションと期日を必ず書く\n- お客様の呼び方は「{{name}}」で統一する\n',
+      en: 'You are on a customer support desk. Reply to this customer email.\n\nCustomer: {{name:Ms. Tanaka}}\nSubject: {{subject:the name on our invoice}}\nProblem: {{issue:the invoice still shows our old company name}}\nWhat we can do: {{fix:change the name from the next invoice and reissue this one}}\nSign-off: {{signature:Alex Rivera / Example Labs support}}\n\nRules:\n- Under 120 words, polite, no excuses first\n- The first sentence carries the apology and the answer\n- Name the next action and the date it happens\n- Address the customer only as "{{name}}"\n'
+    }
+  },
+  {
+    id: 'review',
+    title: { ja: 'コードレビューの依頼', en: 'Code review request' },
+    body: {
+      ja: 'あなたは経験の長いエンジニアで、次のプルリクエストをレビューします。\n\n言語: {{language:Python}}\n変更の内容: {{summary:アップロード処理にリトライを追加}}\n気にしているリスク: {{risk:失敗が静かに飲み込まれること}}\nコード:\n{{code:def upload(path): ...}}\n\n次の形で返してください:\n1. マージ前に必ず直すべき1点\n2. 小さめの提案を2つ（それぞれ1行）\n3. 「{{risk}}」に対するテスト案を1つ\n\n250語以内。褒めるための前置きは書かない。\n',
+      en: 'You are a senior engineer reviewing a pull request.\n\nLanguage: {{language:Python}}\nWhat the change does: {{summary:adds retry logic to the upload job}}\nRisk we care about: {{risk:silent data loss}}\nCode:\n{{code:def upload(path): ...}}\n\nAnswer in this shape:\n1. The one thing that must change before merge\n2. Two smaller suggestions, one line each\n3. One test for "{{risk}}"\n\nUnder 250 words. No praise padding.\n'
+    }
+  },
+  {
+    id: 'shop',
+    title: { ja: '商品説明の量産（日本語の変数）', en: 'Product copy (non-Latin names)' },
+    body: {
+      ja: 'あなたはECのコピーライターです。次の商品の説明文を書いてください。\n\n商品名: {{商品名:アルミ ノートPCスタンド}}\n主な特長: {{特長:アルミ・6段階・折りたたみ}}\n想定のお客様: {{お客様:在宅勤務で肩こりが気になる人}}\n価格: {{価格:3,980円}}\n文字数: {{文字数:180}}\n\n出力: 見出し1行＋本文{{文字数}}字＋箇条書き3つ。\n「{{商品名}}」を本文の最初と最後に1回ずつ入れてください。\n誇張表現と、根拠のないNo.1表記は使わないこと。\n',
+      en: 'You write product copy for an online shop. Write the description for this product.\n\nProduct: {{商品名:アルミ ノートPCスタンド}}\nKey features: {{特長:アルミ・6段階・折りたたみ}}\nWho it is for: {{お客様:在宅勤務で肩こりが気になる人}}\nPrice: {{価格:3,980円}}\nLength: {{文字数:180}} characters\n\nOutput: one headline line, {{文字数}} characters of body copy, then three bullets.\nPut "{{商品名}}" once at the start and once at the end of the body.\nNo hype, and no "#1" claims we cannot back up.\n'
+    }
+  }
+];
+
+function pvSample(id) {
+  for (var i = 0; i < PV_SAMPLES.length; i++) {
+    if (PV_SAMPLES[i].id === id) return PV_SAMPLES[i];
+  }
+  return PV_SAMPLES[0];
+}
+/*==CORE-END==*/
+/* ------------------------------------------------------------------ ui */
+(function () {
+  var el = {
+    prompt: document.getElementById('prompt'),
+    samples: document.getElementById('samples'),
+    clearBtn: document.getElementById('clearBtn'),
+    status: document.getElementById('status'),
+    vars: document.getElementById('vars'),
+    varMeta: document.getElementById('varMeta'),
+    jsonIn: document.getElementById('jsonIn'),
+    jsonApply: document.getElementById('jsonApply'),
+    jsonSkel: document.getElementById('jsonSkel'),
+    jsonMsg: document.getElementById('jsonMsg'),
+    statVars: document.getElementById('statVars'),
+    statChars: document.getElementById('statChars'),
+    statLines: document.getElementById('statLines'),
+    statTokens: document.getElementById('statTokens'),
+    preview: document.getElementById('preview'),
+    outMeta: document.getElementById('outMeta'),
+    copyBtn: document.getElementById('copyBtn'),
+    downloadBtn: document.getElementById('downloadBtn'),
+    resetBtn: document.getElementById('resetBtn')
+  };
+  var state = { values: {}, signature: '', last: null, loaded: '' };
+
+  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ja'; }
+  function t(ja, en) { return lang() === 'en' ? en : ja; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function paintStatus() {
+    if (!state.last) return;
+    el.status.textContent = t(state.last.ja, state.last.en);
+    el.status.className = state.last.err ? 'status err' : 'status';
+  }
+  function setStatus(ja, en, err) {
+    state.last = { ja: ja, en: en, err: !!err };
+    paintStatus();
+  }
+  function jsonMsg(ja, en, err) {
+    el.jsonMsg.textContent = t(ja, en);
+    el.jsonMsg.className = err ? 'jsonmsg err' : 'jsonmsg';
+  }
+
+  function signatureOf(scan) {
+    var parts = [];
+    for (var i = 0; i < scan.vars.length; i++) {
+      var v = scan.vars[i];
+      parts.push(v.name + '\u0001' + v.count + '\u0001' + v.def);
+    }
+    return parts.join('\u0002');
+  }
+
+  /* Every field's text, so nothing typed is lost when the form is rebuilt. */
+  function collect() {
+    var fields = el.vars.querySelectorAll('input[data-name]');
+    for (var i = 0; i < fields.length; i++) {
+      state.values[fields[i].getAttribute('data-name')] = fields[i].value;
+    }
+  }
+
+  function paintForm(scan) {
+    while (el.vars.firstChild) el.vars.removeChild(el.vars.firstChild);
+    if (!scan.vars.length) {
+      var emptyEl = document.createElement('p');
+      emptyEl.className = 'empty';
+      emptyEl.textContent = t('まだ変数がありません。本文の変わる部分を {{ }} で囲むと、ここに入力欄が並びます。', 'No variables yet. Wrap the part that changes in {{ }} and a field appears here.');
+      el.vars.appendChild(emptyEl);
+      el.varMeta.textContent = t('0個', '0 variables');
+      return;
+    }
+    for (var i = 0; i < scan.vars.length; i++) {
+      var v = scan.vars[i];
+      var card = document.createElement('div');
+      card.className = 'var';
+      var lab = document.createElement('label');
+      lab.className = 'var-name';
+      lab.setAttribute('for', 'v' + i);
+      var code = document.createElement('code');
+      code.textContent = '{{' + v.name + '}}';
+      lab.appendChild(code);
+      var cnt = document.createElement('span');
+      cnt.className = 'var-count';
+      cnt.textContent = '×' + v.count;
+      lab.appendChild(cnt);
+      if (v.def) {
+        var defTag = document.createElement('span');
+        defTag.className = 'var-def';
+        defTag.textContent = t('既定値', 'default') + ': ' + v.def;
+        lab.appendChild(defTag);
+      }
+      card.appendChild(lab);
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'v' + i;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('data-name', v.name);
+      if (state.values[v.name] != null) input.value = state.values[v.name];
+      else if (v.def) input.value = v.def;
+      if (v.def) input.placeholder = v.def;
+      input.addEventListener('input', function () {
+        collect();
+        paintOut(pvScan(el.prompt.value));
+        paintStatusFor(pvScan(el.prompt.value));
+      });
+      card.appendChild(input);
+      el.vars.appendChild(card);
+    }
+    el.varMeta.textContent = t(scan.vars.length + '個・' + scan.count + 'か所', scan.vars.length + ' vars · ' + scan.count + ' places');
+  }
+
+  function paintOut(scan) {
+    var rendered = pvRender(scan.text, state.values);
+    var stats = pvStats(rendered);
+    el.statVars.textContent = fmt(scan.vars.length);
+    el.statChars.textContent = fmt(stats.chars);
+    el.statLines.textContent = fmt(stats.lines);
+    el.statTokens.textContent = '\u2248' + fmt(stats.tokens);
+
+    var missing = pvMissing(scan.text, state.values);
+    el.outMeta.textContent = scan.count
+      ? t(scan.count + 'か所を置換 ／ 未入力' + missing.length + '件', scan.count + ' fills · ' + missing.length + ' open')
+      : t('置換する変数はありません', 'nothing to fill');
+
+    while (el.preview.firstChild) el.preview.removeChild(el.preview.firstChild);
+    if (!scan.text) {
+      var ph = document.createElement('span');
+      ph.className = 'ph';
+      ph.textContent = t('プロンプトを貼ると、ここに置換した完成文が出ます。', 'Paste a prompt and the finished text appears here.');
+      el.preview.appendChild(ph);
+      return;
+    }
+    var segs = pvSegments(scan.text, state.values);
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (seg.t === 'text') {
+        el.preview.appendChild(document.createTextNode(seg.s));
+        continue;
+      }
+      var mark = document.createElement('mark');
+      mark.className = seg.t === 'value' ? 'pv-val' : 'pv-hole';
+      mark.textContent = seg.s;
+      if (seg.t === 'empty') mark.title = t('未入力: ' + seg.name, 'open: ' + seg.name);
+      el.preview.appendChild(mark);
+    }
+  }
+
+  function paintStatusFor(scan) {
+    var unclosed = 0, multiline = 0, bad = 0, many = 0;
+    for (var i = 0; i < scan.errors.length; i++) {
+      var k = scan.errors[i].kind;
+      if (k === 'unclosed') unclosed++;
+      else if (k === 'multiline') multiline++;
+      else if (k === 'badname') bad++;
+      else if (k === 'toomany') many++;
+    }
+    if (!scan.vars.length && !scan.errors.length) {
+      setStatus('変数はまだありません。{{ }} で囲んだ部分が入力欄になります。', 'No variables yet. Anything wrapped in {{ }} becomes a field.', false);
+      return;
+    }
+    var ja = scan.vars.length + '個の変数・' + scan.count + 'か所を置換します。';
+    var en = scan.vars.length + (scan.vars.length === 1 ? ' variable' : ' variables') + ', ' + scan.count + (scan.count === 1 ? ' place' : ' places') + ' to fill.';
+    var notesJa = [];
+    var notesEn = [];
+    if (unclosed) {
+      notesJa.push('閉じていない {{ が' + unclosed + 'か所（本文のまま）');
+      notesEn.push(unclosed + ' unclosed {{ (left as text)');
+    }
+    if (multiline) {
+      notesJa.push('1行をまたぐ {{ }} が' + multiline + 'か所（本文のまま）');
+      notesEn.push(multiline + ' placeholder(s) over a line break (left as text)');
+    }
+    if (bad) {
+      notesJa.push('変数名に使えない文字が' + bad + 'か所（本文のまま）');
+      notesEn.push(bad + ' name(s) with a character a name cannot use (left as text)');
+    }
+    if (many) {
+      notesJa.push('変数は40個まで。' + many + 'か所は本文のまま');
+      notesEn.push('40 variables is the limit; ' + many + ' left as text');
+    }
+    if (notesJa.length) {
+      ja += ' ※ ' + notesJa.join('・') + '。';
+      en += ' Note: ' + notesEn.join('; ') + '.';
+    }
+    setStatus(ja, en, !!(bad || unclosed));
+  }
+
+  function refresh() {
+    var scan = pvScan(el.prompt.value);
+    var sig = signatureOf(scan);
+    if (sig !== state.signature) {
+      state.signature = sig;
+      paintForm(scan);
+    }
+    paintOut(scan);
+    paintStatusFor(scan);
+  }
+
+  function paintSamples() {
+    var current = el.samples.value || state.loaded;
+    while (el.samples.firstChild) el.samples.removeChild(el.samples.firstChild);
+    for (var i = 0; i < PV_SAMPLES.length; i++) {
+      var o = document.createElement('option');
+      o.value = PV_SAMPLES[i].id;
+      o.textContent = PV_SAMPLES[i].title[lang()] || PV_SAMPLES[i].title.ja;
+      el.samples.appendChild(o);
+    }
+    if (current) el.samples.value = current;
+  }
+
+  function loadSample(id) {
+    var sample = pvSample(id);
+    el.prompt.value = sample.body[lang()] || sample.body.ja;
+    state.values = {};
+    state.signature = '';
+    state.loaded = sample.id;
+    el.samples.value = sample.id;
+    el.jsonIn.value = '';
+    jsonMsg('', '', false);
+    refresh();
+    setStatus('サンプル「' + (sample.title.ja) + '」を読み込みました。本文を書き換えると、入力欄とプレビューがすぐ追従します。',
+      'Sample "' + (sample.title.en) + '" is loaded. Edit it and the fields and preview follow at once.', false);
+  }
+
+  function currentText() {
+    collect();
+    return pvRender(el.prompt.value, state.values);
+  }
+
+  function flashCopied(text) {
+    setStatus('コピーしました（' + fmt(pvLength(text)) + '文字）。そのままAIの入力欄に貼れます。',
+      'Copied (' + fmt(pvLength(text)) + ' characters). Paste it straight into your AI tool.', false);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) flashCopied(text);
+    else setStatus('コピーできませんでした。プレビューを選んでコピーしてください。', 'Could not copy. Select the preview text and copy it.', true);
+  }
+
+  function copyText(text) {
+    if (!text) {
+      setStatus('コピーする本文がありません。', 'There is nothing to copy.', true);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flashCopied(text); }, function () { fallbackCopy(text); });
+      return;
+    }
+    fallbackCopy(text);
+  }
+
+  el.prompt.addEventListener('input', function () {
+    collect();
+    refresh();
+  });
+
+  el.samples.addEventListener('change', function () {
+    if (this.value) loadSample(this.value);
+  });
+
+  el.clearBtn.addEventListener('click', function () {
+    el.prompt.value = '';
+    state.values = {};
+    state.signature = '';
+    el.jsonIn.value = '';
+    jsonMsg('', '', false);
+    refresh();
+    setStatus('空にしました。プロンプトを貼るか、サンプルを選んでください。', 'Cleared. Paste a prompt or pick a sample.', false);
+    el.prompt.focus();
+  });
+
+  el.resetBtn.addEventListener('click', function () {
+    state.values = {};
+    state.signature = '';
+    refresh();
+    setStatus('値を既定値に戻しました。', 'Values are back to their defaults.', false);
+  });
+
+  el.copyBtn.addEventListener('click', function () {
+    copyText(currentText());
+  });
+
+  el.downloadBtn.addEventListener('click', function () {
+    var text = currentText();
+    if (!text) {
+      setStatus('保存する本文がありません。', 'There is nothing to save.', true);
+      return;
+    }
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'prompt-filled.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    setStatus('.txt を保存しました。', 'Saved the .txt file.', false);
+  });
+
+  el.jsonApply.addEventListener('click', function () {
+    var res = pvValuesFromJson(el.jsonIn.value);
+    if (!res.ok) {
+      if (res.error === 'empty') jsonMsg('JSONが空です。{"名前": "値"} の形で書いてください。', 'The JSON is empty. Write it as {"name": "value"}.', true);
+      else if (res.error === 'json') jsonMsg('JSONとして読めませんでした。引用符とカンマを確認してください。', 'That is not valid JSON. Check the quotes and commas.', true);
+      else jsonMsg('{"名前": "値"} のオブジェクトを入れてください（配列は使えません）。', 'Use an object of {"name": "value"} (an array is not accepted).', true);
+      return;
+    }
+    var scan = pvScan(el.prompt.value);
+    var known = {};
+    for (var i = 0; i < scan.vars.length; i++) known[scan.vars[i].name] = true;
+    var applied = 0, extra = 0;
+    for (var name in res.values) {
+      if (!Object.prototype.hasOwnProperty.call(res.values, name)) continue;
+      state.values[name] = res.values[name];
+      if (known[name]) applied++;
+      else extra++;
+    }
+    state.signature = '';
+    refresh();
+    var ja = applied + '個の変数に値を入れました。';
+    var en = 'Filled ' + applied + (applied === 1 ? ' variable' : ' variables') + '.';
+    if (extra) { ja += '本文にないキー' + extra + '個は保留。'; en += ' ' + extra + ' key(s) not in this prompt were kept aside.'; }
+    if (res.ignored.length) { ja += '変数名に使えないキー' + res.ignored.length + '個は無視。'; en += ' ' + res.ignored.length + ' key(s) with an unusable name were ignored.'; }
+    jsonMsg(ja, en, false);
+  });
+
+  el.jsonSkel.addEventListener('click', function () {
+    var scan = pvScan(el.prompt.value);
+    if (!scan.vars.length) {
+      jsonMsg('先に本文へ変数（{{名前}}）を書いてください。', 'Write a variable ({{name}}) in the prompt first.', true);
+      return;
+    }
+    el.jsonIn.value = pvJsonSkeleton(scan.vars);
+    jsonMsg('ひな形を入れました。値を書き換えて「この値を入れる」を押してください。', 'Skeleton inserted. Change the values, then press Apply.', false);
+  });
+
+  window.__pvRedraw = function () {
+    var scan = pvScan(el.prompt.value);
+    paintSamples();
+    paintForm(scan);
+    paintOut(scan);
+    paintStatus();
+  };
+
+  paintSamples();
+  loadSample(state.loaded || PV_SAMPLES[0].id);
+})();
+</script>
+</body>
+</html>
