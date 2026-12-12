@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **18 free browser tools:** https://linkguard-tools.github.io/tools/
+- **19 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 18 free browser tools (nothing uploaded)
+## 19 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -30,6 +30,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Notion export inspector](https://linkguard-tools.github.io/tools/notion-export-inspector/) | Find broken links and relations before migrating |
 | [Notion CSV viewer](https://linkguard-tools.github.io/tools/notion-csv-viewer/) | Read and search an exported CSV as a table |
 | [X bookmark previewer](https://linkguard-tools.github.io/tools/x-bookmark-viewer/) | Open the official X archive's `bookmarks.js` (or like.js / tweets.js) in the browser: a timeline, keyword search, and the first 10 results as Markdown |
+| [Prompt variable tester](https://linkguard-tools.github.io/tools/prompt-tester/) | Paste a prompt with `{{variable}}` or `{{variable:default}}`: it builds the form, substitutes as you type, and counts characters, lines and approximate tokens |
 
 ## 20 paid tools (bought once)
 
@@ -71,8 +72,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (20 paid tools and 18 free tools, both languages)
-- `tools/` — the 18 free browser tools and their index
+- `index.html` — the store page (20 paid tools and 19 free tools, both languages)
+- `tools/` — the 19 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
