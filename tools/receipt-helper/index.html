@@ -425,22 +425,22 @@
   </label>
   <label class="lbl" for="rate"><span class="ja">税率</span><span class="en">Rate</span>
     <select id="rate">
-      <option value="10" selected>10%（標準）</option>
-      <option value="8">8%（軽減・食品など）</option>
-      <option value="0">0%（非課税・輸出）</option>
+      <option value="10" selected>10%（標準 / standard）</option>
+      <option value="8">8%（軽減 / reduced）</option>
+      <option value="0">0%（非課税 / exempt）</option>
     </select>
   </label>
   <label class="lbl" for="dir"><span class="ja">入力する金額は</span><span class="en">The amount is</span>
     <select id="dir">
-      <option value="net" selected>税抜（これに税を足す）</option>
-      <option value="gross">税込（ここから税を抜く）</option>
+      <option value="net" selected>税抜（税を足す） / net</option>
+      <option value="gross">税込（税を抜く） / gross</option>
     </select>
   </label>
   <label class="lbl" for="round"><span class="ja">端数処理</span><span class="en">Rounding</span>
     <select id="round">
-      <option value="down" selected>切り捨て</option>
-      <option value="round">四捨五入</option>
-      <option value="up">切り上げ</option>
+      <option value="down" selected>切り捨て / floor</option>
+      <option value="round">四捨五入 / round</option>
+      <option value="up">切り上げ / ceil</option>
     </select>
   </label>
 </div>
