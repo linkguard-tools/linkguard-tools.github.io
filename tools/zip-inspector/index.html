@@ -35,9 +35,10 @@
   code { font-family: var(--mono); }
   .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
   .en { display: none; }
-  html[lang="en"] .ja { display: none; }
-  html[lang="en"] .en { display: inline; }
-  html[lang="en"] .en.blk { display: block; }
+  html[lang="ja"] .en { display: none !important; }
+  html[lang="en"] .ja { display: none !important; }
+  html[lang="en"] .en { display: inline !important; }
+  html[lang="en"] .en.blk { display: block !important; }
   .nav { position: sticky; top: 0; z-index: 40; background: rgba(246,243,236,.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   .nav-inner { max-width: var(--max); margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; gap: 18px; }
   .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; }
