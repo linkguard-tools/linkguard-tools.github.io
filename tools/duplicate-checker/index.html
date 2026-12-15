@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重複ファイル・容量チェッカー — フォルダを選ぶだけで重複と容量を確認（送信なし） | PocketKit</title>
+<meta name="description" content="フォルダを選ぶだけで、同じ名前・同じサイズの重複候補、同名で中身が違うファイル、大きいファイル、フォルダ別の容量、0バイトや未完了ダウンロードをその場で一覧にします。ファイルは送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/duplicate-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="重複ファイル・容量チェッカー — フォルダを選ぶだけで重複と容量を確認 | PocketKit">
+<meta property="og:description" content="同じ名前・同じサイズの重複候補、同名で中身が違うファイル、大きいファイル、フォルダ別の容量をその場で表示。ファイルは送信されません。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/duplicate-checker/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/duplicate-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#171c26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171c26'/%3E%3Ccircle cx='26' cy='32' r='12' fill='none' stroke='%235b7cfa' stroke-width='4'/%3E%3Ccircle cx='38' cy='32' r='12' fill='none' stroke='%237f8ea8' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #171c26; --ink-2: #3c4453; --muted: #747b88;
+    --paper: #f6f3ec; --card: #fffdf9; --line: #e3dccb; --line-2: #efe9dc;
+    --accent: #b5432f; --accent-dark: #8f2f20; --ok: #2f6f52; --warn: #8a5b12; --info: #3b4a66;
+    --radius: 14px; --max: 1080px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.25; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  code { font-family: var(--mono); }
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .en { display: none; }
+  html[lang="ja"] .en { display: none !important; }
+  html[lang="en"] .ja { display: none !important; }
+  html[lang="en"] .en { display: inline !important; }
+  html[lang="en"] .en.blk { display: block !important; }
+  .nav { position: sticky; top: 0; z-index: 40; background: rgba(246,243,236,.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav-inner { max-width: var(--max); margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; gap: 18px; }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; }
+  .logo-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--ink); }
+  .nav-links { display: flex; gap: 16px; }
+  .nav-links a { text-decoration: none; font-size: 13.5px; color: var(--ink-2); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .lang button { border: 0; background: transparent; cursor: pointer; font-family: var(--mono); font-size: 11px; padding: 5px 10px; color: var(--muted); }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta { text-decoration: none; background: var(--accent); color: #fff8f4; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: var(--ok); background: #e4f1e9; border: 1px solid #cfe6da; border-radius: 999px; padding: 4px 9px; }
+  @media (max-width: 880px) { .nav-links { display: none; } }
+  @media (max-width: 620px) { .nav-badge { display: none; } }
+  .hero { padding: 44px 0 18px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .hero h1 { font-size: clamp(26px, 3.6vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 48em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+  .app { padding: 10px 0 8px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,28,38,.04), 0 10px 30px rgba(23,28,38,.05); padding: 20px; }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 26px 20px; text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: #fdf6f3; }
+  .drop strong { display: block; font-size: 16px; }
+  .drop span { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .drop input { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  button.act { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 15px; border: 1px solid transparent; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff8f4; }
+  button.ghost { background: transparent; border-color: var(--line); color: var(--ink-2); }
+  button:disabled { opacity: .5; cursor: default; }
+  .fileline { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); margin-top: 10px; word-break: break-all; }
+  .verdict { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: 14px; }
+  .verdict.ok { background: #e8f3ec; color: #1f553d; }
+  .verdict.warn { background: #fbf1d8; color: #6f4c0e; }
+  .verdict.bad { background: #f9e2dc; color: #7c2a19; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.02em; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+  .tablewrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.list { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+  table.list th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--line-2); padding: 7px 10px; }
+  table.list td { padding: 7px 10px; border-top: 1px solid var(--line-2); vertical-align: top; }
+  td.path { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+  td.num { font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--ink-2); }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .tag.warn { background: #f8e6c8; color: #6f4c0e; }
+  .tag.info { background: #e4e9f3; color: #33415c; }
+  .tag.junk { background: #f7e6df; color: #8a3821; }
+  .bar { height: 8px; background: var(--line-2); border-radius: 999px; overflow: hidden; min-width: 90px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #b5432f, #d98543); }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .sec { padding: 40px 0 10px; }
+  .sec h2 { font-size: clamp(21px, 2.4vw, 27px); }
+  .sec .lead { color: var(--ink-2); margin-top: 10px; max-width: 50em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { font-size: 15px; }
+  .card p { color: var(--ink-2); font-size: 14px; margin-top: 6px; }
+  .cta { margin-top: 26px; background: var(--ink); color: #f3efe6; border-radius: var(--radius); padding: 24px; display: grid; gap: 16px; grid-template-columns: 1.3fr .9fr; align-items: center; }
+  .cta h2 { font-size: 22px; color: #fff; }
+  .cta p { color: #c9c3b6; font-size: 14px; margin-top: 8px; }
+  .cta .buttons { display: flex; flex-direction: column; gap: 10px; }
+  .btn { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 11px 14px; }
+  .btn.solid { background: var(--accent); color: #fff8f4; }
+  .btn.line { border: 1px solid #4a5160; color: #eae5da; }
+  .btn small { display: block; font-weight: 400; font-size: 11.5px; opacity: .8; }
+  .faq { margin-top: 18px; display: grid; gap: 10px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  details p { margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tools a { text-decoration: none; font-size: 13px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--ink-2); }
+  .tools a:hover { border-color: var(--accent); color: var(--accent-dark); }
+  footer { margin-top: 46px; border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--ink-2); }
+  .hide { display: none !important; }
+  @media (max-width: 760px) { .cta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="https://linkguard-tools.github.io/">
+      <span class="logo-mark">
+        <svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="32" r="13" fill="none" stroke="#5b7cfa" stroke-width="6"/><circle cx="38" cy="32" r="13" fill="none" stroke="#9aa6bb" stroke-width="6"/></svg>
+      </span>
+      PocketKit
+    </a>
+    <div class="nav-links">
+      <a href="https://linkguard-tools.github.io/" class="ja">道具箱</a>
+      <a href="https://linkguard-tools.github.io/" class="en">Toolbox</a>
+      <a href="https://linkguard-tools.github.io/tools/" class="ja">無料ツール</a>
+      <a href="https://linkguard-tools.github.io/tools/" class="en">Free tools</a>
+      <a href="https://linkguard.booth.pm/" target="_blank" rel="noopener">BOOTH</a>
+    </div>
+    <div class="nav-right">
+      <span class="nav-badge ja">ブラウザ内で完結</span>
+      <span class="nav-badge en">Runs in your browser</span>
+      <div class="lang">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta ja" href="https://linkguard.gumroad.com/l/twinlens?code=POCKET25&utm_source=free_tool&utm_medium=duplicate-checker&utm_campaign=twinlens" target="_blank" rel="noopener">TwinLens</a>
+      <a class="nav-cta en" href="https://linkguard.gumroad.com/l/twinlens?code=POCKET25&utm_source=free_tool&utm_medium=duplicate-checker&utm_campaign=twinlens" target="_blank" rel="noopener">TwinLens</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Free tool · <span class="ja">ファイルは送信されません</span><span class="en">nothing is uploaded</span></p>
+    <h1 data-title-en="Duplicate file &amp; disk space checker">
+      <span class="ja">重複ファイル・容量チェッカー</span>
+      <span class="en">Duplicate file &amp; disk space checker</span>
+    </h1>
+    <p class="lead">
+      <span class="ja">フォルダを選ぶだけで、同じ名前・同じサイズの重複候補、同名で中身が違うファイル、大きいファイル、フォルダ別の容量、0バイトのファイルや未完了のダウンロードをその場で一覧にします。ファイルの中身はどこにも送信されません。</span>
+      <span class="en">Pick a folder and get the duplicate candidates (same name, same size), the files that share a name but not their size, the biggest files, the space each folder takes, empty files and unfinished downloads — right here. Nothing is uploaded; your browser reads the names and sizes.</span>
+    </p>
+    <div class="chips">
+      <span class="chip ja">登録不要</span><span class="chip en">no sign-up</span>
+      <span class="chip ja">アップロードなし</span><span class="chip en">no upload</span>
+      <span class="chip ja">フォルダを選ぶだけ</span><span class="chip en">pick a folder</span>
+      <span class="chip">100% local</span>
+      <span class="chip">🔒 <span class="ja">送信なし</span><span class="en">nothing sent</span></span>
+    </div>
+  </section>
+
+  <section class="app">
+    <div class="panel">
+      <label class="drop" id="drop">
+        <input type="file" id="folder" webkitdirectory directory multiple>
+        <strong class="ja">フォルダを選ぶ（またはここにドロップ）</strong>
+        <strong class="en">Choose a folder (or drop one here)</strong>
+        <span class="ja">名前・サイズ・更新日だけを読みます。中身は読みません。</span>
+        <span class="en">Only names, sizes and dates are read — not the contents.</span>
+      </label>
+      <div class="row">
+        <button class="act ghost ja" id="sample" hidden>サンプルはありません</button>
+        <span class="muted ja" id="hint-ja">大きなフォルダは、フォルダそのものを選んでください（サブフォルダも含まれます）。</span>
+        <span class="muted en" id="hint-en">For big folders, select the folder itself; sub-folders come along.</span>
+      </div>
+      <div class="fileline" id="fileline"></div>
+      <div id="report" class="hide">
+        <div class="verdict" id="verdict"></div>
+        <div class="stats">
+          <div class="stat"><b id="s-files">0</b><span class="ja">ファイル</span><span class="en">files</span></div>
+          <div class="stat"><b id="s-total">0 B</b><span class="ja">合計サイズ</span><span class="en">total size</span></div>
+          <div class="stat"><b id="s-groups">0</b><span class="ja">重複候補の組</span><span class="en">duplicate groups</span></div>
+          <div class="stat"><b id="s-wasted">0 B</b><span class="ja">余分なコピー</span><span class="en">extra copies</span></div>
+          <div class="stat"><b id="s-junk">0</b><span class="ja">ゴミ・0バイト</span><span class="en">junk / empty</span></div>
+        </div>
+
+        <h3 style="margin-top:24px;font-size:16px"><span class="ja">重複候補（同じ名前・同じサイズ）</span><span class="en">Duplicate candidates (same name, same size)</span></h3>
+        <div class="tablewrap"><table class="list"><thead><tr>
+          <th><span class="ja">ファイル名</span><span class="en">Name</span></th>
+          <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+          <th><span class="ja">コピー数</span><span class="en">Copies</span></th>
+          <th><span class="ja">置き場所</span><span class="en">Where</span></th>
+        </tr></thead><tbody id="dups-body"></tbody></table></div>
+
+        <h3 style="margin-top:24px;font-size:16px"><span class="ja">名前は同じでサイズが違うファイル</span><span class="en">Same name, different size</span></h3>
+        <div class="tablewrap"><table class="list"><thead><tr>
+          <th><span class="ja">ファイル名</span><span class="en">Name</span></th>
+          <th><span class="ja">サイズ</span><span class="en">Sizes</span></th>
+          <th><span class="ja">置き場所</span><span class="en">Where</span></th>
+        </tr></thead><tbody id="names-body"></tbody></table></div>
+
+        <h3 style="margin-top:24px;font-size:16px"><span class="ja">大きいファイル</span><span class="en">Largest files</span></h3>
+        <div class="tablewrap"><table class="list"><thead><tr>
+          <th><span class="ja">パス</span><span class="en">Path</span></th>
+          <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+        </tr></thead><tbody id="large-body"></tbody></table></div>
+
+        <h3 style="margin-top:24px;font-size:16px"><span class="ja">フォルダ別の容量</span><span class="en">Space per folder</span></h3>
+        <div class="tablewrap"><table class="list"><thead><tr>
+          <th><span class="ja">フォルダ</span><span class="en">Folder</span></th>
+          <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+          <th></th>
+        </tr></thead><tbody id="folders-body"></tbody></table></div>
+
+        <h3 style="margin-top:24px;font-size:16px"><span class="ja">ゴミ・未完了・0バイト</span><span class="en">Junk, unfinished, empty</span></h3>
+        <div class="tablewrap"><table class="list"><thead><tr>
+          <th><span class="ja">パス</span><span class="en">Path</span></th>
+          <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+          <th><span class="ja">理由</span><span class="en">Why</span></th>
+        </tr></thead><tbody id="junk-body"></tbody></table></div>
+
+        <div class="verdict warn" style="margin-top:20px">
+          <span>
+            <span class="ja"><b>ここで分かるのは「候補」まで。</b>名前とサイズが同じでも中身が違うことはあります。バイト単位で同じかどうかの確認と、削除せずに退避する操作はデスクトップ版 <b>TwinLens</b> が行います（SHA-256で比較し、余分なコピーを <code>_TwinLens_Quarantine</code> へ移して、元に戻せます）。</span>
+            <span class="en"><b>These are candidates, not proof.</b> Same name and size can still be different bytes. Proving identity byte for byte — and moving the extras aside without deleting — is what the desktop app <b>TwinLens</b> does (SHA-256, a quarantine folder, and an undo).</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="ja">このツールで分かること</span><span class="en">What this tells you</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="ja">重複の候補</span><span class="en">Duplicate candidates</span></h3>
+        <p><span class="ja">同じ名前・同じサイズのファイルを組にして、余分なコピーが何MBあるかを出します。写真の「IMG_2031 (1).jpg」型の重複はここでほぼ見つかります。</span><span class="en">Groups files with the same name and size and adds up what the extra copies cost. The classic "IMG_2031 (1).jpg" duplicates show up here.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="ja">同名・別サイズ</span><span class="en">Same name, other size</span></h3>
+        <p><span class="ja">名前は同じでサイズが違うものは、別のファイルです。名前でまとめて消す前に気づけるように別枠で出します。</span><span class="en">Different size means different file. Listed apart, so a delete-by-name never catches one of these by accident.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="ja">容量の内訳</span><span class="en">Where the space is</span></h3>
+        <p><span class="ja">大きいファイルと、フォルダごとの合計。まずどこを見ればいいかが分かります。</span><span class="en">The biggest files and a per-folder total, so you know which folder to open first.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="ja">ゴミと0バイト</span><span class="en">Junk and empty files</span></h3>
+        <p><span class="ja">.DS_Store、Thumbs.db、未完了のダウンロード、0バイトのファイルを数えます。</span><span class="en">.DS_Store, Thumbs.db, unfinished downloads and empty files are counted.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="ja">できないこと（はっきり書きます）</span><span class="en">What it cannot do</span></h2>
+    <p class="lead">
+      <span class="ja">ブラウザで読めるのは名前・サイズ・更新日だけです。中身を読んでいないので、<b>名前が違う同じ写真</b>や<b>サイズ違いの同じ写真</b>は見つけられません。また、このページはファイルを移動・削除しません。確かめて、退避して、戻せる形で整理するのは TwinLens の仕事です。</span>
+      <span class="en">A browser page only gets names, sizes and dates. Because it never reads the bytes, it cannot find the same photo under a different name, or the same photo at a different size. It also moves and deletes nothing: proving identity, quarantining the extras and undoing that is TwinLens's job.</span>
+    </p>
+  </section>
+
+  <section class="sec">
+    <div class="cta">
+      <div>
+        <h2><span class="ja">同じファイルを、消さずに整理する。</span><span class="en">Sort out the duplicates without deleting them.</span></h2>
+        <p>
+          <span class="ja">TwinLens は、SHA-256 で中身が同じことを確かめ、余分なコピーを <code>_TwinLens_Quarantine</code> へ移し、manifest と「元に戻す」を残します。Windows・macOS・Linux、買い切り、アカウント不要、アップロードなし。</span>
+          <span class="en">TwinLens proves identity with SHA-256, moves the extra copies into <code>_TwinLens_Quarantine</code>, and leaves a manifest plus an undo. Windows, macOS and Linux; one-time purchase; no account; nothing uploaded.</span>
+        </p>
+      </div>
+      <div class="buttons">
+        <a class="btn solid" href="https://linkguard.gumroad.com/l/twinlens?code=POCKET25&utm_source=free_tool&utm_medium=duplicate-checker&utm_campaign=twinlens" target="_blank" rel="noopener">Gumroad $24 → $18<small>code POCKET25 · 14-day refund</small></a>
+        <a class="btn line" href="https://linkguard.booth.pm/items/9405508?utm_source=free_tool&utm_medium=duplicate-checker&utm_campaign=twinlens" target="_blank" rel="noopener">BOOTH ¥2,980<small>買い切り・日本語</small></a>
+        <a class="btn line" href="https://linkguard-tools.github.io/twinlens/" target="_blank" rel="noopener"><span class="ja">TwinLens の紹介ページ</span><span class="en">TwinLens page</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="ja">よくある質問</span><span class="en">Questions</span></h2>
+    <div class="faq">
+      <details>
+        <summary><span class="ja">ファイルはアップロードされますか？</span><span class="en">Are my files uploaded?</span></summary>
+        <p><span class="ja">いいえ。このページは選んだフォルダの名前・サイズ・更新日を、ブラウザの中の JavaScript で読むだけです。サーバーはありません。</span><span class="en">No. The page reads names, sizes and dates with JavaScript in your browser. There is no server.</span></p>
+      </details>
+      <details>
+        <summary><span class="ja">重複が0件でした。壊れていますか？</span><span class="en">It found no duplicates. Is it broken?</span></summary>
+        <p><span class="ja">同じ名前で保存されていないと候補になりません（例: DSC_0141.jpg と IMG_2033.jpg は中身が同じでも別名）。中身で比較するには TwinLens をお使いください。</span><span class="en">Candidates need the same name; a photo copied under a different name (DSC_0141.jpg vs IMG_2033.jpg) will not be grouped here. Compare by content with TwinLens.</span></p>
+      </details>
+      <details>
+        <summary><span class="ja">大きなフォルダでも動きますか？</span><span class="en">Does it handle a big folder?</span></summary>
+        <p><span class="ja">数万ファイルまではブラウザでも現実的な時間で動きます。数十万ファイルになると重くなるので、サブフォルダを選び直してください。</span><span class="en">Tens of thousands of files are fine in a browser. Hundreds of thousands get slow; pick a sub-folder instead.</span></p>
+      </details>
+      <details>
+        <summary><span class="ja">この結果から削除できますか？</span><span class="en">Can I delete from here?</span></summary>
+        <p><span class="ja">このページは削除も移動もしません。候補を確かめて、TwinLens で退避（元に戻せる形）にするのが安全です。</span><span class="en">This page deletes and moves nothing. Confirm the candidates, then quarantine them with TwinLens, where undo exists.</span></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="tools">
+      <a href="https://linkguard-tools.github.io/tools/zip-inspector/">ZIPの文字化け・中身チェッカー</a>
+      <a href="https://linkguard-tools.github.io/tools/exif-remover/">EXIF削除</a>
+      <a href="https://linkguard-tools.github.io/tools/csv-inspector/">CSVインスペクター</a>
+      <a href="https://linkguard-tools.github.io/tools/image-redactor/">画像の黒塗り</a>
+      <a href="https://linkguard-tools.github.io/tools/pii-scanner/">個人情報スキャナー</a>
+      <a href="https://linkguard-tools.github.io/tools/tax-calculator/">消費税・端数計算</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Made by PocketKit — <span class="ja">ローカルで完結する小さな道具を作っています。</span><span class="en">Small tools that run on your own computer.</span></p>
+    <p style="margin-top:8px">
+      <a href="https://x.com/intent/tweet?text=%E9%87%8D%E8%A4%87%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%83%BB%E5%AE%B9%E9%87%8F%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%EF%BC%88%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E9%81%B8%E3%81%B6%E3%81%A0%E3%81%91%E3%83%BB%E9%80%81%E4%BF%A1%E3%81%AA%E3%81%97%EF%BC%89&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fduplicate-checker%2F" target="_blank" rel="noopener">X で共有</a> ·
+      <a href="../" class="ja">無料ツール一覧</a><a href="../" class="en">All free tools</a> ·
+      <a href="../../index.html#tools" class="ja">有料の道具</a><a href="../../index.html#tools" class="en">Paid tools</a> ·
+      <a href="../../index.html#pricing" class="ja">価格</a><a href="../../index.html#pricing" class="en">Pricing</a>
+    </p>
+    <p style="margin-top:8px">
+      <a href="https://linkguard-tools.github.io/">統合LP</a> ·
+      <a href="https://linkguard.booth.pm/" target="_blank" rel="noopener">BOOTH</a> ·
+      <a href="https://linkguard.gumroad.com/" target="_blank" rel="noopener">Gumroad</a> ·
+      <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a>
+    </p>
+    <p style="margin-top:8px">© 2026 PocketKit</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /*==CORE-START==*/
+  var JUNK_NAMES = { '.ds_store': 1, 'thumbs.db': 1, 'ehthumbs.db': 1, 'desktop.ini': 1, '.localized': 1 };
+  var JUNK_SUFFIX = ['.tmp', '.temp', '.part', '.crdownload', '.download', '.partial', '.!ut', '.swp', '.swo'];
+  var MAX_TABLE = 40;
+
+  function human(n) {
+    var size = Number(n) || 0;
+    if (size < 0) { size = 0; }
+    var units = ['TB', 'GB', 'MB', 'KB'];
+    var scales = [1e12, 1e9, 1e6, 1e3];
+    for (var i = 0; i < units.length; i += 1) {
+      if (size >= scales[i]) {
+        var value = size / scales[i];
+        return (value < 10 ? value.toFixed(1) : value.toFixed(0)) + ' ' + units[i];
+      }
+    }
+    return Math.round(size) + ' B';
+  }
+
+  function junkReason(name, size) {
+    var lower = String(name || '').toLowerCase();
+    if (size === 0) { return 'zero'; }
+    if (JUNK_NAMES[lower] || lower.indexOf('._') === 0) { return 'system'; }
+    if (lower.indexOf('~$') === 0) { return 'temp'; }
+    for (var i = 0; i < JUNK_SUFFIX.length; i += 1) {
+      if (lower.slice(-JUNK_SUFFIX[i].length) === JUNK_SUFFIX[i]) { return 'temp'; }
+    }
+    return '';
+  }
+
+  function normalizeName(name) {
+    var text = String(name || '');
+    var dot = text.lastIndexOf('.');
+    var stem = dot > 0 ? text.slice(0, dot) : text;
+    var ext = dot > 0 ? text.slice(dot) : '';
+    stem = stem.replace(/\s*[(（]\s*\d+\s*[)）]$/, '');
+    stem = stem.replace(/\s*[-_ー]?\s*(copy|コピー|のコピー)$/i, '');
+    stem = stem.replace(/\s+$/, '');
+    return (stem + ext).toLowerCase();
+  }
+
+  function commonRoot(items) {
+    if (!items.length) { return ''; }
+    var first = String(items[0].path || '');
+    var cut = first.indexOf('/');
+    if (cut <= 0) { return ''; }
+    var prefix = first.slice(0, cut) + '/';
+    for (var i = 1; i < items.length; i += 1) {
+      if (String(items[i].path || '').indexOf(prefix) !== 0) { return ''; }
+    }
+    return prefix;
+  }
+
+  function analyse(items) {
+    var root = commonRoot(items);
+    var count = items.length;
+    var total = 0;
+    var byName = {};
+    var folders = {};
+    var junk = [];
+    var largest = [];
+    for (var i = 0; i < count; i += 1) {
+      var item = items[i];
+      var path = String(item.path || item.name || '');
+      var shown = root && path.indexOf(root) === 0 ? path.slice(root.length) : path;
+      total += item.size;
+      var key = normalizeName(item.name);
+      (byName[key] || (byName[key] = [])).push({ name: item.name, path: shown, size: item.size });
+      var cut = shown.indexOf('/');
+      var folder = cut > 0 ? shown.slice(0, cut) : '.';
+      folders[folder] = (folders[folder] || 0) + item.size;
+      var reason = junkReason(item.name, item.size);
+      if (reason) { junk.push({ path: shown, name: item.name, size: item.size, reason: reason }); }
+      largest.push({ path: shown, name: item.name, size: item.size });
+    }
+    largest.sort(function (a, b) { return b.size - a.size; });
+
+    var groups = [];
+    var conflicts = [];
+    var wasted = 0;
+    var wastedFiles = 0;
+    Object.keys(byName).forEach(function (key) {
+      var set = byName[key];
+      if (set.length < 2) { return; }
+      var sizes = {};
+      for (var j = 0; j < set.length; j += 1) { sizes[set[j].size] = (sizes[set[j].size] || 0) + 1; }
+      var distinct = Object.keys(sizes);
+      if (distinct.length === 1) {
+        var size = Number(distinct[0]);
+        if (size <= 0) { return; }
+        var names = {};
+        set.forEach(function (entry) { names[entry.name.toLowerCase()] = 1; });
+        var copyCost = size * (set.length - 1);
+        wasted += copyCost;
+        wastedFiles += set.length - 1;
+        groups.push({
+          name: set[0].name,
+          size: size,
+          count: set.length,
+          wasted: copyCost,
+          renamed: Object.keys(names).length > 1,
+          paths: set.map(function (entry) { return entry.path; })
+        });
+      } else {
+        conflicts.push({
+          name: set[0].name,
+          sizes: distinct.map(Number).sort(function (a, b) { return b - a; }),
+          paths: set.map(function (entry) { return entry.path + ' — ' + human(entry.size); })
+        });
+      }
+    });
+    groups.sort(function (a, b) { return b.wasted - a.wasted || b.size - a.size; });
+    conflicts.sort(function (a, b) { return b.sizes[0] - a.sizes[0]; });
+    junk.sort(function (a, b) { return b.size - a.size; });
+
+    var folderList = Object.keys(folders).map(function (name) {
+      return { name: name, size: folders[name] };
+    }).sort(function (a, b) { return b.size - a.size; });
+
+    return {
+      root: root,
+      count: count,
+      total: total,
+      groups: groups,
+      groupCount: groups.length,
+      wasted: wasted,
+      wastedFiles: wastedFiles,
+      conflicts: conflicts,
+      junk: junk,
+      largest: largest.slice(0, 20),
+      folders: folderList.slice(0, 15)
+    };
+  }
+
+  function pickFolder(fileList) {
+    var items = [];
+    for (var i = 0; i < fileList.length; i += 1) {
+      var file = fileList[i];
+      var path = file.webkitRelativePath || file.name;
+      items.push({ name: file.name || path.split('/').pop(), path: path, size: Number(file.size) || 0 });
+    }
+    return items;
+  }
+
+  /*==CORE-END==*/
+
+  window.TLCore = {
+    analyse: analyse,
+    human: human,
+    junkReason: junkReason,
+    normalizeName: normalizeName,
+    pickFolder: pickFolder
+  };
+
+  var STRINGS = {
+    ja: {
+      ok: '重複候補が {groups}組・余分なコピー {size} あります。中身が同じかどうかはデスクトップ版 TwinLens で確かめられます。',
+      clean: '同じ名前・同じサイズの重複候補はありませんでした（{files}ファイル）。',
+      none: 'フォルダを選ぶと、ここに結果が出ます。',
+      empty: 'なし',
+      zero: '0バイト',
+      system: 'OSの管理ファイル',
+      temp: '未完了・一時ファイル',
+      count: '{n}コピー',
+      more: 'ほか {n}件',
+      reading: '読んでいます… {n}ファイル'
+    },
+    en: {
+      ok: '{groups} duplicate group(s), {size} in extra copies. TwinLens proves whether the bytes match.',
+      clean: 'No duplicate candidates (same name, same size) in {files} files.',
+      none: 'Pick a folder and the result appears here.',
+      empty: 'none',
+      zero: 'empty file',
+      system: 'system metadata',
+      temp: 'unfinished or temporary',
+      count: '{n} copies',
+      more: '{n} more',
+      reading: 'reading… {n} files'
+    }
+  };
+
+  var lang = 'ja';
+  var last = null;
+
+  function t(key, params) {
+    var table = STRINGS[lang] || STRINGS.ja;
+    var text = table[key] || key;
+    if (params) {
+      Object.keys(params).forEach(function (name) {
+        text = text.split('{' + name + '}').join(params[name]);
+      });
+    }
+    return text;
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  function row(cells, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + cells.join('') + '</tr>';
+  }
+
+  function cellPath(text) { return '<td class="path">' + escapeHtml(text) + '</td>'; }
+  function cellNum(text) { return '<td class="num">' + escapeHtml(text) + '</td>'; }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function render(result, folderName) {
+    last = result;
+    el('report').classList.remove('hide');
+    el('s-files').textContent = result.count.toLocaleString();
+    el('s-total').textContent = human(result.total);
+    el('s-groups').textContent = result.groupCount.toLocaleString();
+    el('s-wasted').textContent = human(result.wasted);
+    el('s-junk').textContent = result.junk.length.toLocaleString();
+
+    var verdict = el('verdict');
+    if (result.groupCount > 0) {
+      verdict.className = 'verdict warn';
+      verdict.innerHTML = '<span>' + escapeHtml(t('ok', { groups: result.groupCount, size: human(result.wasted) })) + '</span>';
+    } else {
+      verdict.className = 'verdict ok';
+      verdict.innerHTML = '<span>' + escapeHtml(t('clean', { files: result.count.toLocaleString() })) + '</span>';
+    }
+
+    var dups = result.groups.slice(0, MAX_TABLE).map(function (group) {
+      return row([
+        cellPath(group.name),
+        cellNum(human(group.size)),
+        cellNum(t('count', { n: group.count })),
+        '<td class="path">' + group.paths.slice(0, 4).map(escapeHtml).join('<br>') +
+          (group.paths.length > 4 ? '<br>…' : '') + '</td>'
+      ]);
+    });
+    if (result.groups.length > MAX_TABLE) {
+      dups.push(row(['<td colspan="4">' + escapeHtml(t('more', { n: result.groups.length - MAX_TABLE })) + '</td>']));
+    }
+    el('dups-body').innerHTML = dups.length ? dups.join('') : row(['<td colspan="4">' + escapeHtml(t('empty')) + '</td>']);
+
+    var names = result.conflicts.slice(0, MAX_TABLE).map(function (item) {
+      return row([
+        cellPath(item.name),
+        cellNum(item.sizes.map(human).join(' / ')),
+        '<td class="path">' + item.paths.slice(0, 4).map(escapeHtml).join('<br>') + '</td>'
+      ]);
+    });
+    el('names-body').innerHTML = names.length ? names.join('') : row(['<td colspan="3">' + escapeHtml(t('empty')) + '</td>']);
+
+    el('large-body').innerHTML = result.largest.map(function (item) {
+      return row([cellPath(item.path), cellNum(human(item.size))]);
+    }).join('');
+
+    var biggest = result.folders.length ? result.folders[0].size : 1;
+    el('folders-body').innerHTML = result.folders.map(function (item) {
+      var width = Math.max(1, Math.round(item.size / biggest * 100));
+      return row([
+        cellPath(item.name),
+        cellNum(human(item.size)),
+        '<td><div class="bar"><i style="width:' + width + '%"></i></div></td>'
+      ]);
+    }).join('');
+
+    el('junk-body').innerHTML = result.junk.slice(0, MAX_TABLE).map(function (item) {
+      return row([
+        cellPath(item.path),
+        cellNum(human(item.size)),
+        '<td><span class="tag junk">' + escapeHtml(t(item.reason)) + '</span></td>'
+      ]);
+    }).join('') || row(['<td colspan="3">' + escapeHtml(t('empty')) + '</td>']);
+
+    el('fileline').textContent = folderName ? (folderName + ' — ' + result.count + ' files') : '';
+  }
+
+  function handleFiles(fileList, label) {
+    var items = pickFolder(fileList);
+    if (!items.length) { return; }
+    el('fileline').textContent = t('reading', { n: items.length });
+    window.setTimeout(function () {
+      render(analyse(items), label || '');
+    }, 10);
+  }
+
+  function setLang(next) {
+    lang = next === 'en' ? 'en' : 'ja';
+    document.documentElement.lang = lang;
+    var buttons = document.querySelectorAll('.lang button');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+    }
+    if (last) { render(last, el('fileline').textContent.split(' — ')[0]); }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var buttons = document.querySelectorAll('.lang button');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener('click', function (event) {
+        setLang(event.currentTarget.getAttribute('data-lang'));
+      });
+    }
+    el('folder').addEventListener('change', function (event) {
+      var files = event.target.files;
+      var label = files && files.length ? String(files[0].webkitRelativePath || '').split('/')[0] : '';
+      handleFiles(files, label);
+    });
+
+    var drop = el('drop');
+    ['dragenter', 'dragover'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.add('over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.remove('over');
+      });
+    });
+    drop.addEventListener('drop', function (event) {
+      var transfer = event.dataTransfer;
+      if (!transfer) { return; }
+      var items = transfer.items;
+      var files = [];
+      if (items && items.length && items[0].webkitGetAsEntry) {
+        var pending = 0;
+        var done = false;
+        var finish = function () {
+          if (done && pending === 0) {
+            done = true;
+            if (files.length) { handleFiles(files, ''); }
+          }
+        };
+        var walk = function (entry, prefix) {
+          pending += 1;
+          if (entry.isFile) {
+            entry.file(function (file) {
+              files.push({ name: file.name, webkitRelativePath: prefix + file.name, size: file.size });
+              pending -= 1;
+              finish();
+            }, function () { pending -= 1; finish(); });
+          } else if (entry.isDirectory) {
+            var reader = entry.createReader();
+            var readBatch = function () {
+              reader.readEntries(function (entries) {
+                if (!entries.length) { pending -= 1; finish(); return; }
+                entries.forEach(function (child) { walk(child, prefix + entry.name + '/'); });
+                readBatch();
+              }, function () { pending -= 1; finish(); });
+            };
+            readBatch();
+          }
+        };
+        for (var i = 0; i < items.length; i += 1) {
+          var entry = items[i].webkitGetAsEntry();
+          if (entry) { walk(entry, ''); }
+        }
+        done = true;
+        return;
+      }
+      if (transfer.files && transfer.files.length) { handleFiles(transfer.files, ''); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
