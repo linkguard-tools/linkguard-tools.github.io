@@ -33,7 +33,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Prompt variable tester](https://linkguard-tools.github.io/tools/prompt-tester/) | Paste a prompt with `{{variable}}` or `{{variable:default}}`: it builds the form, substitutes as you type, and counts characters, lines and approximate tokens |
 | [Invoice & receipt helper](https://linkguard-tools.github.io/tools/receipt-helper/) | Check a Japanese invoice T number (T + 13 digits) and its check digit, work the tax out of an amount either way, and build `date_client_amount.pdf` names in bulk |
 
-## 20 paid tools (bought once)
+## 21 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -52,10 +52,11 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [LoudNorm Studio](https://linkguard-tools.github.io/#loudnorm-studio) — two-pass EBU R128 loudness normalisation with a measured true peak (YouTube −14, podcast −16, broadcast −23 LUFS)
 - [XBookmark Vault](https://linkguard-tools.github.io/#xbookmark-vault) — X bookmarks, likes and posts into a searchable SQLite vault, with tags, notes and a self-contained HTML archive
 - [PromptShelf](https://linkguard-tools.github.io/#prompt-shelf) — a local prompt library: full-text search, `{{variables}}` with defaults and live preview, line-diff version history, JSON/Markdown export
+- [ReceiptSnap](https://linkguard-tools.github.io/#receipt-snap) — read Japanese and English receipt/invoice PDFs, name and file them by month, export CSV/TSV/JSON for the books (no OCR, no AI)
 
 **Notion**
 
-- [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS, 9 databases, 37 formulas, 8 themes (EN + JA), no AI
+- [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS v2.1: one-tap checkboxes, Lv.1 start, 11 databases with the backstage ones kept on a settings page, bosses and titles, 8 themes (EN + JA), no AI
 
 **WordPress**
 
@@ -73,7 +74,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (20 paid tools and 20 free tools, both languages)
+- `index.html` — the store page (21 paid tools and 20 free tools, both languages)
 - `tools/` — the 20 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
