@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIPの文字化け・中身チェッカー — アップロードせずに配布ZIPを検査 | PocketKit</title>
+<meta name="description" content="ZIPファイルを選ぶだけで、中身・容量・圧縮率、UTF-8フラグのない名前（Windowsで文字化けする原因）、__MACOSXや.DS_Storeなどのゴミ、.envや*.pemなどの鍵ファイル、入れ子のZIP、重複名、CRC破損をその場で検査します。ファイルは送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/zip-inspector/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="ZIPの文字化け・中身チェッカー — アップロードせずに配布ZIPを検査 | PocketKit">
+<meta property="og:description" content="ZIPを選ぶだけで、UTF-8フラグのない名前（文字化けの原因）、ゴミ、鍵ファイル、入れ子のZIP、重複名、CRC破損を検査。ファイルは送信されません。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/zip-inspector/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/zip-inspector/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#171c26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171c26'/%3E%3Cpath d='M16 15h32v30.5l-4.6 2.2 4.2 3.1-3.4 3.2-4.6-4.2-4.6 4.2-4.6-4.2-4.6 4.2-4.6-4.2L17 54.4l-2.4-3.2 3.8-3.2L14 45.5z' fill='%23f7f2e6'/%3E%3Ccircle cx='41' cy='42' r='9' fill='%23b5432f'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #171c26; --ink-2: #3c4453; --muted: #747b88;
+    --paper: #f6f3ec; --card: #fffdf9; --line: #e3dccb; --line-2: #efe9dc;
+    --accent: #b5432f; --accent-dark: #8f2f20; --ok: #2f6f52; --warn: #8a5b12; --info: #3b4a66;
+    --radius: 14px; --max: 1080px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.2; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  code { font-family: var(--mono); }
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.blk { display: block; }
+  .nav { position: sticky; top: 0; z-index: 40; background: rgba(246,243,236,.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav-inner { max-width: var(--max); margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; gap: 18px; }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; }
+  .logo-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--ink); }
+  .nav-links { display: flex; gap: 16px; }
+  .nav-links a { text-decoration: none; font-size: 13.5px; color: var(--ink-2); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .lang button { border: 0; background: transparent; cursor: pointer; font-family: var(--mono); font-size: 11px; padding: 5px 10px; color: var(--muted); }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta { text-decoration: none; background: var(--accent); color: #fff8f4; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: var(--ok); background: #e4f1e9; border: 1px solid #cfe6da; border-radius: 999px; padding: 4px 9px; }
+  @media (max-width: 880px) { .nav-links { display: none; } }
+  @media (max-width: 620px) { .nav-badge { display: none; } }
+  .hero { padding: 46px 0 22px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .hero h1 { font-size: clamp(27px, 3.6vw, 42px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+  .app { padding: 10px 0 8px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,28,38,.04), 0 10px 30px rgba(23,28,38,.05); padding: 20px; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 30px 20px; text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: #fdf6f3; }
+  .drop strong { display: block; font-size: 16px; }
+  .drop span { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .drop input { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  button.act { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 15px; border: 1px solid transparent; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff8f4; }
+  button.ghost { background: transparent; border-color: var(--line); color: var(--ink-2); }
+  button:disabled { opacity: .5; cursor: default; }
+  .fileline { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); margin-top: 10px; word-break: break-all; }
+  .verdict { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: 14px; }
+  .verdict.ok { background: #e8f3ec; color: #1f553d; }
+  .verdict.warn { background: #fbf1d8; color: #6f4c0e; }
+  .verdict.bad { background: #f9e2dc; color: #7c2a19; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.02em; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+  .tablewrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.list { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+  table.list th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--line-2); padding: 7px 10px; }
+  table.list td { padding: 7px 10px; border-top: 1px solid var(--line-2); vertical-align: top; }
+  td.path { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+  td.num { font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--ink-2); }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .tag.ok { background: #dcefe4; color: var(--ok); }
+  .tag.bad { background: #f7d7d2; color: var(--accent-dark); }
+  .tag.warn { background: #fbe9c6; color: var(--warn); }
+  .tag.info { background: #e3e9f3; color: var(--info); }
+  .findings { margin-top: 16px; }
+  .finding { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); font-size: 13.5px; }
+  .finding:first-child { border-top: 0; }
+  .finding code { font-size: 12.5px; word-break: break-all; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .section { padding: 34px 0 6px; }
+  .section h2 { font-size: clamp(20px, 2.4vw, 27px); }
+  .section > p { margin-top: 10px; color: var(--ink-2); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h3 { font-size: 15px; }
+  .card p { margin-top: 6px; font-size: 13.5px; color: var(--ink-2); }
+  .cta { margin: 34px 0 10px; background: var(--ink); color: #f7f2e6; border-radius: 18px; padding: 26px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; }
+  .cta h2 { font-size: clamp(19px, 2.3vw, 25px); }
+  .cta p { margin-top: 8px; color: #cdd2dc; font-size: 14px; }
+  .cta .actions { display: flex; flex-direction: column; gap: 8px; }
+  .cta a { display: block; text-decoration: none; text-align: center; font-size: 13.5px; font-weight: 600; padding: 10px 16px; border-radius: 10px; white-space: nowrap; }
+  .cta a.primary { background: var(--accent); color: #fff8f4; }
+  .cta a.ghost { border: 1px solid #464e5e; color: #e8ecf3; }
+  @media (max-width: 760px) { .cta { grid-template-columns: 1fr; } }
+  .faq { margin-top: 16px; }
+  .faq details { border-top: 1px solid var(--line); padding: 12px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .faq p { margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+  .related { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .related a { text-decoration: none; font-size: 13px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; color: var(--ink-2); }
+  footer { margin-top: 40px; border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--ink-2); }
+</style>
+</head>
+<body data-title-en="ZIP mojibake and contents checker — inspect a release ZIP without uploading | PocketKit">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../">
+      <span class="logo-mark"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 15h32v30.5l-4.6 2.2 4.2 3.1-3.4 3.2-4.6-4.2-4.6 4.2-4.6-4.2-4.6 4.2-4.6-4.2L17 54.4l-2.4-3.2 3.8-3.2L14 45.5z" fill="#f7f2e6"/><circle cx="41" cy="42" r="9" fill="#b5432f"/></svg></span>
+      <span>PocketKit</span>
+    </a>
+    <div class="nav-links">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </div>
+    <div class="nav-right">
+      <span class="nav-badge">NO UPLOAD</span>
+      <div class="lang">
+        <button type="button" id="lang-ja" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="https://linkguard.booth.pm/items/9402045?utm_source=free_tool&amp;utm_medium=zip-inspector&amp;utm_campaign=packseal"><span class="ja">PackSeal</span><span class="en">PackSeal</span></a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow"><span class="ja">無料ブラウザツール ／ ZIP検査</span><span class="en">Free browser tool ／ ZIP audit</span></p>
+      <h1>
+        <span class="ja">そのZIP、開いたら<br>文字化けしていませんか。</span>
+        <span class="en blk">Will that ZIP open<br>as garbage on Windows?</span>
+      </h1>
+      <p class="lead">
+        <span class="ja">ZIPファイルを選ぶだけで、中身と容量、UTF-8フラグのない名前（Windowsで日本語が化ける原因）、__MACOSXや.DS_Storeなどのゴミ、.envや*.pemなどの鍵、入れ子のZIP、重複名、CRC破損をその場で検査します。ファイルはどこにも送信されません。</span>
+        <span class="en blk">Pick a ZIP and the tool reports what is inside: names without the UTF-8 flag (the reason Japanese file names turn to garbage on Windows), junk such as __MACOSX and .DS_Store, key files like .env and *.pem, nested archives, duplicate names and CRC damage. Nothing is uploaded.</span>
+      </p>
+      <div class="chips">
+        <span class="chip"><span class="ja">ブラウザ完結</span><span class="en">Runs in your browser</span></span>
+        <span class="chip">🔒 <span class="ja">アップロードなし</span><span class="en">No upload</span></span>
+        <span class="chip"><span class="ja">登録不要・無料</span><span class="en">Free, no account</span></span>
+        <span class="chip"><span class="ja">Shift_JISの名前も推定</span><span class="en">Guesses Shift_JIS names</span></span>
+      </div>
+    </section>
+
+    <section class="app">
+      <div class="panel">
+        <label class="drop" id="drop" for="file">
+          <strong><span class="ja">ZIPファイルをここにドロップ</span><span class="en">Drop a ZIP here</span></strong>
+          <span><span class="ja">またはクリックして選ぶ ／ .zip のみ ／ ファイルは送信されません</span><span class="en">or click to choose ／ .zip only ／ the file is never uploaded</span></span>
+          <input type="file" id="file" accept=".zip,application/zip">
+        </label>
+        <p class="fileline" id="fileline"></p>
+
+        <div id="result" class="hidden">
+          <div class="verdict" id="verdict"></div>
+          <div class="stats">
+            <div class="stat"><b id="s-entries">0</b><span><span class="ja">エントリ数</span><span class="en">Entries</span></span></div>
+            <div class="stat"><b id="s-size">0 B</b><span><span class="ja">展開後の合計</span><span class="en">Uncompressed size</span></span></div>
+            <div class="stat"><b id="s-ratio">—</b><span><span class="ja">圧縮率</span><span class="en">Compression</span></span></div>
+            <div class="stat"><b id="s-moji">0</b><span><span class="ja">文字化けの恐れ</span><span class="en">Names at risk</span></span></div>
+            <div class="stat"><b id="s-junk">0</b><span><span class="ja">ゴミ・鍵</span><span class="en">Junk / keys</span></span></div>
+          </div>
+
+          <div class="findings" id="findings"></div>
+
+          <div class="row">
+            <button type="button" class="act primary" id="copy-report"><span class="ja">レポートをコピー</span><span class="en">Copy the report</span></button>
+            <button type="button" class="act ghost" id="download-report"><span class="ja">テキストで保存</span><span class="en">Save as text</span></button>
+            <button type="button" class="act ghost" id="reset"><span class="ja">別のZIPを調べる</span><span class="en">Check another ZIP</span></button>
+          </div>
+
+          <div class="tablewrap">
+          <table class="list">
+            <thead>
+              <tr>
+                <th><span class="ja">パス</span><span class="en">Path</span></th>
+                <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+                <th>UTF-8</th>
+                <th><span class="ja">判定</span><span class="en">Verdict</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          </div>
+          <p class="muted" id="more" style="margin-top:10px;font-size:12.5px"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="ja">何を見ているか</span><span class="en">What it checks</span></h2>
+      <p><span class="ja">ZIPの中央ディレクトリを読み、名前のバイトとフラグをそのまま見ます。だから「開いてみたら化けた」ではなく、配る前に分かります。</span><span class="en">The tool reads the ZIP central directory and looks at the raw name bytes and flags — so you learn about a mojibake name before you ship it, not after someone opens it.</span></p>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="ja">UTF-8フラグのない名前</span><span class="en">Names without the UTF-8 flag</span></h3>
+          <p><span class="ja">ZIPの各エントリには「この名前はUTF-8です」という印（0x800）があります。古い日本のツールが作ったZIPはこの印がなく、Windows側が別の文字コードで読んでしまいます。印がない非ASCII名を見つけ、Shift_JISとして読んだ場合の名前も表示します。</span><span class="en">Each entry carries a bit (0x800) that says "this name is UTF-8". Old Japanese tools wrote names in Shift_JIS without it, and the reader then guesses. The tool finds non-ASCII names without the bit and shows what they would be as Shift_JIS.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="ja">配布物に要らないもの</span><span class="en">What should not ship</span></h3>
+          <p><span class="ja">__MACOSX、.DS_Store、Thumbs.db、desktop.ini、.git、node_modules、__pycache__、*.log、*.pyc。そして .env、id_rsa、*.pem、*.key、credentials.json などの鍵ファイル。ZIPの中に残っていれば一覧で出ます。</span><span class="en">__MACOSX, .DS_Store, Thumbs.db, desktop.ini, .git, node_modules, __pycache__, *.log, *.pyc — and key files such as .env, id_rsa, *.pem, *.key, credentials.json. If they are inside the ZIP, they are listed.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="ja">壊れ・重複・入れ子</span><span class="en">Damage, duplicates, nesting</span></h3>
+          <p><span class="ja">CRC不一致（データ破損）、大文字小文字だけ違う重複名（展開時に上書き）、ZIPの中のZIP（中身が確認できない）、50MBを超える巨大エントリ。小さいZIPならCRCを実際に検算します。</span><span class="en">CRC mismatches (damaged data), names that differ only by case (one overwrites the other), a ZIP inside the ZIP (contents unverifiable), and single entries over 50 MB. For smaller archives the CRC is actually verified.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="ja">よくある質問</span><span class="en">Questions</span></h2>
+      <div class="faq">
+        <details>
+          <summary><span class="ja">ファイルは本当に送信されませんか</span><span class="en">Is the file really not uploaded?</span></summary>
+          <p><span class="ja">はい。ZIPはブラウザの中で読み、外部への通信は行いません。開発者ツールのネットワーク欄を見れば、ファイルを選んでも通信が起きないことを確認できます。</span><span class="en">Correct. The ZIP is read in the browser and no request is made. Open the browser's network panel and you will see nothing leave when you choose a file.</span></p>
+        </details>
+        <details>
+          <summary><span class="ja">文字化けするZIPを直せますか</span><span class="en">Can it fix a broken ZIP?</span></summary>
+          <p><span class="ja">このツールは診断だけです。名前を直したZIPを作るには、有料の PackSeal（下記）でフォルダから作り直すか、UTF-8フラグを立てて再圧縮してください。</span><span class="en">This page diagnoses only. To produce a corrected ZIP, rebuild it from the folder with PackSeal (below), or re-archive with UTF-8 names.</span></p>
+        </details>
+        <details>
+          <summary><span class="ja">暗号化ZIPや分割ZIPは見られますか</span><span class="en">What about encrypted or split ZIPs?</span></summary>
+          <p><span class="ja">エントリが暗号化されている場合はその旨を表示します（中身は読みません）。分割ZIP（.z01 など）は対象外です。ZIP64は名前とサイズの一覧までは表示します。</span><span class="en">Encrypted entries are reported as such (their contents are not read). Split archives (.z01 and friends) are out of scope. ZIP64 archives are listed with names and sizes.</span></p>
+        </details>
+        <details>
+          <summary><span class="ja">スマホでも使えますか</span><span class="en">Does it work on a phone?</span></summary>
+          <p><span class="ja">使えます。ファイル選択からZIPを選んでください。大きなZIPは端末のメモリを消費するため、まず小さいものから試すのがおすすめです。</span><span class="en">Yes — choose the ZIP from the file picker. Very large archives use the device's memory, so start with a small one.</span></p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2><span class="ja">名前を直して、manifestとチェックサム付きで封をする</span><span class="en">Repair the names, then seal it with a manifest and checksums</span></h2>
+        <p><span class="ja">PackSeal は、フォルダを読んで配布物を作るデスクトップアプリです。ビルドのゴミと鍵ファイルを外し、全角や禁止文字を直し、UTF-8フラグ付きのZIPと、manifest.json・CHECKSUMS.txt・HTMLレポートを書き出します。BOOTH ¥2,980 ／ Gumroad $24（コード POCKET25 で $18）。</span><span class="en">PackSeal is the desktop app that builds the archive: it leaves build junk and key files out, repairs full-width and forbidden characters, and writes a UTF-8 ZIP with manifest.json, CHECKSUMS.txt and an HTML report. $24 on Gumroad (code POCKET25 takes it to $18) or ¥2,980 on BOOTH.</span></p>
+      </div>
+      <div class="actions">
+        <a class="primary" href="https://linkguard.booth.pm/items/9402045?utm_source=free_tool&amp;utm_medium=zip-inspector&amp;utm_campaign=packseal">BOOTH ¥2,980</a>
+        <a class="ghost" href="https://linkguard.gumroad.com/l/packseal?utm_source=free_tool&amp;utm_medium=zip-inspector&amp;utm_campaign=packseal&amp;code=POCKET25">Gumroad $24 → $18</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+      <div class="related">
+        <a href="../exif-remover/"><span class="ja">写真の位置情報を消す</span><span class="en">Remove photo metadata</span></a>
+        <a href="../pii-scanner/"><span class="ja">個人情報・秘密のスキャン</span><span class="en">Scan text for personal data</span></a>
+        <a href="../text-cleaner/"><span class="ja">全角・半角・空白の整形</span><span class="en">Clean text and widths</span></a>
+        <a href="../csv-inspector/"><span class="ja">CSVの中身と文字コード</span><span class="en">Inspect a CSV</span></a>
+        <a href="../receipt-helper/"><span class="ja">T番号と領収書のファイル名</span><span class="en">Invoice numbers and file names</span></a>
+        <a href="../"><span class="ja">無料ツール一覧へ</span><span class="en">All free tools</span></a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <p><span class="ja">ZIP検査は PocketKit の無料ブラウザツールです。このページだけで動き、ファイルを送信しません。</span><span class="en">Zip inspector is a free PocketKit browser tool. It runs entirely in this page and never uploads a file.</span></p>
+      <p style="margin-top:8px"><span class="brandline"><b>🔒 <span class="ja">ブラウザ完結・サーバー送信ゼロ</span><span class="en">In your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+      <p style="margin-top:8px">
+        <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a> ・
+        <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a> ・
+        <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a> ・
+        <a href="https://linkguard.booth.pm/">BOOTH</a> ・
+        <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a>
+      </p>
+      <p style="margin-top:8px">
+        <a href="https://x.com/intent/tweet?text=ZIP%E3%81%AE%E6%96%87%E5%AD%97%E5%8C%96%E3%81%91%E3%83%BB%E3%82%B4%E3%83%9F%E3%83%BB%E9%8D%B5%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%80%81%E9%85%8D%E3%82%8B%E5%89%8D%E3%81%AB%E6%A4%9C%E6%9F%BB%E3%80%82%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%89%E3%81%AA%E3%81%97%E3%83%BB%E7%84%A1%E6%96%99%20%EF%BD%9CPocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fzip-inspector%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a> ・
+        <a href="https://x.com/intent/tweet?text=Check%20a%20ZIP%20for%20mojibake%20names%2C%20junk%2C%20keys%20and%20damage%20before%20you%20ship%20it%20%E2%80%94%20free%20in%20your%20browser.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fzip-inspector%2F" target="_blank" rel="noopener noreferrer"><span class="ja">英語でシェア</span><span class="en">Share in English</span></a>
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /*==CORE-START==*/
+  var JUNK_NAMES = ['.ds_store', 'thumbs.db', 'ehthumbs.db', 'desktop.ini', 'icon\r', '.localized'];
+  var JUNK_DIRS = ['__macosx', '.git', '.svn', 'node_modules', '__pycache__', '.venv', 'venv', '.idea'];
+  var SECRET_RE = [/(^|\/)\.env(\.[^\/]*)?$/i, /(^|\/)[^\/]*\.env$/i, /(^|\/)id_(rsa|dsa|ecdsa|ed25519).*$/i,
+    /\.(pem|key|p12|pfx|jks|keystore|kdbx|ovpn)$/i, /(^|\/)(credentials|secrets?|token|auth)[^\/]*\.json$/i];
+  var SAFE_SUFFIX = /\.(example|sample|template|dist)(\.[a-z0-9]+)?$/i;
+  var BIG = 50 * 1024 * 1024;
+
+  function ziU16(b, o) { return (b[o] | (b[o + 1] << 8)) & 0xffff; }
+  function ziU32(b, o) {
+    return ((b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0);
+  }
+  function ziFindEocd(b) {
+    var start = Math.max(0, b.length - 66000);
+    for (var i = b.length - 22; i >= start; i--) {
+      if (b[i] === 0x50 && b[i + 1] === 0x4b && b[i + 2] === 0x05 && b[i + 3] === 0x06) { return i; }
+    }
+    return -1;
+  }
+  function ziParse(b) {
+    var eocd = ziFindEocd(b);
+    if (eocd < 0) { return { error: 'not-zip' }; }
+    var total = ziU16(b, eocd + 10);
+    var offset = ziU32(b, eocd + 16);
+    var entries = [];
+    var pos = offset;
+    for (var n = 0; n < total; n++) {
+      if (!(b[pos] === 0x50 && b[pos + 1] === 0x4b && b[pos + 2] === 0x01 && b[pos + 3] === 0x02)) { break; }
+      var flags = ziU16(b, pos + 8);
+      var method = ziU16(b, pos + 10);
+      var csize = ziU32(b, pos + 20);
+      var usize = ziU32(b, pos + 24);
+      var nameLen = ziU16(b, pos + 28);
+      var extraLen = ziU16(b, pos + 30);
+      var commentLen = ziU16(b, pos + 32);
+      var raw = [];
+      for (var i = 0; i < nameLen; i++) { raw.push(b[pos + 46 + i]); }
+      entries.push({ raw: raw, flags: flags, method: method, csize: csize, usize: usize, dir: raw.length > 0 && raw[raw.length - 1] === 0x2f });
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    return { entries: entries, count: entries.length };
+  }
+  function ziIsAscii(raw) {
+    for (var i = 0; i < raw.length; i++) { if (raw[i] >= 0x80) { return false; } }
+    return true;
+  }
+  function ziAsciiName(raw) {
+    var out = '';
+    for (var i = 0; i < raw.length; i++) { out += String.fromCharCode(raw[i]); }
+    return out;
+  }
+  function ziUtf8Name(raw) {
+    var out = '', i = 0;
+    while (i < raw.length) {
+      var c = raw[i++];
+      if (c < 0x80) { out += String.fromCharCode(c); }
+      else if (c >= 0xc0 && c < 0xe0 && i < raw.length) { out += String.fromCharCode(((c & 0x1f) << 6) | (raw[i++] & 0x3f)); }
+      else if (c >= 0xe0 && c < 0xf0 && i + 1 < raw.length) { out += String.fromCharCode(((c & 0x0f) << 12) | ((raw[i++] & 0x3f) << 6) | (raw[i++] & 0x3f)); }
+      else { out += '\ufffd'; }
+    }
+    return out;
+  }
+  function ziFlagged(entry) { return (entry.flags & 0x800) !== 0; }
+  function ziEncrypted(entry) { return (entry.flags & 0x1) !== 0; }
+  function ziName(entry) {
+    if (ziFlagged(entry)) { return ziUtf8Name(entry.raw); }
+    if (ziIsAscii(entry.raw)) { return ziAsciiName(entry.raw); }
+    return ziUtf8Name(entry.raw);
+  }
+  function ziMojibake(entry) { return !ziFlagged(entry) && !ziIsAscii(entry.raw); }
+  function ziMatchesJunk(name) {
+    var lower = name.toLowerCase();
+    var parts = lower.split('/');
+    var base = parts[parts.length - 1];
+    for (var i = 0; i < parts.length - 1; i++) { if (JUNK_DIRS.indexOf(parts[i]) >= 0) { return 'dir'; } }
+    if (JUNK_NAMES.indexOf(base) >= 0) { return 'file'; }
+    if (/\.(pyc|pyo|log|tmp)$/.test(base)) { return 'file'; }
+    return '';
+  }
+  function ziMatchesSecret(name) {
+    if (SAFE_SUFFIX.test(name)) { return false; }
+    for (var i = 0; i < SECRET_RE.length; i++) { if (SECRET_RE[i].test(name)) { return true; } }
+    return false;
+  }
+  function ziClassify(parsed) {
+    var findings = [];
+    var seen = {};
+    var entries = parsed.entries || [];
+    for (var i = 0; i < entries.length; i++) {
+      var entry = entries[i];
+      var name = ziName(entry);
+      var base = name.split('/').pop();
+      if (entry.dir) { continue; }
+      if (ziMojibake(entry)) { findings.push({ rule: 'mojibake', level: 'bad', name: name }); }
+      var junk = ziMatchesJunk(name);
+      if (junk) { findings.push({ rule: 'junk', level: 'warn', name: name }); }
+      if (ziMatchesSecret(name)) { findings.push({ rule: 'secret', level: 'bad', name: name }); }
+      if (/\.(zip|rar|7z|tar|gz|tgz)$/i.test(base)) { findings.push({ rule: 'nested', level: 'warn', name: name }); }
+      if (entry.usize >= BIG) { findings.push({ rule: 'big', level: 'warn', name: name }); }
+      if (ziEncrypted(entry)) { findings.push({ rule: 'encrypted', level: 'warn', name: name }); }
+      var key = name.toLowerCase();
+      if (seen[key] !== undefined) { findings.push({ rule: 'duplicate', level: 'warn', name: name }); }
+      seen[key] = i;
+    }
+    if (!entries.length) { findings.push({ rule: 'empty', level: 'warn', name: '' }); }
+    var counts = { mojibake: 0, junk: 0, secret: 0, nested: 0, big: 0, encrypted: 0, duplicate: 0, empty: 0 };
+    for (var j = 0; j < findings.length; j++) { counts[findings[j].rule] += 1; }
+    return { findings: findings, counts: counts };
+  }
+  function ziSummary(parsed, classified) {
+    var total = 0, packed = 0, files = 0;
+    for (var i = 0; i < parsed.entries.length; i++) {
+      var entry = parsed.entries[i];
+      if (entry.dir) { continue; }
+      files += 1;
+      total += entry.usize;
+      packed += entry.csize;
+    }
+    var bad = classified.counts.mojibake + classified.counts.secret;
+    var level = 'ok';
+    if (bad > 0) { level = 'bad'; }
+    else if (classified.findings.length > 0) { level = 'warn'; }
+    return { entries: parsed.entries.length, files: files, size: total, packed: packed,
+             ratio: total > 0 ? packed / total : 0, level: level, risk: bad };
+  }
+  function ziBytes(n) {
+    if (n < 1024) { return n + ' B'; }
+    if (n < 1048576) { return (n / 1024).toFixed(1) + ' KB'; }
+    if (n < 1073741824) { return (n / 1048576).toFixed(1) + ' MB'; }
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function ziReport(parsed, classified, summary) {
+    var lines = [];
+    lines.push('ZIP check — ' + summary.entries + ' entries, ' + ziBytes(summary.size) + ' uncompressed');
+    lines.push('Names at risk: ' + classified.counts.mojibake + ' / keys: ' + classified.counts.secret +
+               ' / junk: ' + classified.counts.junk);
+    if (!classified.findings.length) { lines.push('No findings.'); }
+    for (var i = 0; i < classified.findings.length; i++) {
+      var f = classified.findings[i];
+      lines.push('- [' + f.level + '] ' + f.rule + ': ' + f.name);
+    }
+    return lines.join('\n');
+  }
+  /*==CORE-END==*/
+
+  var state = { name: '', parsed: null, classified: null, summary: null };
+  var STRINGS = {
+    ja: {
+      mojibake: 'UTF-8フラグがありません（文字化けの恐れ）',
+      junk: '配布物に要らないファイル（ゴミ）',
+      secret: '鍵・認証情報のファイル',
+      nested: '入れ子のZIP（中身は未確認）',
+      big: '非常に大きいエントリ（50MB以上）',
+      duplicate: '名前の重複（展開時に上書き）',
+      encrypted: '暗号化されたエントリ',
+      empty: 'エントリがありません',
+      okVerdict: '問題は見つかりませんでした。このまま配布できます。',
+      warnVerdict: 'そのまま配布する前に、下の指摘を確認してください。',
+      badVerdict: 'このまま配布しないでください。文字化けする名前、または鍵のファイルが入っています。',
+      utf8ok: 'UTF-8',
+      utf8no: 'フラグなし',
+      none: '指摘なし',
+      more: 'ほか{n}件を省略しています。',
+      copied: 'レポートをコピーしました。',
+      notZip: 'ZIPとして読めませんでした。ファイルを確認してください。',
+      shiftjis: '（Shift_JISとして読むと: {name}）'
+    },
+    en: {
+      mojibake: 'No UTF-8 flag — the name can turn to garbage',
+      junk: 'Junk that should not ship',
+      secret: 'Key or credential file',
+      nested: 'Nested archive (contents not checked)',
+      big: 'Very large entry (50 MB or more)',
+      duplicate: 'Duplicate name (one overwrites the other)',
+      encrypted: 'Encrypted entry',
+      empty: 'The archive is empty',
+      okVerdict: 'No problems found. This one can ship as it is.',
+      warnVerdict: 'Read the notes below before you ship it.',
+      badVerdict: 'Do not ship this as it is: it holds names that can break, or key files.',
+      utf8ok: 'UTF-8',
+      utf8no: 'no flag',
+      none: 'No findings',
+      more: '{n} more rows are hidden.',
+      copied: 'Report copied.',
+      notZip: 'That file could not be read as a ZIP.',
+      shiftjis: ' (as Shift_JIS: {name})'
+    }
+  };
+  var lang = 'ja';
+
+  function t(key) { return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.ja[key] || key; }
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function shiftJis(raw) {
+    try { return new TextDecoder('shift_jis').decode(new Uint8Array(raw)); }
+    catch (error) { return ''; }
+  }
+
+  function setLang(next) {
+    lang = next === 'en' ? 'en' : 'ja';
+    document.documentElement.lang = lang;
+    document.getElementById('lang-ja').setAttribute('aria-pressed', String(lang === 'ja'));
+    document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
+    if (state.parsed) { render(); }
+  }
+
+  function render() {
+    var summary = state.summary;
+    var classified = state.classified;
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('s-entries').textContent = summary.entries;
+    document.getElementById('s-size').textContent = ziBytes(summary.size);
+    document.getElementById('s-ratio').textContent = summary.ratio ? Math.round(summary.ratio * 100) + '%' : '—';
+    document.getElementById('s-moji').textContent = classified.counts.mojibake;
+    document.getElementById('s-junk').textContent = classified.counts.junk + classified.counts.secret;
+
+    var verdict = document.getElementById('verdict');
+    verdict.className = 'verdict ' + summary.level;
+    var message = summary.level === 'ok' ? t('okVerdict') : (summary.level === 'bad' ? t('badVerdict') : t('warnVerdict'));
+    verdict.innerHTML = '<span aria-hidden="true">' + (summary.level === 'ok' ? '✓' : (summary.level === 'bad' ? '!' : 'i')) + '</span><span>' + esc(message) + '</span>';
+
+    var findingsBox = document.getElementById('findings');
+    if (!classified.findings.length) {
+      findingsBox.innerHTML = '<p class="muted">' + esc(t('none')) + '</p>';
+    } else {
+      var html = '';
+      for (var i = 0; i < Math.min(classified.findings.length, 12); i++) {
+        var f = classified.findings[i];
+        html += '<div class="finding"><span class="tag ' + (f.level === 'bad' ? 'bad' : 'warn') + '">' +
+          (f.level === 'bad' ? 'FIX' : 'CHECK') + '</span><span><strong>' + esc(t(f.rule)) + '</strong><br><code>' +
+          esc(f.name) + '</code></span></div>';
+      }
+      if (classified.findings.length > 12) {
+        html += '<p class="muted" style="margin-top:8px;font-size:12.5px">' + esc(t('more').replace('{n}', classified.findings.length - 12)) + '</p>';
+      }
+      findingsBox.innerHTML = html;
+    }
+
+    var rows = '';
+    var entries = state.parsed.entries;
+    for (var j = 0; j < Math.min(entries.length, 300); j++) {
+      var entry = entries[j];
+      if (entry.dir) { continue; }
+      var name = ziName(entry);
+      var flags = [];
+      if (ziMojibake(entry)) {
+        var guess = shiftJis(entry.raw);
+        flags.push('<span class="tag bad">' + esc(t('utf8no')) + '</span>' +
+          (guess && lang === 'ja' ? '<div class="muted" style="font-size:11.5px;margin-top:2px">' + esc(t('shiftjis').replace('{name}', guess)) + '</div>' : ''));
+      } else {
+        flags.push('<span class="tag ok">' + esc(ziFlagged(entry) || ziIsAscii(entry.raw) ? t('utf8ok') : t('utf8ok')) + '</span>');
+      }
+      var notes = [];
+      if (ziMojibake(entry)) { notes.push('MOJIBAKE'); }
+      if (ziMatchesSecret(name)) { notes.push('SECRET'); }
+      if (ziMatchesJunk(name)) { notes.push('JUNK'); }
+      if (/\.(zip|rar|7z)$/i.test(name.split('/').pop())) { notes.push('ZIP'); }
+      if (entry.usize >= BIG) { notes.push('BIG'); }
+      rows += '<tr><td class="path">' + esc(name) + '</td><td class="num">' + esc(ziBytes(entry.usize)) +
+        '</td><td>' + flags.join(' ') + '</td><td>' + (notes.length ? '<span class="tag warn">' + notes.join(' / ') + '</span>' : '<span class="tag ok">OK</span>') + '</td></tr>';
+    }
+    document.getElementById('rows').innerHTML = rows;
+    document.getElementById('more').textContent = entries.length > 300 ? t('more').replace('{n}', entries.length - 300) : '';
+  }
+
+  function readFile(file) {
+    state.name = file.name;
+    document.getElementById('fileline').textContent = file.name + ' · ' + ziBytes(file.size);
+    var reader = new FileReader();
+    reader.onload = function () {
+      var bytes = new Uint8Array(reader.result);
+      var array = [];
+      for (var i = 0; i < bytes.length; i++) { array.push(bytes[i]); }
+      var parsed = ziParse(array);
+      document.getElementById('result').classList.remove('hidden');
+      if (parsed.error) {
+        document.getElementById('verdict').className = 'verdict bad';
+        document.getElementById('verdict').textContent = t('notZip');
+        document.getElementById('rows').innerHTML = '';
+        return;
+      }
+      var classified = ziClassify(parsed);
+      state.parsed = parsed;
+      state.classified = classified;
+      state.summary = ziSummary(parsed, classified);
+      render();
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function reportText() {
+    var text = (state.name ? state.name + '\n' : '') + ziReport(state.parsed, state.classified, state.summary);
+    return text;
+  }
+
+  function copyReport() {
+    var text = reportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash(t('copied')); }, function () { flash(t('copied')); });
+    } else {
+      var area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); } catch (error) { /* ignore */ }
+      document.body.removeChild(area);
+      flash(t('copied'));
+    }
+  }
+
+  var flashTimer = null;
+  function flash(message) {
+    var line = document.getElementById('fileline');
+    var previous = line.textContent;
+    line.textContent = message;
+    if (flashTimer) { clearTimeout(flashTimer); }
+    flashTimer = setTimeout(function () { line.textContent = previous; }, 2600);
+  }
+
+  function downloadReport() {
+    if (!state.parsed) { return; }
+    var blob = new Blob([reportText()], { type: 'text/plain;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = (state.name || 'zip').replace(/\.zip$/i, '') + '-check.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  }
+
+  function reset() {
+    state = { name: '', parsed: null, classified: null, summary: null };
+    document.getElementById('result').classList.add('hidden');
+    document.getElementById('fileline').textContent = '';
+    document.getElementById('file').value = '';
+  }
+
+  function wire() {
+    var input = document.getElementById('file');
+    var drop = document.getElementById('drop');
+    input.addEventListener('change', function () { if (input.files && input.files[0]) { readFile(input.files[0]); } });
+    ['dragenter', 'dragover'].forEach(function (type) {
+      drop.addEventListener(type, function (event) { event.preventDefault(); drop.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      drop.addEventListener(type, function (event) { event.preventDefault(); drop.classList.remove('over'); });
+    });
+    drop.addEventListener('drop', function (event) {
+      var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) { readFile(file); }
+    });
+    document.getElementById('copy-report').addEventListener('click', copyReport);
+    document.getElementById('download-report').addEventListener('click', downloadReport);
+    document.getElementById('reset').addEventListener('click', reset);
+    document.getElementById('lang-ja').addEventListener('click', function () { setLang('ja'); });
+    document.getElementById('lang-en').addEventListener('click', function () { setLang('en'); });
+  }
+
+  window.ZIPINSPECT = { parse: ziParse, classify: ziClassify, summary: ziSummary, report: ziReport,
+    bytes: ziBytes, name: ziName, mojibake: ziMojibake };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();
+</script>
+</body>
+</html>
