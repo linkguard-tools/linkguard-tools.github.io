@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **22 free browser tools:** https://linkguard-tools.github.io/tools/
+- **23 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 22 free browser tools (nothing uploaded)
+## 23 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -34,8 +34,9 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Invoice & receipt helper](https://linkguard-tools.github.io/tools/receipt-helper/) | Check a Japanese invoice T number (T + 13 digits) and its check digit, work the tax out of an amount either way, and build `date_client_amount.pdf` names in bulk |
 | [ZIP inspector](https://linkguard-tools.github.io/tools/zip-inspector/) | Open a distribution ZIP and see its contents, compression, names without the UTF-8 flag (the cause of mojibake on Windows), `__MACOSX`/`.DS_Store` junk, `.env`/`*.pem` keys, nested archives, duplicate names and CRC damage — nothing uploaded |
 | [Duplicate & capacity checker](https://linkguard-tools.github.io/tools/duplicate-checker/) | Pick a folder and list duplicate candidates, same-name files with different contents, the biggest files, folder sizes and zero-byte leftovers — nothing uploaded |
+| [Chat export → Markdown](https://linkguard-tools.github.io/tools/chat-exporter/) | Open a ChatGPT or Claude export (`conversations.json` or a single conversation), preview the threads and convert one at a time to Markdown with YAML front matter for Obsidian — code fences and TeX kept as written, nothing uploaded |
 
-## 23 paid tools (bought once)
+## 24 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -56,6 +57,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [PromptShelf](https://linkguard-tools.github.io/#prompt-shelf) — a local prompt library: full-text search, `{{variables}}` with defaults and live preview, line-diff version history, JSON/Markdown export
 - [ReceiptSnap](https://linkguard-tools.github.io/#receipt-snap) — read Japanese and English receipt/invoice PDFs, name and file them by month, export CSV/TSV/JSON for the books (no OCR, no AI)
 - [PackSeal](https://linkguard-tools.github.io/#pack-seal) — inspect a folder before you ship it: leave out build junk, block `.env` and key files, repair names that break on other machines, and write a ZIP with a manifest, checksums and an HTML report (and inspect a ZIP someone sent you)
+- [ChatVault](https://linkguard-tools.github.io/#chatvault) — read a ChatGPT or Claude export and write it out as Markdown by project and month (YAML front matter for Obsidian), a self-contained searchable HTML archive, and JSON/CSV indexes; 100% local, trial writes 50 conversations per export
 - [TwinLens](https://linkguard-tools.github.io/#twin-lens) — find byte-identical files, quarantine the spare copies instead of deleting them (`_TwinLens_Quarantine/` + `manifest.json`), undo any move, see folder sizes and an HTML report (no deletes, ever)
 
 **Notion**
@@ -78,8 +80,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (23 paid tools and 22 free tools, both languages)
-- `tools/` — the 22 free browser tools and their index
+- `index.html` — the store page (24 paid tools and 23 free tools, both languages)
+- `tools/` — the 23 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
