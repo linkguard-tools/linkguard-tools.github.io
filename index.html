@@ -520,6 +520,25 @@
   a:focus-visible, summary:focus-visible, button:focus-visible {
     outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
   }
+
+  /* --------------------------------------- more real screens / trust */
+  .pk-more { margin-top: 40px; }
+  .pk-more-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pk-more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+  .pk-more-grid figure { margin: 0; display: flex; flex-direction: column; }
+  .pk-more-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(13,14,18,.08); background: #fff; }
+  .pk-more-grid figcaption { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .pk-more-grid figcaption b { color: var(--ink); font-size: 13.5px; }
+  .pk-trust { margin-top: 32px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg,#fff,#fbfbfd); padding: 22px 24px; }
+  .pk-trust-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .pk-trust h3 { margin-top: 6px; font-size: clamp(19px, 2vw, 23px); letter-spacing: -0.03em; }
+  .pk-trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .pk-trust-item { border: 1px solid var(--line-2); border-radius: 12px; background: #fff; padding: 13px 15px; }
+  .pk-trust-item b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .pk-trust-item b::before { content: "\2713"; width: 18px; height: 18px; border-radius: 50%; background: #e8f6ee; color: #12803f; display: grid; place-items: center; font-size: 10px; flex: none; }
+  .pk-trust-item p { margin-top: 6px; font-size: 12.8px; line-height: 1.65; color: var(--muted); }
+  @media (max-width: 900px) { .pk-more-grid { grid-template-columns: 1fr; } .pk-more-grid img { max-width: 640px; } }
+  @media (max-width: 640px) { .pk-trust-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
@@ -696,7 +715,7 @@
         <span class="en">Not a mock-up — this is the window you get.</span>
       </h2>
       <p>
-        <span class="ja">いちばん新しい有料アプリ <b>ChatVault</b>（ChatGPT・Claude のエクスポートを、自分のPCの中だけで検索できる書庫にするデスクトップアプリ）の実画面です。見本の会話は「Alex Rivera / @alex_creates」。下の無料ツールも同じ設計方針で、1本ずつ1枚のHTMLに収めています。</span>
+        <span class="ja">いちばん新しい有料アプリ <b>ChatVault</b>（ChatGPT・Claude のエクスポートを、自分のPCの中だけで検索できる書庫にするデスクトップアプリ）の実画面です。見本の会話は「Alex Rivera / @alex_creates」。下には、<b>LIFE IS RPG v2.1</b>・<b>InvoiceKit</b>・<b>ClipDeck</b> の実画面も並べています。無料ツールも同じ設計方針で、1本ずつ1枚のHTMLに収めています。</span>
         <span class="en">These are the actual windows of <b>ChatVault</b>, the newest desktop app: it turns ChatGPT and Claude exports into a searchable library on your own computer. The sample conversations belong to “Alex Rivera / @alex_creates”. The free tools below follow the same stance, each as a single HTML file.</span>
       </p>
     </div>
@@ -716,6 +735,53 @@
         </figcaption>
       </figure>
     </div>
+
+    <div class="pk-more">
+      <p class="pk-more-h"><span class="ja">ほかの主力商品の実画面 ／ LIFE IS RPG v2.1・InvoiceKit・ClipDeck</span><span class="en">More real screens · LIFE IS RPG v2.1, InvoiceKit, ClipDeck</span></p>
+      <div class="pk-more-grid">
+        <figure>
+          <img src="lp-life-is-rpg-v21-ja.png" alt="LIFE IS RPG v2.1 の実画面：Notionのテンプレートで、プレイヤーカード（Lv.1 / EXP 0 / 0 G）と今日のクエストが並ぶ" loading="lazy" decoding="async" width="1200" height="580">
+          <figcaption>
+            <b>LIFE IS RPG v2.1</b><span class="ja"> — Notionのテンプレート。クエストにチェックすると、EXP・ゴールド・ボスのHPが自動で動きます（日英8テーマ同梱）。</span><span class="en"> — A Notion template: ticking a quest moves EXP, gold and the boss's HP automatically (8 themes, Japanese and English).</span>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="lp-invoicekit-ja.png" alt="InvoiceKit の実画面：WooCommerceの注文から作った適格請求書のプレビュー。登録番号、10%と8%軽減税率の区分、合計8,712円を表示（架空のサンプル）" loading="lazy" decoding="async" width="900" height="885">
+          <figcaption>
+            <b>InvoiceKit</b><span class="ja"> — WooCommerceの注文から適格請求書・納品書・領収書を発行。10%と8%軽減税率を区分して、印刷やPDF保存ができます（画面は架空のサンプル注文）。</span><span class="en"> — Issues qualified invoices, delivery notes and receipts from WooCommerce orders, with 10% and 8% tax lines, ready to print or save as PDF (fictional sample order).</span>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="lp-clipdeck-ja.png" alt="ClipDeck の実画面（日本語UI）：YouTubeのURLから動画と字幕（SRT）を切り抜いて保存する画面。保存範囲・画質・処理待ちの一覧を表示" loading="lazy" decoding="async" width="1000" height="643">
+          <figcaption>
+            <b>ClipDeck</b><span class="ja"> — YouTube・Xの動画を切り抜いて保存し、字幕（SRT）も一緒に書き出します。見本は Alex Rivera 名義のサンプルです。</span><span class="en"> — Trims and saves YouTube or X clips with an SRT caption file. Samples are under the Alex Rivera name.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <aside class="pk-trust" aria-label="安心材料">
+      <p class="pk-trust-kicker"><span class="ja">安心材料 ／ 買う前に、中身を自分の目で</span><span class="en">Check the insides yourself, before you buy</span></p>
+      <h3><span class="ja">ソースコードは同梱。中身を自分の目で確かめられます。</span><span class="en">The source code ships with it — read it before you run it.</span></h3>
+      <div class="pk-trust-grid">
+        <div class="pk-trust-item">
+          <b><span class="ja">Python標準ライブラリだけ</span><span class="en">Python standard library only</span></b>
+          <p><span class="ja">17本のデスクトップアプリは、Python 3.10以上の標準ライブラリだけで動くように書いています。追加のpipパッケージは不要です（動画・音声系の一部だけ、初回にFFmpeg・yt-dlp・音声モデルを自動導入）。</span><span class="en">The seventeen desktop apps are written to run on the Python 3.10+ standard library alone — no pip packages to add. (A few video and audio tools install FFmpeg, yt-dlp and a speech model on first run.)</span></p>
+        </div>
+        <div class="pk-trust-item">
+          <b><span class="ja">ソースコード同梱</span><span class="en">Source code included</span></b>
+          <p><span class="ja">ZIPの中には、動かすためのファイルと、そのまま読めるソースコードが入っています。無料ツール23本も1本ずつ1枚のHTMLなので、ページのソースを開けば中身をすぐ確かめられます。</span><span class="en">Each ZIP holds the files it runs on and the readable source itself. Every free tool is one single HTML file, so View Source shows you everything.</span></p>
+        </div>
+        <div class="pk-trust-item">
+          <b><span class="ja">100%ローカル・送信0</span><span class="en">100% local, zero uploads</span></b>
+          <p><span class="ja">当方のサーバーはありません。ファイルも会話も、あなたのPCの外へ出ません。</span><span class="en">There is no server of ours. Your files and conversations never leave your computer.</span></p>
+        </div>
+        <div class="pk-trust-item">
+          <b><span class="ja">買い切り・アカウント不要</span><span class="en">Buy once, no account</span></b>
+          <p><span class="ja">BOOTH版は買い切りでキー不要。Gumroad版はコード POCKET25 で25%OFF（Chrome拡張の一部はサブスクリプション）。</span><span class="en">BOOTH editions are one payment with no key. Gumroad editions are 25% off with code POCKET25 (a few Chrome extensions are subscriptions).</span></p>
+        </div>
+      </div>
+    </aside>
     <p style="margin-top:18px;font-size:13px;color:var(--muted)">
       <span class="ja">無料のブラウザツール <b>chat-exporter</b>（同じエクスポートを1会話ずつMarkdownにする）も <a href="tools/chat-exporter/">こちら</a> で試せます。</span>
       <span class="en">The free browser tool <b>chat-exporter</b> (the same export, one conversation at a time, to Markdown) is <a href="tools/chat-exporter/">here</a>.</span>
