@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit</title>
-<meta name="description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<meta name="description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス9（9 − Σ mod 9））を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
 <link rel="canonical" href="https://linkguard-tools.github.io/tools/invoice-number-checker/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:locale" content="ja_JP">
@@ -13,12 +13,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
 <meta name="twitter:title" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
-<meta name="twitter:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス9（9 − Σ mod 9））を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
 <meta name="twitter:image" content="https://linkguard-tools.github.io/tools/invoice-number-checker/og.png">
 <meta name="twitter:image:alt" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
 <meta property="og:type" content="website">
 <meta property="og:title" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
-<meta property="og:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス9（9 − Σ mod 9））を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
 <meta property="og:url" content="https://linkguard-tools.github.io/tools/invoice-number-checker/">
 <meta property="og:image" content="https://linkguard-tools.github.io/tools/invoice-number-checker/og.png">
 <meta property="og:image:width" content="1200">
@@ -414,7 +414,7 @@
    "name": "インボイスT番号チェック＆複数税率計算ツール",
    "alternateName": "Invoice T-number batch checker & multi-rate tax calculator",
    "url": "https://linkguard-tools.github.io/tools/invoice-number-checker/",
-   "description": "インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。",
+   "description": "インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス9（9 − Σ mod 9））を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。",
    "applicationCategory": "UtilitiesApplication",
    "operatingSystem": "Any (web browser)",
    "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
@@ -495,8 +495,8 @@
     <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
     <h1><span class="ja">インボイスT番号と複数税率、<br><span class="thin">まとめて確かめる。</span></span>
         <span class="en">Invoice T numbers and mixed tax rates,<br><span class="thin">checked in one batch.</span></span></h1>
-    <p class="lead"><span class="ja">取引先から届いた請求書の「T7…」、経費精算の季節には何十件も並びます。T＋13桁の形と先頭1桁の検査数字（モジュラス11）を、貼るだけで一括判定。全角数字・ハイフン・空白も自動で整えます。さらに、税込・税抜・10%／8%／非課税の金額をまとめて集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を並べて比較。結果はCSVで保存できます。入力はブラウザの中だけで、どこにも送信しません。</span>
-        <span class="en">A T number from a supplier's invoice — and in expense season they come by the dozen. Paste them and the T + 13-digit shape and its leading check digit (modulus 11) are verified in one pass; full-width digits, hyphens and spaces are normalised for you. Then add tax-included and tax-excluded amounts at 10% / 8% / exempt, total them by rate, compare floor, round-half-up and ceiling side by side, and save the result as CSV. Nothing leaves this tab.</span></p>
+    <p class="lead"><span class="ja">取引先から届いた請求書の「T7…」、経費精算の季節には何十件も並びます。T＋13桁の形と先頭1桁の検査数字（モジュラス9（9 − Σ mod 9））を、貼るだけで一括判定。全角数字・ハイフン・空白も自動で整えます。さらに、税込・税抜・10%／8%／非課税の金額をまとめて集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を並べて比較。結果はCSVで保存できます。入力はブラウザの中だけで、どこにも送信しません。</span>
+        <span class="en">A T number from a supplier's invoice — and in expense season they come by the dozen. Paste them and the T + 13-digit shape and its leading check digit (modulus 9 (9 − Σ mod 9)) are verified in one pass; full-width digits, hyphens and spaces are normalised for you. Then add tax-included and tax-excluded amounts at 10% / 8% / exempt, total them by rate, compare floor, round-half-up and ceiling side by side, and save the result as CSV. Nothing leaves this tab.</span></p>
     <ul class="chips">
       <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
       <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
