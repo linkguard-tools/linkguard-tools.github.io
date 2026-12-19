@@ -35,9 +35,9 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [ZIP inspector](https://linkguard-tools.github.io/tools/zip-inspector/) | Open a distribution ZIP and see its contents, compression, names without the UTF-8 flag (the cause of mojibake on Windows), `__MACOSX`/`.DS_Store` junk, `.env`/`*.pem` keys, nested archives, duplicate names and CRC damage — nothing uploaded |
 | [Duplicate & capacity checker](https://linkguard-tools.github.io/tools/duplicate-checker/) | Pick a folder and list duplicate candidates, same-name files with different contents, the biggest files, folder sizes and zero-byte leftovers — nothing uploaded |
 | [Chat export → Markdown](https://linkguard-tools.github.io/tools/chat-exporter/) | Open a ChatGPT or Claude export (`conversations.json` or a single conversation), preview the threads and convert one at a time to Markdown with YAML front matter for Obsidian — code fences and TeX kept as written, nothing uploaded |
-| [Invoice T-number checker & multi-rate tax](https://linkguard-tools.github.io/tools/invoice-number-checker/) | Paste invoice registration numbers (T + 13 digits) for a batch shape and check-digit (modulus 11) verdict, normalising full-width digits and hyphens; total 10% / 8% / exempt amounts and compare floor, round and ceiling, then download CSV — nothing uploaded |
+| [Invoice T-number checker & multi-rate tax](https://linkguard-tools.github.io/tools/invoice-number-checker/) | Paste invoice registration numbers (T + 13 digits) for a batch shape and check-digit (modulus 9) verdict, normalising full-width digits and hyphens; total 10% / 8% / exempt amounts and compare floor, round and ceiling, then download CSV — nothing uploaded |
 
-## 24 paid tools (bought once)
+## 25 paid tools (bought once)
 
 Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
@@ -60,6 +60,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 - [PackSeal](https://linkguard-tools.github.io/#pack-seal) — inspect a folder before you ship it: leave out build junk, block `.env` and key files, repair names that break on other machines, and write a ZIP with a manifest, checksums and an HTML report (and inspect a ZIP someone sent you)
 - [ChatVault](https://linkguard-tools.github.io/#chatvault) — read a ChatGPT or Claude export and write it out as Markdown by project and month (YAML front matter for Obsidian), a self-contained searchable HTML archive, and JSON/CSV indexes; 100% local, trial writes 50 conversations per export
 - [TwinLens](https://linkguard-tools.github.io/#twin-lens) — find byte-identical files, quarantine the spare copies instead of deleting them (`_TwinLens_Quarantine/` + `manifest.json`), undo any move, see folder sizes and an HTML report (no deletes, ever)
+- [Keshikomi](https://linkguard-tools.github.io/#keshikomi) — match bank statement CSV/TSV lines to your invoice list (CSV/TSV): reconciled, needs review, unpaid and unmatched deposits, with the reason for every match, including deducted transfer fees, consolidated and split payments; exports an HTML report, CSVs and JSON; 100% local, Gumroad trial reconciles 25 invoices per run
 
 **Notion**
 
@@ -81,7 +82,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (24 paid tools and 24 free tools, both languages)
+- `index.html` — the store page (25 paid tools and 24 free tools, both languages)
 - `tools/` — the 24 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
