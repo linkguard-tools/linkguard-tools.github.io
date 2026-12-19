@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/invoice-number-checker/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/invoice-number-checker/og.png">
+<meta name="twitter:image:alt" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="インボイスT番号チェック＆複数税率計算ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/invoice-number-checker/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/invoice-number-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  #tlist b { font-weight: 600; }
+  .grid2 > * { min-width: 0; }
+  .tablewrap { max-width: 100%; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguage": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/invoice-number-checker/#webapp",
+   "name": "インボイスT番号チェック＆複数税率計算ツール",
+   "alternateName": "Invoice T-number batch checker & multi-rate tax calculator",
+   "url": "https://linkguard-tools.github.io/tools/invoice-number-checker/",
+   "description": "インボイス登録番号（T＋13桁）を複数行まとめて貼って、形式と検査数字（モジュラス11）を一括判定。全角数字・ハイフン・空白を自動で整え、OK/NGの理由を表示。税込・税抜・10%／8%／非課税の金額を一括集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を比較してCSVダウンロード。入力はどこにも送信されません。登録不要・無料。",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/invoice-number-checker/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "インボイスT番号チェック＆複数税率計算",
+     "item": "https://linkguard-tools.github.io/tools/invoice-number-checker/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="Invoice T-number checker &amp; multi-rate tax calculator (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">インボイスT番号と複数税率、<br><span class="thin">まとめて確かめる。</span></span>
+        <span class="en">Invoice T numbers and mixed tax rates,<br><span class="thin">checked in one batch.</span></span></h1>
+    <p class="lead"><span class="ja">取引先から届いた請求書の「T7…」、経費精算の季節には何十件も並びます。T＋13桁の形と先頭1桁の検査数字（モジュラス11）を、貼るだけで一括判定。全角数字・ハイフン・空白も自動で整えます。さらに、税込・税抜・10%／8%／非課税の金額をまとめて集計し、端数処理3方式（切り捨て・四捨五入・切り上げ）を並べて比較。結果はCSVで保存できます。入力はブラウザの中だけで、どこにも送信しません。</span>
+        <span class="en">A T number from a supplier's invoice — and in expense season they come by the dozen. Paste them and the T + 13-digit shape and its leading check digit (modulus 11) are verified in one pass; full-width digits, hyphens and spaces are normalised for you. Then add tax-included and tax-excluded amounts at 10% / 8% / exempt, total them by rate, compare floor, round-half-up and ceiling side by side, and save the result as CSV. Nothing leaves this tab.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. インボイス登録番号（T＋13桁）の一括チェック</span><span class="en">1. Batch-check invoice registration numbers (T + 13 digits)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="tinput"><span class="ja">1行に1つ。全角数字・ハイフン・空白は自動で整えます</span><span class="en">One per line; full-width digits, hyphens and spaces are normalised</span></label>
+          <textarea id="tinput" spellcheck="false" style="min-height:176px" placeholder="T7000012050002">T7000012050002
+Ｔ７００００１２０５０００２
+T 7000-0120-5000-2
+7000012050002
+T7000012050003
+T12345
+T6010001000001</textarea>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="tsample"><span class="ja">サンプルに戻す</span><span class="en">Reset the sample</span></button>
+            <button type="button" class="btn btn-primary" id="tcopy" disabled><span class="ja">整ったT番号をコピー</span><span class="en">Copy the normalised T numbers</span></button>
+            <button type="button" class="btn btn-ghost" id="tcsv" disabled><span class="ja">判定CSVをダウンロード</span><span class="en">Download verdict CSV</span></button>
+          </div>
+        </div>
+        <div>
+          <div class="find" style="margin-top:0">
+            <div class="find-head"><b><span class="ja">判定</span><span class="en">Verdicts</span></b><span id="tcount"></span></div>
+            <ul id="tlist"></ul>
+          </div>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 複数税率の一括集計（税込・税抜・10%／8%／非課税）</span><span class="en">2. Multi-rate totals (tax included or excluded, 10% / 8% / exempt)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="taxinput"><span class="ja">1行に「金額, 税率, 税込/税抜」（税率と区分は省略可・省略時は10%と税抜）</span><span class="en">One row: amount, rate, tax-included/excluded (rate and side optional; 10% and tax-excluded by default)</span></label>
+          <textarea id="taxinput" spellcheck="false" style="min-height:150px">1235, 10, 税抜
+1055, 10, 税込
+999, 8, 税抜
+1080, 8, 税込
+5000, 0, 非課税</textarea>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="taxsample"><span class="ja">サンプルに戻す</span><span class="en">Reset the sample</span></button>
+            <button type="button" class="btn btn-primary" id="taxcsv" disabled><span class="ja">集計CSVをダウンロード</span><span class="en">Download totals CSV</span></button>
+          </div>
+          <p class="hint"><span class="ja">税率は 10 / 8 / 0（非課税）に加え、標準・軽減・非課税の言葉も読めます。税込の行は「税込 → 税抜」で計算し、消費税は 税込 − 税抜 とします。</span><span class="en">Rates accept 10 / 8 / 0 and the words standard, reduced and exempt. A tax-included row is worked backwards: net is rounded, and tax is gross − net.</span></p>
+        </div>
+        <div>
+          <label class="lbl" for="taxround"><span class="ja">端数処理（下の内訳に反映）</span><span class="en">Rounding (applied to the breakdown below)</span></label>
+          <select id="taxround">
+            <option value="down" selected>切り捨て / floor</option>
+            <option value="round">四捨五入 / round half up</option>
+            <option value="up">切り上げ / ceiling</option>
+          </select>
+          <div class="kv" id="taxkv" style="margin-top:12px"></div>
+          <div class="tablewrap" style="margin-top:12px;max-height:250px">
+            <table id="ratetable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <div>
+          <div class="find-head"><b><span class="ja">端数処理3方式の比較</span><span class="en">Three rounding methods, side by side</span></b><span id="taxcount"></span></div>
+          <div class="tablewrap" style="margin-top:0;max-height:230px">
+            <table id="cmptable"></table>
+          </div>
+        </div>
+        <div>
+          <div class="find-head"><b><span class="ja">行ごとの内訳</span><span class="en">Line-by-line breakdown</span></b><span id="rowcount"></span></div>
+          <div class="tablewrap" style="margin-top:0;max-height:230px">
+            <table id="rowtable"></table>
+          </div>
+        </div>
+      </div>
+
+      <p class="status" id="status" role="status"><span class="ja">T番号は形式と検査数字だけを見ます。登録の有無は国税庁の公表サイトで。金額はこのタブの中だけで計算します。</span><span class="en">The T number is checked for shape and check digit only — registration status is on the NTA's publisher site. Amounts are calculated inside this tab.</span></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#fdf6f3;border:1px solid #e8c9bd;border-left:4px solid #b5432f;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f2f20}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#b5432f;color:#fff8f4}.pkup-solid:hover{background:#8f2f20}.pkup-line{border:1px solid #d8b5a7;color:#8f2f20;background:#fffdf9}.pkup-line:hover{border-color:#b5432f}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#8f2f20;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid edition · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">T番号と消費税の確認の先へ — 領収書の一括整理と請求書の発行</span><span class="en">After the check — batch receipts and qualified invoices</span></p>
+  <p class="pkup-desc"><span class="ja"><b>ReceiptSnap v0.2.0</b> は、フォルダの領収書・請求書PDFを読んで日付・取引先・金額・税率・T番号を埋め、月ごとのフォルダに整理してCSV・TSV・JSONに書き出します。<b>InvoiceKit</b> は、WooCommerceの注文から適格請求書・納品書・領収書を発行するWordPressプラグインです。</span><span class="en"><b>ReceiptSnap v0.2.0</b> reads the receipt and invoice PDFs in a folder, fills in date, vendor, amount, tax rate and T number, sorts them into month folders and exports CSV, TSV or JSON. <b>InvoiceKit</b> issues qualified invoices, delivery notes and receipts from WooCommerce orders.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9380525?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=receiptsnap" target="_blank" rel="noopener noreferrer"><span class="ja">ReceiptSnap v0.2.0 — BOOTH ¥980（期間限定）</span><span class="en">ReceiptSnap v0.2.0 — BOOTH ¥980 (limited-time)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/receipt-snap?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=receiptsnap" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.gumroad.com/l/invoicekit?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=invoicekit&amp;code=POCKET25&amp;option=RiaSNMC0I-2hKAfo4xap5g%3D%3D" target="_blank" rel="noopener noreferrer"><span class="ja">InvoiceKit（$39 / ¥4,980）</span><span class="en">InvoiceKit ($39 / ¥4,980)</span></a> <a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全24商品ぜんぶ入りパック（¥4,980）</span><span class="en">All 24 tools bundle (¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全24商品パック（Gumroad $29.25）</span><span class="en">All 24 bundle (Gumroad $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。貼った番号と金額はこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. Numbers and amounts stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">検査数字は、番号を書き写すときの1桁の誤りや隣り合う2桁の入れ替えを見つけるためのものです。先頭1桁は残り12桁から決まり、0にはなりません。合っていても、その番号が登録されているか、取消・失効していないかは分かりません（国税庁の適格請求書発行事業者公表サイトで確認してください）。0と9の取り違えは、この計算をすり抜けます。個人事業者の13桁も同じ算式で一致することが多いものの、国税庁が規則として示しているのは法人番号の検査数字までです。金額の集計は一般的な前提による概算で、税務・会計上の判断ではありません。税率の適用や端数処理の扱いは、取引と税理士・所轄税務署の確認に従ってください。</span><span class="en">The check digit catches a single mistyped digit or a swapped pair; the first digit follows from the other twelve and is never 0. Passing it does not mean the number is registered, cancelled or still valid — that is the NTA's qualified-invoice publisher site. A 0 written for a 9 slips through this arithmetic. Sole-proprietor numbers usually follow the same rule, but the NTA publishes the rule only for corporate numbers. The tax figures are an estimate on common assumptions, not tax or accounting advice. Confirm the rate and rounding treatment for your transaction with your accountant or tax office.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E3%82%A4%E3%83%B3%E3%83%9C%E3%82%A4%E3%82%B9T%E7%95%AA%E5%8F%B7%EF%BC%88T%EF%BC%8B13%E6%A1%81%EF%BC%89%E3%82%92%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E4%B8%80%E6%8B%AC%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%EF%BC%86%E8%A4%87%E6%95%B0%E7%A8%8E%E7%8E%87%E8%A8%88%E7%AE%97%E3%80%82%E7%AB%AF%E6%95%B0%E5%87%A6%E7%90%863%E6%96%B9%E5%BC%8F%E3%81%AE%E6%AF%94%E8%BC%83%E3%81%A8CSV%E5%87%BA%E5%8A%9B%E3%81%BE%E3%81%A7%E3%80%81%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Finvoice-number-checker%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Batch-check%20Japanese%20invoice%20T%20numbers%20%28T%20%2B%2013%20digits%29%20and%20total%20mixed%20tax%20rates%20at%2010%25%20%2F%208%25%20%2F%20exempt%20%E2%80%94%20compare%20floor%2C%20round%20and%20ceiling%2C%20export%20CSV.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Finvoice-number-checker%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">入力はこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads what you paste; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">番号と税の確認は無料で足ります。領収書の山と請求書は、PCの中で片づけて。</span><span class="en">Checking numbers and tax is free. The pile of receipts and invoices gets handled on your own PC.</span></h2>
+    <p>
+      <span class="ja"><b>ReceiptSnap v0.2.0（期間限定 ¥980 / $9・コード POCKET25 で $6.75／通常 ¥2,980 / $24）</b>は、フォルダにたまった領収書・請求書のPDF（日本語・英語）を読んで、日付・取引先・金額・税率・T番号を埋め、<b>読めるファイル名で月ごとのフォルダに整理</b>し、経費のCSV・TSV・JSONに書き出すデスクトップアプリです。このページと同じく100%ローカルで、AIもOCRサービスも使いません。注文から適格請求書・納品書・領収書を発行するなら <b>InvoiceKit</b>（¥4,980 / $39、POCKET25で$29.25）、24商品をまとめて受け取るなら <b>全24商品ぜんぶ入りパック</b>（¥4,980 / $29.25）。どれも、データはあなたの手元の中だけで動きます。</span>
+      <span class="en"><b>ReceiptSnap v0.2.0 (limited-time ¥980 / $9, or $6.75 with code POCKET25; regular ¥2,980 / $24)</b> reads the Japanese and English receipt and invoice PDFs in a folder, fills in the date, vendor, amount, tax rate and T number, <b>sorts copies into month folders under readable names</b>, and writes the list out as CSV, TSV or JSON. Like this page, it is 100% local — no AI, no OCR service. To issue qualified invoices, delivery notes and receipts from orders there is <b>InvoiceKit</b> (¥4,980 / $39, or $29.25 with POCKET25); to take all 24 tools at once there is the <b>All-Access Bundle</b> (¥4,980 / $29.25). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/receipt-snap?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=receiptsnap" target="_blank" rel="noopener noreferrer"><span class="ja">ReceiptSnap v0.2.0 を見る（期間限定 $9 → POCKET25で$6.75）</span><span class="en">See ReceiptSnap v0.2.0 · limited-time $9, $6.75 with POCKET25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9380525?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=receiptsnap" target="_blank" rel="noopener noreferrer"><span class="ja">ReceiptSnap（BOOTH ¥980・期間限定）</span><span class="en">ReceiptSnap on BOOTH · ¥980 (limited-time)</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/invoicekit?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=invoicekit&amp;code=POCKET25&amp;option=RiaSNMC0I-2hKAfo4xap5g%3D%3D" target="_blank" rel="noopener noreferrer"><span class="ja">InvoiceKit を見る（$39 / ¥4,980）</span><span class="en">See InvoiceKit · $39 / ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9261838?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=invoicekit" target="_blank" rel="noopener noreferrer"><span class="ja">InvoiceKit（BOOTH ¥4,980）</span><span class="en">InvoiceKit on BOOTH · ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全24商品ぜんぶ入りパック（BOOTH ¥4,980）</span><span class="en">All 24 bundle on BOOTH · ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全24商品パック（Gumroad $29.25）</span><span class="en">All 24 bundle on Gumroad · $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=invoice-number-checker&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの24商品（BOOTH）</span><span class="en">All twenty-four on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。</span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. </span><span class="ja">税務上の判断は税理士・所轄税務署にご確認ください。このページの計算と判定は一般的な前提によるものです。</span><span class="en">Tax treatment is for your accountant or tax office to confirm; the figures and verdicts here rest on common assumptions.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../receipt-helper/">
+        <b><span class="ja">T番号チェック＆領収書ファイル名</span><span class="en">Invoice &amp; receipt helper</span></b>
+        <span><span class="ja">T＋13桁の判定、税込/税抜の逆算、日付_取引先_金額.pdf</span><span class="en">T-number check, tax either way, receipt file names</span></span>
+      </a>
+      <a class="rellink" href="../tax-calculator/">
+        <b><span class="ja">消費税・源泉徴収計算</span><span class="en">Tax &amp; withholding</span></b>
+        <span><span class="ja">10%/8%・端数・源泉徴収</span><span class="en">10%/8%, rounding, withholding</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型</span><span class="en">encoding, delimiter, column types</span></span>
+      </a>
+      <a class="rellink" href="../pii-scanner/">
+        <b><span class="ja">個人情報・秘密情報チェック</span><span class="en">PII &amp; secret scanner</span></b>
+        <span><span class="ja">メール・カード・APIキーの混入</span><span class="en">emails, cards, API keys</span></span>
+      </a>
+      <a class="rellink" href="../notion-csv-viewer/">
+        <b><span class="ja">Notion CSVビューア</span><span class="en">Notion CSV viewer</span></b>
+        <span><span class="ja">エクスポートCSVを表のまま開く</span><span class="en">open an exported CSV as a table</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・gclid・fbclidを削除</span><span class="en">drop UTM, gclid, fbclid</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E3%82%A4%E3%83%B3%E3%83%9C%E3%82%A4%E3%82%B9T%E7%95%AA%E5%8F%B7%EF%BC%88T%EF%BC%8B13%E6%A1%81%EF%BC%89%E3%82%92%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E4%B8%80%E6%8B%AC%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%EF%BC%86%E8%A4%87%E6%95%B0%E7%A8%8E%E7%8E%87%E8%A8%88%E7%AE%97%E3%80%82%E7%AB%AF%E6%95%B0%E5%87%A6%E7%90%863%E6%96%B9%E5%BC%8F%E3%81%AE%E6%AF%94%E8%BC%83%E3%81%A8CSV%E5%87%BA%E5%8A%9B%E3%81%BE%E3%81%A7%E3%80%81%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Finvoice-number-checker%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+function invClean(s) {
+  /* 全角の英数字・記号を半角へ。判定と集計の前処理だけに使う。 */
+  var text = (s == null) ? '' : String(s);
+  var out = '';
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    if (c >= 0xFF01 && c <= 0xFF5E) out += String.fromCharCode(c - 0xFEE0);
+    else if (c === 0x3000) out += ' ';
+    else if (c === 0x2212 || c === 0x2010 || c === 0x2011 || c === 0x2013 || c === 0x2014) out += '-';
+    else out += text.charAt(i);
+  }
+  return out;
+}
+
+function invTrim(s) {
+  return String(s == null ? '' : s).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+}
+
+function invCheckDigit(base12) {
+  /* 法人番号の検査用数字: 基礎番号12桁を右から数え、奇数桁×1・偶数桁×2 の
+     合計を9で割った余りを9から引く（財務省令の算式）。0にはならない。 */
+  var text = String(base12 == null ? '' : base12);
+  if (!/^[0-9]{12}$/.test(text)) return -1;
+  var sum = 0;
+  for (var n = 1; n <= 12; n++) {
+    sum += parseInt(text.charAt(12 - n), 10) * (n % 2 === 1 ? 1 : 2);
+  }
+  return 9 - (sum % 9);
+}
+
+function invParseNumber(input) {
+  var text = invClean(input);
+  var digits = '';
+  var prefixed = false;
+  var bad = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (ch === ' ' || ch === '\t' || ch === '-') continue;
+    if (ch === 'T' || ch === 't') {
+      if (!prefixed && digits.length === 0) { prefixed = true; continue; }
+      bad = true; continue;
+    }
+    if (ch >= '0' && ch <= '9') { digits += ch; continue; }
+    bad = true;
+  }
+  var r = {
+    ok: false, code: 'empty', prefixed: prefixed, digits: digits, len: digits.length,
+    check: -1, expected: -1, normalized: '', suggested: '', fixed: ''
+  };
+  if (bad) { r.code = 'bad-char'; return r; }
+  if (!digits.length) return r;
+  if (digits.length < 13) { r.code = 'too-short'; return r; }
+  if (digits.length > 13) { r.code = 'too-long'; return r; }
+  r.check = parseInt(digits.charAt(0), 10);
+  r.expected = invCheckDigit(digits.substr(1));
+  r.normalized = 'T' + digits;
+  if (r.expected !== r.check) {
+    r.code = 'check';
+    r.fixed = 'T' + r.expected + digits.substr(1);
+    return r;
+  }
+  if (!prefixed) { r.code = 'no-t'; r.suggested = 'T' + digits; r.fixed = r.suggested; return r; }
+  r.code = 'ok';
+  r.ok = true;
+  return r;
+}
+
+function invParseList(text) {
+  var lines = String(text == null ? '' : text).split(/\r\n|\r|\n/);
+  var items = [];
+  var ok = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var raw = invTrim(lines[i]);
+    if (!raw) continue;
+    var r = invParseNumber(raw);
+    if (r.ok) ok++;
+    items.push({ line: i + 1, raw: raw, r: r });
+  }
+  return { items: items, total: items.length, ok: ok, ng: items.length - ok };
+}
+
+function invCsvField(v) {
+  var s = String(v == null ? '' : v);
+  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function invReason(r) {
+  if (r.ok) return '';
+  if (r.code === 'no-t') return 'Tなし';
+  if (r.code === 'check') return '検査数字違い(期待' + r.expected + ')';
+  if (r.code === 'too-short') return '桁不足(' + r.len + ')';
+  if (r.code === 'too-long') return '桁超過(' + r.len + ')';
+  if (r.code === 'bad-char') return '不正な文字';
+  return '空';
+}
+
+function invCsvNumbers(parsed) {
+  var out = ['行,入力,判定,整形,理由'];
+  var items = parsed && parsed.items ? parsed.items : [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], r = it.r;
+    var verdict = r.ok ? 'OK' : (r.code === 'no-t' ? 'T?' : 'NG');
+    var shaped = r.ok ? r.normalized : (r.fixed || '');
+    out.push([it.line, it.raw, verdict, shaped, invReason(r)].map(invCsvField).join(','));
+  }
+  return out.join('\r\n');
+}
+
+function invRate(s) {
+  var t = invTrim(invClean(s)).toLowerCase();
+  if (!t) return -1;
+  if (t.indexOf('非課税') >= 0 || t.indexOf('免税') >= 0 || t.indexOf('不課税') >= 0 ||
+      t === 'exempt' || t === 'non-taxable' || t === 'nontaxable' || t === '0' || t === '0%') return 0;
+  if (t.indexOf('軽減') >= 0 || t === '8' || t === '8%' || t === 'reduced') return 8;
+  if (t.indexOf('標準') >= 0 || t === '10' || t === '10%' || t === 'standard') return 10;
+  return -1;
+}
+
+function invDir(s) {
+  var t = invTrim(invClean(s)).toLowerCase();
+  if (!t) return '';
+  if (t.indexOf('込') >= 0 || t.indexOf('内') >= 0 || t === 'gross' || t === 'incl' ||
+      t === 'included' || t === 'tax-included' || t === 'taxincluded') return 'gross';
+  if (t.indexOf('抜') >= 0 || t.indexOf('外') >= 0 || t === 'net' || t === 'excl' ||
+      t === 'excluded' || t === 'tax-excluded' || t === 'taxexcluded') return 'net';
+  return '?';
+}
+
+function invParseAmountLine(line) {
+  var text = invTrim(invClean(line));
+  var r = { ok: false, raw: invTrim(line), amount: 0, rate: 10, dir: 'net', error: '' };
+  if (!text) { r.error = 'empty'; return r; }
+  var m = text.match(/^[¥]?\s*([0-9][0-9,]*)\s*(.*)$/);
+  if (!m) { r.error = 'amount'; return r; }
+  var numText = m[1].replace(/,+$/g, '');
+  var amount = parseInt(numText.replace(/,/g, ''), 10);
+  if (!isFinite(amount) || amount < 0) { r.error = 'amount'; return r; }
+  var rest = invTrim(m[2]);
+  var tokens = rest ? rest.split(/[,\s;|]+/) : [];
+  var rate = 10, dir = 'net', rateSeen = false;
+  for (var i = 0; i < tokens.length; i++) {
+    var tok = invTrim(tokens[i]);
+    if (!tok) continue;
+    var rt = invRate(tok);
+    if (rt >= 0) { if (!rateSeen) { rate = rt; rateSeen = true; } continue; }
+    var d = invDir(tok);
+    if (d === 'gross' || d === 'net') { dir = d; continue; }
+    r.error = 'token';
+    return r;
+  }
+  r.ok = true;
+  r.amount = amount;
+  r.rate = rate;
+  r.dir = dir;
+  return r;
+}
+
+function invDivRound(num, den, mode) {
+  if (!(den > 0)) return 0;
+  var q = Math.floor(num / den);
+  var rem = num - q * den;
+  if (mode === 'up') return rem > 0 ? q + 1 : q;
+  if (mode === 'round') return rem * 2 >= den ? q + 1 : q;
+  return q;
+}
+
+function invTaxCalc(amount, rate, mode, dir) {
+  /* dir: 'net'（税抜から税込へ） / 'gross'（税込から税抜へ） */
+  var a = Math.round(Number(amount) || 0);
+  if (a < 0) a = 0;
+  var r = Number(rate) || 0;
+  var m = mode || 'down';
+  if (r <= 0) return { base: a, tax: 0, gross: a, rate: 0 };
+  if (dir === 'gross') {
+    var base = invDivRound(a * 100, 100 + r, m);
+    return { base: base, tax: a - base, gross: a, rate: r };
+  }
+  var tax = invDivRound(a * r, 100, m);
+  return { base: a, tax: tax, gross: a + tax, rate: r };
+}
+
+function invAggregate(text) {
+  var lines = String(text == null ? '' : text).split(/\r\n|\r|\n/);
+  var rows = [];
+  var errors = 0;
+  var modes = ['down', 'round', 'up'];
+  for (var i = 0; i < lines.length; i++) {
+    var raw = invTrim(lines[i]);
+    if (!raw) continue;
+    var p = invParseAmountLine(raw);
+    if (!p.ok) {
+      errors++;
+      rows.push({ line: i + 1, raw: raw, ok: false, error: p.error });
+      continue;
+    }
+    var res = {};
+    for (var k = 0; k < modes.length; k++) {
+      res[modes[k]] = invTaxCalc(p.amount, p.rate, modes[k], p.dir);
+    }
+    rows.push({ line: i + 1, raw: raw, ok: true, amount: p.amount, rate: p.rate, dir: p.dir, res: res });
+  }
+  var groups = {};
+  var order = [10, 8, 0];
+  for (var g = 0; g < order.length; g++) {
+    var rate = order[g];
+    var grp = {
+      rate: rate, count: 0,
+      down: { base: 0, tax: 0, gross: 0 },
+      round: { base: 0, tax: 0, gross: 0 },
+      up: { base: 0, tax: 0, gross: 0 }
+    };
+    for (var j = 0; j < rows.length; j++) {
+      var row = rows[j];
+      if (!row.ok || row.rate !== rate) continue;
+      grp.count++;
+      for (var m2 = 0; m2 < modes.length; m2++) {
+        var mo = modes[m2];
+        grp[mo].base += row.res[mo].base;
+        grp[mo].tax += row.res[mo].tax;
+        grp[mo].gross += row.res[mo].gross;
+      }
+    }
+    groups[String(rate)] = grp;
+  }
+  var totals = {
+    count: 0,
+    down: { base: 0, tax: 0, gross: 0 },
+    round: { base: 0, tax: 0, gross: 0 },
+    up: { base: 0, tax: 0, gross: 0 }
+  };
+  for (var t = 0; t < rows.length; t++) {
+    if (!rows[t].ok) continue;
+    totals.count++;
+    for (var m3 = 0; m3 < modes.length; m3++) {
+      var mo2 = modes[m3];
+      totals[mo2].base += rows[t].res[mo2].base;
+      totals[mo2].tax += rows[t].res[mo2].tax;
+      totals[mo2].gross += rows[t].res[mo2].gross;
+    }
+  }
+  return { rows: rows, errors: errors, groups: groups, totals: totals };
+}
+
+function invRateLabel(rate) {
+  if (rate === 10) return '10%標準';
+  if (rate === 8) return '8%軽減';
+  return '非課税';
+}
+
+function invCsvTax(res) {
+  var modes = ['down', 'round', 'up'];
+  var head = ['行', '入力金額', '税率', '区分',
+    '税抜(切捨)', '消費税(切捨)', '税込(切捨)',
+    '税抜(四捨五入)', '消費税(四捨五入)', '税込(四捨五入)',
+    '税抜(切上)', '消費税(切上)', '税込(切上)'];
+  var out = [head.join(',')];
+  var rows = res && res.rows ? res.rows : [];
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row.ok) {
+      out.push([row.line, row.raw, 'エラー', '', '', '', '', '', '', '', '', '', ''].map(invCsvField).join(','));
+      continue;
+    }
+    var cells = [row.line, row.amount, row.rate + '%', row.dir === 'gross' ? '税込' : '税抜'];
+    for (var m = 0; m < modes.length; m++) {
+      var x = row.res[modes[m]];
+      cells.push(x.base, x.tax, x.gross);
+    }
+    out.push(cells.map(invCsvField).join(','));
+  }
+  out.push('');
+  out.push(['税率', '件数', '税抜合計(切捨)', '消費税(切捨)', '税込合計(切捨)', '税抜合計(四捨五入)', '消費税(四捨五入)', '税込合計(四捨五入)', '税抜合計(切上)', '消費税(切上)', '税込合計(切上)'].join(','));
+  var order = [10, 8, 0];
+  for (var g = 0; g < order.length; g++) {
+    var grp = res.groups[String(order[g])];
+    if (!grp || !grp.count) continue;
+    var line = [invRateLabel(order[g]), grp.count];
+    for (var m2 = 0; m2 < modes.length; m2++) {
+      line.push(grp[modes[m2]].base, grp[modes[m2]].tax, grp[modes[m2]].gross);
+    }
+    out.push(line.map(invCsvField).join(','));
+  }
+  var tot = ['合計', res.totals.count];
+  for (var m3 = 0; m3 < modes.length; m3++) {
+    tot.push(res.totals[modes[m3]].base, res.totals[modes[m3]].tax, res.totals[modes[m3]].gross);
+  }
+  out.push(tot.map(invCsvField).join(','));
+  return out.join('\r\n');
+}
+
+function invFmt(n) {
+  var s = String(Math.round(Number(n) || 0));
+  var neg = s.charAt(0) === '-';
+  if (neg) s = s.substr(1);
+  var out = '';
+  var count = 0;
+  for (var i = s.length - 1; i >= 0; i--) {
+    out = s.charAt(i) + out;
+    count++;
+    if (count % 3 === 0 && i > 0) out = ',' + out;
+  }
+  return (neg ? '-' : '') + out;
+}
+
+function invYen(n) {
+  return '¥' + invFmt(n);
+}
+/*==CORE-END==*/
+(function () {
+  var tinputEl = document.getElementById('tinput');
+  var tlistEl = document.getElementById('tlist');
+  var tcountEl = document.getElementById('tcount');
+  var tcopyEl = document.getElementById('tcopy');
+  var tcsvEl = document.getElementById('tcsv');
+  var tsampleEl = document.getElementById('tsample');
+  var taxinputEl = document.getElementById('taxinput');
+  var taxroundEl = document.getElementById('taxround');
+  var taxkvEl = document.getElementById('taxkv');
+  var ratetableEl = document.getElementById('ratetable');
+  var cmptableEl = document.getElementById('cmptable');
+  var rowtableEl = document.getElementById('rowtable');
+  var taxcsvEl = document.getElementById('taxcsv');
+  var taxsampleEl = document.getElementById('taxsample');
+  var taxcountEl = document.getElementById('taxcount');
+  var rowcountEl = document.getElementById('rowcount');
+  var statusEl = document.getElementById('status');
+
+  var SAMPLE_T = document.getElementById('tinput').defaultValue;
+  var SAMPLE_TAX = document.getElementById('taxinput').defaultValue;
+
+  var MSG = {
+    ok: ['形式OK（検査数字も一致）', 'OK — format and check digit match'],
+    empty: ['空行です', 'Empty line'],
+    'bad-char': ['数字とT以外の文字が入っています', 'Characters other than digits and T'],
+    'no-t': ['頭にTがありません', 'No leading T'],
+    'too-short': ['13桁に足りません', 'Shorter than 13 digits'],
+    'too-long': ['14桁以上あります', 'Longer than 13 digits'],
+    check: ['検査数字が合いません', 'The check digit does not match']
+  };
+
+  var MODE_LABEL = {
+    down: ['切り捨て', 'floor'],
+    round: ['四捨五入', 'round-half-up'],
+    up: ['切り上げ', 'ceil']
+  };
+
+  var lastNumbers = null;
+  var lastNumbersCopy = '';
+  var lastAgg = null;
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function msg(key) {
+    var m = MSG[key] || MSG.empty;
+    return jp(m[0], m[1]);
+  }
+
+  function ymd() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  function downloadText(filename, text) {
+    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 0);
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------------------------------------------------------- T numbers */
+
+  function checkNumbers() {
+    var parsed = invParseList(tinputEl.value);
+    lastNumbers = parsed;
+    var html = '';
+    var okList = [];
+    for (var i = 0; i < parsed.items.length; i++) {
+      var it = parsed.items[i];
+      var r = it.r;
+      var cls = r.ok ? 'ok' : (r.code === 'no-t' ? 'warn' : 'bad');
+      var label = r.ok ? 'OK' : (r.code === 'no-t' ? 'T?' : 'NG');
+      var note = msg(r.code);
+      if (r.ok) {
+        okList.push(r.normalized);
+        if (r.normalized !== it.raw) {
+          note += jp(' → ' + r.normalized + ' に整形', ' → normalised to ' + r.normalized);
+        }
+      }
+      if (r.code === 'no-t' && r.suggested) {
+        note += jp(' → ' + r.suggested + ' として成立します',
+                   ' → valid as ' + r.suggested);
+      }
+      if (r.code === 'check') {
+        note += jp('（先頭の1桁は ' + r.expected + ' のはず → ' + r.fixed + '）',
+                   ' (the first digit should be ' + r.expected + ' → ' + r.fixed + ')');
+      }
+      if (r.code === 'too-short' || r.code === 'too-long') {
+        note += jp('（' + r.len + '桁）', ' (' + r.len + ' digits)');
+      }
+      html += '<li><span class="pill ' + cls + '">' + label + '</span>'
+        + '<b class="mono" style="color:var(--ink);overflow-wrap:anywhere">' + esc(it.raw) + '</b>'
+        + '<span>' + note + '</span></li>';
+    }
+    tlistEl.innerHTML = html || '<li class="mono">'
+      + jp('1行に1つ入れると、ここに判定が出ます。', 'One number per line; the verdicts appear here.') + '</li>';
+    tcountEl.innerHTML = parsed.total
+      ? jp(parsed.total + '件中 ' + parsed.ok + '件OK ／ ' + parsed.ng + '件NG',
+           parsed.ok + ' of ' + parsed.total + ' ok · ' + parsed.ng + ' to fix')
+      : jp('未入力', 'nothing entered');
+    lastNumbersCopy = okList.join('\n');
+    tcopyEl.disabled = okList.length === 0;
+    tcsvEl.disabled = parsed.total === 0;
+  }
+
+  /* --------------------------------------------------------------- tax */
+
+  function th(text) {
+    return '<th>' + text + '</th>';
+  }
+
+  function td(text, isNum) {
+    return '<td' + (isNum ? ' class="num"' : '') + '>' + text + '</td>';
+  }
+
+  function renderTax() {
+    var res = invAggregate(taxinputEl.value);
+    lastAgg = res;
+    var mode = taxroundEl.value || 'down';
+    if (mode !== 'down' && mode !== 'round' && mode !== 'up') mode = 'down';
+    var t = res.totals[mode];
+
+    taxkvEl.innerHTML =
+      '<div><b>' + invYen(t.base) + '</b><span>' + jp('税抜合計 ' + MODE_LABEL[mode][0], 'before tax · ' + MODE_LABEL[mode][1]) + '</span></div>' +
+      '<div><b>' + invYen(t.tax) + '</b><span>' + jp('消費税 ' + MODE_LABEL[mode][0], 'tax · ' + MODE_LABEL[mode][1]) + '</span></div>' +
+      '<div><b>' + invYen(t.gross) + '</b><span>' + jp('税込合計', 'with tax') + '</span></div>';
+
+    /* by rate */
+    var rateRows = '';
+    var order = [10, 8, 0];
+    for (var g = 0; g < order.length; g++) {
+      var grp = res.groups[String(order[g])];
+      if (!grp || !grp.count) continue;
+      var gv = grp[mode];
+      rateRows += '<tr><td>' + invRateLabel(order[g]) + '</td>'
+        + td(String(grp.count), true)
+        + td(invFmt(gv.base), true)
+        + td(invFmt(gv.tax), true)
+        + td(invFmt(gv.gross), true) + '</tr>';
+    }
+    if (!rateRows) {
+      rateRows = '<tr><td colspan="5" class="mono">'
+        + jp('金額を入れるとここに集計が出ます。', 'Enter amounts to see the totals.') + '</td></tr>';
+    } else {
+      rateRows += '<tr><td><b>' + jp('合計', 'Total') + '</b></td>'
+        + td(String(res.totals.count), true)
+        + td('<b>' + invFmt(t.base) + '</b>', true)
+        + td('<b>' + invFmt(t.tax) + '</b>', true)
+        + td('<b>' + invFmt(t.gross) + '</b>', true) + '</tr>';
+    }
+    ratetableEl.innerHTML = '<thead><tr><th>' + jp('税率', 'Rate') + '</th><th>'
+      + jp('件数', 'Rows') + '</th><th>' + jp('税抜', 'Net') + '</th><th>'
+      + jp('消費税', 'Tax') + '</th><th>' + jp('税込', 'Gross') + '</th></tr></thead>'
+      + '<tbody>' + rateRows + '</tbody>';
+
+    /* compare the three modes */
+    var cmpRows = '';
+    var modes = ['down', 'round', 'up'];
+    for (var c = 0; c < modes.length; c++) {
+      var mo = modes[c];
+      var mv = res.totals[mo];
+      cmpRows += '<tr' + (mo === mode ? ' style="background:#f7fbf8"' : '') + '>'
+        + '<td>' + jp(MODE_LABEL[mo][0], MODE_LABEL[mo][1]) + '</td>'
+        + td(invFmt(mv.base), true)
+        + td(invFmt(mv.tax), true)
+        + td(invFmt(mv.gross), true) + '</tr>';
+    }
+    cmptableEl.innerHTML = '<thead><tr><th>' + jp('端数処理', 'Rounding') + '</th><th>'
+      + jp('税抜合計', 'Net total') + '</th><th>' + jp('消費税合計', 'Tax total') + '</th><th>'
+      + jp('税込合計', 'Gross total') + '</th></tr></thead><tbody>' + cmpRows + '</tbody>';
+
+    /* per row */
+    var rowRows = '';
+    for (var i = 0; i < res.rows.length; i++) {
+      var row = res.rows[i];
+      if (!row.ok) {
+        rowRows += '<tr class="bad"><td>' + row.line + '</td><td>' + esc(row.raw) + '</td>'
+          + '<td colspan="5">' + jp('読み取れません（金額, 税率, 税込/税抜 の順）', 'Could not read (amount, rate, included/excluded)') + '</td></tr>';
+        continue;
+      }
+      var rv = row.res[mode];
+      rowRows += '<tr><td>' + row.line + '</td><td>' + esc(row.raw) + '</td>'
+        + '<td>' + invRateLabel(row.rate) + '</td>'
+        + '<td>' + (row.dir === 'gross' ? jp('税込', 'incl.') : jp('税抜', 'excl.')) + '</td>'
+        + td(invFmt(rv.base), true) + td(invFmt(rv.tax), true) + td(invFmt(rv.gross), true) + '</tr>';
+    }
+    if (!rowRows) {
+      rowRows = '<tr><td colspan="7" class="mono">'
+        + jp('「金額, 税率, 税込/税抜」を1行に1件入れてください。', 'One row per line: amount, rate, included/excluded.') + '</td></tr>';
+    }
+    rowtableEl.innerHTML = '<thead><tr><th>' + jp('行', 'Line') + '</th><th>' + jp('入力', 'Input') + '</th><th>'
+      + jp('税率', 'Rate') + '</th><th>' + jp('区分', 'Side') + '</th><th>' + jp('税抜', 'Net')
+      + '</th><th>' + jp('消費税', 'Tax') + '</th><th>' + jp('税込', 'Gross') + '</th></tr></thead>'
+      + '<tbody>' + rowRows + '</tbody>';
+
+    taxcountEl.innerHTML = res.totals.count
+      ? jp(res.totals.count + '件' + (res.errors ? '・エラー' + res.errors + '件' : ''),
+           res.totals.count + ' rows' + (res.errors ? ' · ' + res.errors + ' errors' : ''))
+      : jp('未入力', 'nothing entered');
+    rowcountEl.innerHTML = jp(MODE_LABEL[mode][0] + 'で表示', 'showing ' + MODE_LABEL[mode][1]);
+    taxcsvEl.disabled = res.totals.count === 0;
+  }
+
+  /* ------------------------------------------------------------ events */
+
+  tinputEl.addEventListener('input', checkNumbers);
+  tsampleEl.addEventListener('click', function () {
+    tinputEl.value = SAMPLE_T;
+    checkNumbers();
+  });
+  tcopyEl.addEventListener('click', function () {
+    if (!lastNumbersCopy) return;
+    copyText(lastNumbersCopy, function () {
+      var n = lastNumbersCopy.split('\n').length;
+      statusEl.innerHTML = jp(n + '件の整ったT番号をコピーしました。', 'Copied ' + n + ' normalised T numbers.');
+    });
+  });
+  tcsvEl.addEventListener('click', function () {
+    if (!lastNumbers) return;
+    downloadText('invoice-t-numbers-' + ymd() + '.csv', '\uFEFF' + invCsvNumbers(lastNumbers));
+    statusEl.innerHTML = jp('T番号の判定CSVをダウンロードしました。', 'Downloaded the T-number verdict CSV.');
+  });
+
+  taxinputEl.addEventListener('input', renderTax);
+  taxroundEl.addEventListener('change', renderTax);
+  taxsampleEl.addEventListener('click', function () {
+    taxinputEl.value = SAMPLE_TAX;
+    renderTax();
+  });
+  taxcsvEl.addEventListener('click', function () {
+    if (!lastAgg) return;
+    downloadText('invoice-tax-summary-' + ymd() + '.csv', '\uFEFF' + invCsvTax(lastAgg));
+    statusEl.innerHTML = jp('集計CSVをダウンロードしました（3方式すべて入り）。',
+                            'Downloaded the summary CSV (all three rounding modes).');
+  });
+
+  checkNumbers();
+  renderTax();
+})();
+</script>
+</body>
+</html>
