@@ -1618,6 +1618,34 @@
      }
     }
    ]
+  },
+  {
+   "@type": "Product",
+   "@id": "https://linkguard-tools.github.io/#all-access-bundle",
+   "name": "PocketKit 全24商品ぜんぶ入りパック（All-Access Bundle）",
+   "description": "PocketKit の有料24商品（Chrome拡張5本・デスクトップアプリ17本・WordPressプラグイン1本・Notionテンプレート1本）をひとつにまとめた買い切りパック。単品合計 ¥77,320 相当を ¥4,980（約93%OFF）。Gumroad は $39、POCKET25 自動適用で $29.25（税別）。",
+   "brand": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "url": "https://linkguard-tools.github.io/#all-access",
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "PocketKit All-Access Bundle — BOOTH (buy once)",
+     "url": "https://linkguard.booth.pm/items/9440841",
+     "price": "4980",
+     "priceCurrency": "JPY",
+     "availability": "https://schema.org/InStock"
+    },
+    {
+     "@type": "Offer",
+     "name": "PocketKit All-Access Bundle — Gumroad (POCKET25 applied automatically)",
+     "url": "https://linkguard.gumroad.com/l/pocketkit-all-access-bundle",
+     "price": "29.25",
+     "priceCurrency": "USD",
+     "availability": "https://schema.org/InStock"
+    }
+   ]
   }
  ]
 }
@@ -1786,6 +1814,32 @@
     </div>
   </div>
 </div>
+
+<!-- ============================================ all-access bundle banner -->
+<section id="all-access" style="background:linear-gradient(135deg,#0d0e12 0%,#1b2433 58%,#0f3a34 100%);color:#f4f5f8;border-bottom:1px solid #22303c;padding:26px 0">
+  <div class="wrap" style="display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div style="flex:1 1 460px;min-width:0">
+      <p style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7ee0c0;margin:0 0 6px">ALL-ACCESS BUNDLE ／ <span class="ja">全24商品ぜんぶ入りパック</span><span class="en">All 24 tools in one bundle</span></p>
+      <h2 style="font-size:clamp(21px,2.4vw,28px);letter-spacing:-.03em;color:#fff">
+        <span class="ja">全24商品ぜんぶ入りパック — まとめて <b style="color:#ffcd6e">¥4,980</b></span>
+        <span class="en">The All-Access Bundle — all 24 tools for <b style="color:#ffcd6e">¥4,980</b></span>
+      </h2>
+      <p style="margin-top:8px;font-size:14.5px;line-height:1.7;color:#c8cfdb">
+        <span class="ja">Chrome拡張5・デスクトップアプリ17・WordPressプラグイン1・Notionテンプレート1の24本を、買い切り1つに。単品合計 ¥77,320 相当が <b style="color:#fff">¥4,980</b>（約93%OFF）。Gumroadは <b style="color:#fff">$39 → $29.25</b>（POCKET25自動適用・税別）。</span>
+        <span class="en">Five Chrome extensions, seventeen desktop apps, one WordPress plugin and one Notion template in one one-time bundle. Worth ¥77,320 bought separately — now <b style="color:#fff">¥4,980</b> (about 93% off). On Gumroad: <b style="color:#fff">$39 → $29.25</b> (POCKET25 applied automatically, before tax).</span>
+      </p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" style="background:#ffcd6e;color:#101420;box-shadow:var(--shadow-sm)" href="https://linkguard.booth.pm/items/9440841" target="_blank" rel="noopener">
+        <span class="ja">BOOTHで見る <small>¥4,980</small></span><span class="en">BOOTH · ¥4,980</span>
+      </a>
+      <a class="btn" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle" target="_blank" rel="noopener">
+        <span class="ja">Gumroad <small>$39→$29.25</small></span><span class="en">Gumroad · $39 → $29.25</span>
+      </a>
+      <a class="btn" style="background:transparent;color:#c8cfdb;border-color:rgba(255,255,255,.18)" href="#sets"><span class="ja">セットと比べる ↓</span><span class="en">Compare sets ↓</span></a>
+    </div>
+  </div>
+</section>
 
 <!-- ======================================================= real screens -->
 <section id="screens" style="background:#fff;border-top:1px solid var(--line);padding:38px 0">
@@ -3804,19 +3858,69 @@
 </section>
 
 <!-- =========================================================== sets -->
-<section id="sets" style="background:#101a24;border-top:1px solid #22303c;padding:24px 0">
-  <div class="wrap" style="display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-    <div>
-      <p style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#7ee0c0;margin:0 0 6px">POCKETKIT SET</p>
-      <p style="margin:0;font-size:16.5px;line-height:1.65;color:#e9eef4">
-        <b><span class="ja">動画づくり4点セット</span><span class="en">The four-tool video set</span></b>
-        <span class="ja"> — XVideo One＋ClipDeck＋KoeNote＋SubStyle。単品合計¥14,920を¥11,980に（約20%OFF）。BOOTHは4本のZIP、Gumroadは$97を$75で。</span>
-        <span class="en"> — XVideo One, ClipDeck, KoeNote and SubStyle. The four BOOTH ZIPs for ¥11,980 instead of ¥14,920; on Gumroad the three apps are $75 instead of $97.</span>
+<section id="sets" style="background:#101a24;border-top:1px solid #22303c;padding:36px 0">
+  <div class="wrap">
+    <div class="sec-head" style="max-width:50em">
+      <p class="eyebrow" style="color:#7ee0c0"><span class="ja">パック・セットの比較</span><span class="en">Bundles &amp; sets compared</span></p>
+      <h2 style="color:#fff;font-size:clamp(24px,2.8vw,34px);margin-top:10px">
+        <span class="ja">24本まとめて <b style="color:#ffcd6e">¥4,980</b>。動画づくりの4本だけなら、4点セット。</span>
+        <span class="en">All 24 for <b style="color:#ffcd6e">¥4,980</b>. Or just the four video tools as a set.</span>
+      </h2>
+      <p style="margin-top:12px;color:#b9bfcd;font-size:15px">
+        <span class="ja">全24商品ぜんぶ入りパックは、下の動画づくり4点セットの4本も含んだ、有料24商品すべてのまとめ買いです。</span>
+        <span class="en">The All-Access Bundle includes all 24 paid tools — the four tools in the video set below among them.</span>
       </p>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn btn-primary" href="https://linkguard.booth.pm/items/9279719" target="_blank" rel="noopener"><span class="ja">BOOTHで見る（¥11,980）</span><span class="en">BOOTH · ¥11,980</span></a>
-      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/video-subtitles-bundle" target="_blank" rel="noopener"><span class="ja">Gumroad（$75）</span><span class="en">Gumroad · $75</span></a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:22px">
+
+      <article style="background:#16232f;border:1px solid #7ee0c0;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px">
+        <p style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#7ee0c0;margin:0">ALL-ACCESS BUNDLE ／ <span class="ja">一番おすすめ</span><span class="en">Best value</span></p>
+        <h3 style="font-size:19px;color:#fff;line-height:1.35">
+          <span class="ja">PocketKit 全24商品ぜんぶ入りパック</span>
+          <span class="en">PocketKit All-Access Bundle (all 24 tools)</span>
+        </h3>
+        <p style="font-size:14px;line-height:1.7;color:#c8cfdb;margin:0">
+          <span class="ja">Chrome拡張5本・デスクトップアプリ17本・WordPressプラグイン1本・Notionテンプレート1本。<b style="color:#fff">24点</b>すべてを買い切り1つに。</span>
+          <span class="en">Five Chrome extensions, seventeen desktop apps, one WordPress plugin and one Notion template — all <b style="color:#fff">24 items</b> in one one-time purchase.</span>
+        </p>
+        <p style="margin:2px 0 0;font-size:15px;line-height:1.7;color:#e9eef4">
+          <span class="ja"><b style="font-size:24px;color:#ffcd6e;letter-spacing:-.02em">¥4,980</b> <s style="color:#8b93a5">単品合計 ¥77,320</s> ／ 約93%OFF</span>
+          <span class="en"><b style="font-size:24px;color:#ffcd6e;letter-spacing:-.02em">¥4,980</b> <s style="color:#8b93a5">¥77,320 separately</s> · about 93% off</span>
+        </p>
+        <p style="margin:0;font-size:13.5px;line-height:1.65;color:#b9bfcd">
+          <span class="ja">Gumroad: <b style="color:#fff">$39 → $29.25</b>（POCKET25自動適用・税別）</span>
+          <span class="en">Gumroad: <b style="color:#fff">$39 → $29.25</b> (POCKET25 applied automatically, before tax)</span>
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+          <a class="btn btn-primary" style="background:#ffcd6e;color:#101420" href="https://linkguard.booth.pm/items/9440841" target="_blank" rel="noopener"><span class="ja">BOOTHで見る（¥4,980）</span><span class="en">BOOTH · ¥4,980</span></a>
+          <a class="btn btn-ghost" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle" target="_blank" rel="noopener"><span class="ja">Gumroad（$29.25）</span><span class="en">Gumroad · $29.25</span></a>
+        </div>
+      </article>
+
+      <article style="background:#16232f;border:1px solid #2b3d4d;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px">
+        <p style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9aa9b8;margin:0">POCKETKIT SET</p>
+        <h3 style="font-size:19px;color:#fff;line-height:1.35">
+          <span class="ja">動画づくり4点セット</span>
+          <span class="en">The four-tool video set</span>
+        </h3>
+        <p style="font-size:14px;line-height:1.7;color:#c8cfdb;margin:0">
+          <span class="ja">XVideo One ＋ ClipDeck ＋ KoeNote ＋ SubStyle。<b style="color:#fff">4点</b>。</span>
+          <span class="en">XVideo One, ClipDeck, KoeNote and SubStyle — <b style="color:#fff">4 items</b>.</span>
+        </p>
+        <p style="margin:2px 0 0;font-size:15px;line-height:1.7;color:#e9eef4">
+          <span class="ja"><b style="font-size:24px;color:#fff;letter-spacing:-.02em">¥11,980</b> <s style="color:#8b93a5">単品合計 ¥14,920</s> ／ 約20%OFF</span>
+          <span class="en"><b style="font-size:24px;color:#fff;letter-spacing:-.02em">¥11,980</b> <s style="color:#8b93a5">¥14,920 separately</s> · about 20% off</span>
+        </p>
+        <p style="margin:0;font-size:13.5px;line-height:1.65;color:#b9bfcd">
+          <span class="ja">BOOTHは4本のZIP、Gumroadは <b style="color:#fff">$97 → $75</b>。</span>
+          <span class="en">Four BOOTH ZIPs; on Gumroad <b style="color:#fff">$97 → $75</b>.</span>
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+          <a class="btn btn-primary" style="background:#fff;color:#101420" href="https://linkguard.booth.pm/items/9279719" target="_blank" rel="noopener"><span class="ja">BOOTHで見る（¥11,980）</span><span class="en">BOOTH · ¥11,980</span></a>
+          <a class="btn btn-ghost" style="background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.22)" href="https://linkguard.gumroad.com/l/video-subtitles-bundle" target="_blank" rel="noopener"><span class="ja">Gumroad（$75）</span><span class="en">Gumroad · $75</span></a>
+        </div>
+      </article>
+
     </div>
   </div>
 </section>
