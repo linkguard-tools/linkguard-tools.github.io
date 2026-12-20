@@ -1,0 +1,1939 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="ChatGPTの conversations.json やClaudeのエクスポートJSON（または単体JSON・貼り付け）を開くと、会話タイトル・日時・モデル名・メッセージ数・文字数を一覧で集計し、選んだ会話をMarkdown風にプレビューしてコピー、キーワードで絞り込み検索できます。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/ai-chat-preview/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="ChatGPTの conversations.json やClaudeのエクスポートJSON（または単体JSON・貼り付け）を開くと、会話タイトル・日時・モデル名・メッセージ数・文字数を一覧で集計し、選んだ会話をMarkdown風にプレビューしてコピー、キーワードで絞り込み検索できます。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/ai-chat-preview/og.png">
+<meta name="twitter:image:alt" content="ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="ChatGPTの conversations.json やClaudeのエクスポートJSON（または単体JSON・貼り付け）を開くと、会話タイトル・日時・モデル名・メッセージ数・文字数を一覧で集計し、選んだ会話をMarkdown風にプレビューしてコピー、キーワードで絞り込み検索できます。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/ai-chat-preview/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/ai-chat-preview/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .tablewrap { max-width: 100%; }
+  .tablewrap table { border-collapse: collapse; width: 100%; min-width: 720px; table-layout: fixed; font-size: 12.5px; }
+  .tablewrap th, .tablewrap td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; white-space: normal; }
+  .tablewrap th { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .tablewrap th:nth-child(1), .tablewrap td:nth-child(1) { width: auto; }
+  .tablewrap th:nth-child(2), .tablewrap td:nth-child(2) { width: 118px; }
+  .tablewrap th:nth-child(3), .tablewrap td:nth-child(3) { width: 118px; }
+  .tablewrap th:nth-child(4), .tablewrap td:nth-child(4) { width: 90px; text-align: right; }
+  .tablewrap th:nth-child(5), .tablewrap td:nth-child(5) { width: 96px; text-align: right; }
+  .tablewrap td { overflow-wrap: anywhere; word-break: break-word; }
+  td.cdate { font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+  td.cmodel { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  td.cnum { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; }
+  td.ctitle b { font-size: 13px; font-weight: 600; }
+  .snip { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .srctag { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 7px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); vertical-align: 1px; }
+  .srctag.chatgpt { background: #e4e9f3; color: #33415c; border-color: #c9d3e6; }
+  .srctag.claude { background: #e2f0ea; color: #1f553d; border-color: #c5e2d5; }
+  .srctag.json { background: #eef4fb; color: #1c4e80; border-color: #c9dcf0; }
+  .srctag.text { background: #f3f4f6; color: #3c4453; }
+  .convrow { cursor: pointer; }
+  .convrow:hover td { background: #fbfbfd; }
+  .convrow.sel td { background: #f2f6fd; }
+  .convrow:focus-visible { outline: 2px solid #0d0e12; outline-offset: -2px; }
+  td.empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+  #query { width: auto; flex: 1 1 260px; min-width: 0; font-family: var(--sans); font-size: 14px; }
+  .preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 16px; }
+  .preview-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--line-2); padding-bottom: 10px; margin-bottom: 12px; }
+  .preview-head b { display: block; font-size: 16px; letter-spacing: -0.02em; line-height: 1.4; overflow-wrap: anywhere; }
+  .preview-meta { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .thread { display: grid; gap: 10px; }
+  .msg { border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; background: #fbfbfd; }
+  .msg.role-user { background: #f6f8fc; border-color: #e1e7f2; }
+  .msg .who { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .msg .when { text-transform: none; letter-spacing: 0; }
+  .msg .mdbody { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); overflow-wrap: anywhere; }
+  .msg .mdbody p { margin: 0 0 8px; }
+  .msg .mdbody p:last-child { margin-bottom: 0; }
+  .msg .mdbody .md-h { font-weight: 700; color: var(--ink); margin: 10px 0 4px; line-height: 1.35; }
+  .msg .mdbody .md-h1 { font-size: 16px; }
+  .msg .mdbody .md-h2 { font-size: 14.5px; }
+  .msg .mdbody .md-h3 { font-size: 13.5px; }
+  .msg .mdbody ul, .msg .mdbody ol { margin: 0 0 8px; padding-left: 1.4em; list-style: disc; }
+  .msg .mdbody ol { list-style: decimal; }
+  .msg .mdbody li { margin: 2px 0; }
+  .msg .mdbody blockquote { margin: 0 0 8px; padding: 2px 10px; border-left: 3px solid var(--line); color: var(--muted); }
+  .msg .mdbody hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+  .msg .mdbody code { font-family: var(--mono); font-size: 12px; background: #eef0f5; border-radius: 4px; padding: 1px 4px; }
+  .msg .mdbody pre.md-code { margin: 0 0 8px; background: #0d0e12; color: #f4f5f8; border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+  .msg .mdbody pre.md-code code { background: transparent; color: inherit; padding: 0; font-size: 12px; white-space: pre; }
+  .msg .mdbody a { color: #1c4e80; text-decoration: underline; text-underline-offset: 2px; }
+  .attach { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .drop { border: 1.5px dashed #c3c8d6; border-radius: 14px; padding: 18px 16px; text-align: center; background: #fbfcfe; }
+  .drop.over { border-color: #4338ca; background: #f1f2fd; }
+  .drop input[type=file] { max-width: 100%; }
+  .drop-note { font-size: 13.5px; font-weight: 700; margin: 6px 0 0; }
+  .drop-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #4338ca; font-weight: 700; }
+  #paste { font-family: var(--mono); font-size: 12.5px; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div { min-width: 0; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/ai-chat-preview/#webapp",
+   "name": "ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール",
+   "alternateName": "ChatGPT & Claude Chat Export Quick Viewer",
+   "url": "https://linkguard-tools.github.io/tools/ai-chat-preview/",
+   "description": "ChatGPTの conversations.json やClaudeのエクスポートJSON（または単体JSON・貼り付け）を開いて、会話タイトル・日時・モデル名・メッセージ数・文字数を一覧で集計し、選んだ会話をMarkdown風にプレビューしてコピー、キーワードで絞り込み検索できる無料のブラウザツール。100%ブラウザの中で完結し、入力はどこにも送信されません。",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/ai-chat-preview/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ChatGPT / Claude 会話JSON・Markdownプレビュー＆検索ツール",
+     "item": "https://linkguard-tools.github.io/tools/ai-chat-preview/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="ChatGPT &amp; Claude Chat Export Quick Viewer (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">ChatGPT / Claude の会話、<br><span class="thin">その場でプレビュー＆検索。</span></span>
+        <span class="en">ChatGPT / Claude conversations,<br><span class="thin">previewed and searchable right here.</span></span></h1>
+    <p class="lead"><span class="ja">ChatGPTの <code>conversations.json</code> やClaudeのエクスポートJSON（単体のJSONでも、貼り付けでも）をこのページにドロップすると、このタブの中だけで、会話タイトル・日時・モデル名・メッセージ数・文字数を一覧にまとめます。気になる会話を選べば、その場で読みやすいMarkdown風プレビューとコピー。キーワードでざっと絞り込み検索もできます。ファイルはどこにも送信しません。</span>
+        <span class="en">Drop a ChatGPT <code>conversations.json</code> or Claude export JSON (or a single conversation JSON, or paste it) on this page and — inside this tab only — it lists every conversation with its title, date, model, message count and character count. Pick one to read a clean Markdown-style preview, copy it as Markdown, and narrow the list with a keyword search. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. ChatGPT / Claude のエクスポートJSONを読み込む</span><span class="en">1. Load a ChatGPT / Claude export JSON</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="file"><span class="ja">.json ファイル（conversations.json など・複数選択できます）</span><span class="en">.json files (conversations.json etc. — you can pick several)</span></label>
+          <div id="drop" class="drop">
+            <input type="file" id="file" multiple accept=".json,.txt,.md,application/json,text/plain,text/markdown">
+            <p class="drop-note"><span class="ja">ここにドラッグ＆ドロップ、またはファイルを選ぶ</span><span class="en">Drop it here, or choose files</span></p>
+            <p class="drop-sub"><span class="ja">ファイルはこのタブの中だけで読みます（アップロードなし）</span><span class="en">Read inside this tab only — nothing is uploaded</span></p>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルに戻す</span><span class="en">Reset the sample</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+          <label class="lbl" for="paste" style="margin-top:12px"><span class="ja">または、JSON や Markdown を貼り付け</span><span class="en">Or paste JSON or Markdown</span></label>
+          <textarea id="paste" spellcheck="false" placeholder="[{&quot;title&quot;:&quot;Obsidian移行の手順メモ&quot;,&quot;mapping&quot;:{...},&quot;current_node&quot;:&quot;n4&quot;}]" style="min-height:120px"></textarea>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このビューアーでできること</span><span class="en">What this viewer does</span></p>
+          <ul class="checklist">
+            <li><span class="ja">ChatGPT の <code>conversations.json</code> と Claude のエクスポートJSON（単体JSON・貼り付けも）を読み込み</span><span class="en">Reads a ChatGPT <code>conversations.json</code> and Claude export JSON (single JSON or pasted text too)</span></li>
+            <li><span class="ja">会話タイトル・日時・モデル名・メッセージ数・文字数を一覧で即集計</span><span class="en">Lists every conversation with title, date, model, message count and character count</span></li>
+            <li><span class="ja">選んだ1件を Markdown風プレビューで表示し、Markdownとしてコピー</span><span class="en">Shows the selected conversation as a Markdown-style preview and copies it as Markdown</span></li>
+            <li><span class="ja">キーワードで絞り込み検索（複数語はAND、<code>-語</code> で除外、<code>&quot;&quot;</code> でフレーズ）</span><span class="en">Keyword search (several words are AND, <code>-word</code> excludes, <code>&quot;&quot;</code> keeps a phrase)</span></li>
+            <li><span class="ja">ChatGPT は今つながっている枝（<code>current_node</code>）だけを表示</span><span class="en">For ChatGPT, only the active branch (<code>current_node</code>) is shown</span></li>
+            <li><span class="ja">コードブロック・箇条書き・リンクを崩さずプレビュー</span><span class="en">Code fences, lists and links keep their shape in the preview</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 会話一覧</span><span class="en">2. Conversations</span></p>
+      <div class="kv" id="stats"></div>
+      <p class="hint" id="srcinfo"></p>
+      <div class="row" style="margin-top:14px">
+        <label class="lbl" for="query" style="margin:0"><span class="ja">キーワード検索</span><span class="en">Search</span></label>
+        <input type="search" id="query" style="flex:1 1 260px;min-width:0" placeholder="例: obsidian お気に入り" aria-label="キーワード検索">
+      </div>
+      <div class="find" style="margin-top:16px">
+        <div class="find-head"><b><span class="ja">会話の一覧</span><span class="en">Conversation list</span></b><span id="listcount"></span></div>
+        <div class="tablewrap"><table id="convtable"></table></div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 会話プレビュー</span><span class="en">3. Preview</span></p>
+      <div class="preview">
+        <div class="preview-head">
+          <div>
+            <b id="previewtitle"></b>
+            <span id="previewmeta" class="preview-meta"></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="copyMd" disabled><span class="ja">Markdownをコピー</span><span class="en">Copy Markdown</span></button>
+        </div>
+        <div id="thread" class="thread"></div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#fdf6f3;border:1px solid #e8c9bd;border-left:4px solid #b5432f;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f2f20}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#b5432f;color:#fff8f4}.pkup-solid:hover{background:#8f2f20}.pkup-line{border:1px solid #d8b5a7;color:#8f2f20;background:#fffdf9}.pkup-line:hover{border-color:#b5432f}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#8f2f20;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid edition · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">会話の山を、検索できる書庫に。</span><span class="en">Turn a pile of chats into a searchable archive.</span></p>
+  <p class="pkup-desc"><span class="ja"><b>ChatVault（v0.2.0）</b> は、ChatGPT・Claudeのエクスポート（<code>conversations.json</code> や公式ZIP）をPCの中で読み込み、Obsidian向けのMarkdown（会話ごとに1ファイル・YAMLフロントマター付き）、検索ボックス付きの自己完結HTMLアーカイブ、JSON／CSVインデックスへ一括で書き出すデスクトップアプリです。全会話の全文検索（AND・除外語・フレーズ）、日付範囲とお気に入り（★）での絞り込み、選んだ会話だけのMarkdown一括書き出しにも対応。コードブロックとTeXはそのまま残ります。</span><span class="en"><b>ChatVault (v0.2.0)</b> reads a ChatGPT or Claude export (<code>conversations.json</code> or the official ZIP) on your PC and writes an Obsidian-ready Markdown tree (one file per conversation with YAML front matter), a self-contained searchable HTML archive and JSON/CSV indexes, all in one go. Full-text search across every conversation (AND, exclusions, phrases), date-range and favourites (★) filters, and batch Markdown export of just the conversations you tick. Code blocks and TeX stay intact.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9412373?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=chatvault" target="_blank" rel="noopener noreferrer"><span class="ja">ChatVault — BOOTH ¥980（期間限定）</span><span class="en">ChatVault — BOOTH ¥980 (limited-time)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/chatvault?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=chatvault" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（¥4,980）</span><span class="en">All 25 tools bundle v1.3.0 (¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $29.25）</span><span class="en">All 25 bundle (Gumroad $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼った文字はこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the text you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">このビューアーは、ChatGPT の <code>conversations.json</code>（mapping / current_node 形式）、Claude のエクスポートJSON（chat_messages 形式）、および role と content / text を持つ単純な messages 配列のJSONを読み込みます。ChatGPT は <code>current_node</code> から parent をたどった「今つながっている会話」だけを表示し、再生成して使わなかった枝や非表示のシステムメッセージは省きます。検索はタイトル・モデル・本文を対象にした単純な文字列検索で（複数語はAND、<code>-語</code> で除外、<code>&quot;&quot;</code> や <code>「」</code> でフレーズ）、形態素解析やあいまい検索はしません。JSON以外のテキストを貼り付けた場合は、1件の Markdown としてプレビューします。日時はUTCで表示します。コードとTeXは書き換えずそのまま表示します。ファイルはUTF-8として読み込み、どこにも送信しません。</span><span class="en">This viewer reads a ChatGPT <code>conversations.json</code> (mapping / current_node form), a Claude export JSON (chat_messages form) and a simple JSON with a messages array of role and content/text. For ChatGPT it shows only the active conversation reached by following parent from <code>current_node</code>; regenerated branches you did not keep and hidden system messages are skipped. Search is plain text over the title, model and message bodies (several words are AND, <code>-word</code> excludes, <code>&quot;&quot;</code> or <code>「」</code> keeps a phrase) with no stemming or fuzzy matching. Pasted non-JSON text is previewed as one Markdown document. Dates are shown in UTC. Code and TeX are shown as written. Files are read as UTF-8 and never uploaded.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=ChatGPT%E3%81%AE%20conversations.json%20%E3%82%84Claude%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88JSON%E3%82%92%E3%83%89%E3%83%AD%E3%83%83%E3%83%97%E3%81%99%E3%82%8B%E3%81%A8%E3%80%81%E4%BC%9A%E8%A9%B1%E3%81%AE%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB%E3%83%BB%E6%97%A5%E6%99%82%E3%83%BB%E3%83%A2%E3%83%87%E3%83%AB%E3%83%BB%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E6%95%B0%E3%83%BB%E6%96%87%E5%AD%97%E6%95%B0%E3%82%92%E4%B8%80%E8%A6%A7%E8%A1%A8%E7%A4%BA%E3%80%821%E4%BB%B6%E3%82%92Markdown%E9%A2%A8%E3%81%AB%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%81%97%E3%81%A6%E3%82%B3%E3%83%94%E3%83%BC%E3%81%97%E3%80%81%E3%82%AD%E3%83%BC%E3%83%AF%E3%83%BC%E3%83%89%E3%81%A7%E6%A4%9C%E7%B4%A2%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fai-chat-preview%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Drop%20a%20ChatGPT%20conversations.json%20or%20Claude%20export%3A%20list%20every%20conversation%20with%20date%2C%20model%2C%20message%20and%20character%20counts%2C%20preview%20one%20as%20Markdown%2C%20copy%20it%20and%20search%20by%20keyword.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fai-chat-preview%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルはこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file you pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">会話の山を、検索できる書庫へ。</span><span class="en">Turn a pile of chats into a searchable archive.</span></h2>
+    <p>
+      <span class="ja"><b>ChatVault v0.2.0（期間限定 ¥980 / $9・コード POCKET25 で $6.75／通常 ¥2,980 / $24）</b>は、ChatGPT・Claudeのエクスポートを自分のPCの中で読み込み、Obsidian向けのMarkdown（会話ごとに1ファイル・YAMLフロントマター付き）、検索ボックス付きの自己完結HTMLアーカイブ、JSON／CSVインデックスにまとめて書き出すデスクトップアプリです。全会話の全文検索、日付範囲とお気に入り（★）での絞り込み、選んだ会話だけのMarkdown一括書き出しにも対応します。25商品をまとめて受け取るなら <b>全25商品ぜんぶ入りパック v1.3.0</b>（¥4,980 / $39・POCKET25で$29.25）。どちらもデータはあなたのPCの中だけで動きます。</span>
+      <span class="en"><b>ChatVault v0.2.0 (limited-time ¥980 / $9, or $6.75 with code POCKET25; regular ¥2,980 / $24)</b> reads a ChatGPT or Claude export on your own PC and writes an Obsidian-ready Markdown tree (one file per conversation with YAML front matter), a self-contained searchable HTML archive and JSON/CSV indexes in one go. It also searches across every conversation, filters by date range and favourites (★), and batch-exports just the conversations you tick as Markdown. To take all 25 tools at once there is the <b>All-Access Bundle v1.3.0</b> (¥4,980 / $39, or $29.25 with POCKET25). Both keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/chatvault?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=chatvault" target="_blank" rel="noopener noreferrer"><span class="ja">ChatVault を見る（期間限定 $9 → POCKET25で$6.75）</span><span class="en">See ChatVault · $9, $6.75 with POCKET25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9412373?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=chatvault" target="_blank" rel="noopener noreferrer"><span class="ja">ChatVault（BOOTH ¥980・期間限定）</span><span class="en">ChatVault on BOOTH · ¥980 (limited-time)</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.3.0 on BOOTH · ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $29.25）</span><span class="en">All 25 bundle on Gumroad · $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=ai-chat-preview&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">ChatGPT は OpenAI の、Claude は Anthropic の名称です。当方のツールは各社とは関係ありません。</span><span class="en">ChatGPT is a product of OpenAI and Claude is a product of Anthropic; these tools are not affiliated with either company.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../chat-exporter/">
+        <b><span class="ja">ChatGPT・Claude エクスポート→Markdown</span><span class="en">Chat export → Markdown</span></b>
+        <span><span class="ja">エクスポートJSONを会話ごとにYAMLフロントマター付きMarkdownへ</span><span class="en">convert an export to one Markdown file per conversation with YAML front matter</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">見出し・表・コードの描画とNotionブロック数の概算</span><span class="en">render headings, tables and code; estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces and counts</span></span>
+      </a>
+      <a class="rellink" href="../notion-csv-viewer/">
+        <b><span class="ja">Notion CSVビューア</span><span class="en">Notion CSV viewer</span></b>
+        <span><span class="ja">エクスポートのCSVを表のまま開く</span><span class="en">open an exported CSV as a table</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型・列数のずれ</span><span class="en">encoding, delimiter, column types, ragged rows</span></span>
+      </a>
+      <a class="rellink" href="../zip-inspector/">
+        <b><span class="ja">ZIPの文字化け・中身チェッカー</span><span class="en">ZIP inspector</span></b>
+        <span><span class="ja">UTF-8フラグのない名前・ゴミ・鍵・入れ子を検査</span><span class="en">names without the UTF-8 flag, junk, keys, nesting</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=ChatGPT%E3%81%AE%20conversations.json%20%E3%82%84Claude%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88JSON%E3%82%92%E3%83%89%E3%83%AD%E3%83%83%E3%83%97%E3%81%99%E3%82%8B%E3%81%A8%E3%80%81%E4%BC%9A%E8%A9%B1%E3%81%AE%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB%E3%83%BB%E6%97%A5%E6%99%82%E3%83%BB%E3%83%A2%E3%83%87%E3%83%AB%E3%83%BB%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E6%95%B0%E3%83%BB%E6%96%87%E5%AD%97%E6%95%B0%E3%82%92%E4%B8%80%E8%A6%A7%E8%A1%A8%E7%A4%BA%E3%80%821%E4%BB%B6%E3%82%92Markdown%E9%A2%A8%E3%81%AB%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%81%97%E3%81%A6%E3%82%B3%E3%83%94%E3%83%BC%E3%81%97%E3%80%81%E3%82%AD%E3%83%BC%E3%83%AF%E3%83%BC%E3%83%89%E3%81%A7%E6%A4%9C%E7%B4%A2%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fai-chat-preview%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* ai-chat-preview core (prefix: ac). Pure functions, no DOM. */
+
+function acTrim(s) {
+  return String(s == null ? '' : s).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+}
+
+function acEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function acFmt(n) {
+  /* 1234567 -> "1,234,567" (no locale dependency). */
+  var s = String(Math.max(0, Math.floor(Number(n) || 0)));
+  var out = '', count = 0, i;
+  for (i = s.length - 1; i >= 0; i -= 1) {
+    out = s.charAt(i) + out;
+    count += 1;
+    if (count % 3 === 0 && i > 0) { out = ',' + out; }
+  }
+  return out;
+}
+
+function acEpoch(value) {
+  /* Seconds since the epoch, from a number, numeric string or ISO-like string. */
+  if (typeof value === 'number' && isFinite(value)) {
+    return value > 0 ? (value > 1e12 ? value / 1000 : value) : null;
+  }
+  if (typeof value !== 'string' || !value) { return null; }
+  var text = value.trim();
+  if (/^[0-9]+(\.[0-9]+)?$/.test(text)) { return acEpoch(Number(text)); }
+  var ms = Date.parse(text.replace(' ', 'T'));
+  if (isNaN(ms)) { ms = Date.parse(text); }
+  if (isNaN(ms)) { return null; }
+  return ms / 1000;
+}
+
+function acIso(sec) {
+  if (sec === null || sec === undefined || sec === '' || !isFinite(Number(sec)) || Number(sec) <= 0) { return ''; }
+  var d = new Date(Number(sec) * 1000);
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +
+    'T' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + 'Z';
+}
+
+function acDate(sec) {
+  var iso = acIso(sec);
+  return iso ? iso.slice(0, 10) : '';
+}
+
+function acDateTime(sec) {
+  /* "YYYY-MM-DD HH:MM" in UTC. */
+  var iso = acIso(sec);
+  return iso ? iso.slice(0, 10) + ' ' + iso.slice(11, 16) : '';
+}
+
+function acCleanTitle(value) {
+  var text = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ');
+  return acTrim(text).slice(0, 300);
+}
+
+function acPartText(part) {
+  if (typeof part === 'string') { return part; }
+  if (part && typeof part === 'object') {
+    var kind = part.content_type || part.type || '';
+    if (kind === 'image_asset_pointer' || kind === 'image') { return '[image]'; }
+    if (kind === 'audio_asset_pointer') { return '[audio]'; }
+    if (typeof part.text === 'string') { return part.text; }
+    if (part.asset_pointer) { return '[attachment]'; }
+  }
+  return '';
+}
+
+function acContentText(content) {
+  if (content === null || content === undefined) { return ''; }
+  if (typeof content === 'string') { return acTrim(content); }
+  if (typeof content !== 'object') { return ''; }
+  var kind = content.content_type || content.type || '';
+  var i, chunks = [], out = [];
+  if (kind === 'text' || kind === 'multimodal_text') {
+    if (Object.prototype.toString.call(content.parts) === '[object Array]') {
+      for (i = 0; i < content.parts.length; i += 1) {
+        var piece = acPartText(content.parts[i]);
+        if (piece !== '') { out.push(piece); }
+      }
+      return acTrim(out.join('\n'));
+    }
+    return acTrim(content.text || '');
+  }
+  if (kind === 'code') {
+    var body = String(content.text || '');
+    if (!body) { return ''; }
+    return '```' + acTrim(content.language || '') + '\n' + body + '\n```';
+  }
+  if (kind === 'execution_output' || kind === 'system_error') { return acTrim(content.text || ''); }
+  if (kind === 'tether_quote') {
+    var title = acTrim(content.title || content.url || '');
+    var quoted = acTrim(content.text || '');
+    return title || quoted ? '> ' + title + '\n>\n> ' + quoted : '';
+  }
+  if (kind === 'tether_browsing_display') { return acTrim(content.result || content.summary || ''); }
+  if (kind === 'user_editable_context') { return ''; }
+  if (Object.prototype.toString.call(content.parts) === '[object Array]') {
+    for (i = 0; i < content.parts.length; i += 1) { chunks.push(acPartText(content.parts[i])); }
+    return acTrim(chunks.join('\n'));
+  }
+  if (typeof content.text === 'string') { return acTrim(content.text); }
+  return '';
+}
+
+var AC_ROLES = { user: 1, assistant: 1, system: 1, tool: 1, text: 1 };
+
+function acRole(value) {
+  var role = String(value || '').toLowerCase();
+  if (AC_ROLES[role]) { return role; }
+  if (role === 'human') { return 'user'; }
+  if (role === '' || role === 'none') { return 'system'; }
+  return role;
+}
+
+function acActiveNodes(mapping, current) {
+  /* Active ChatGPT branch: follow parent pointers up from current_node (or the deepest leaf). */
+  if (!mapping || typeof mapping !== 'object') { return []; }
+  var keys = [], k;
+  for (k in mapping) { if (Object.prototype.hasOwnProperty.call(mapping, k)) { keys.push(k); } }
+  if (!keys.length) { return []; }
+  var start = current && mapping[current] ? String(current) : null;
+  var i;
+  if (!start) {
+    var leaves = [];
+    for (i = 0; i < keys.length; i += 1) {
+      var node = mapping[keys[i]];
+      if (node && (!node.children || !node.children.length)) { leaves.push(keys[i]); }
+    }
+    if (leaves.length) {
+      var best = leaves[0], bestRank = [-1, -1, -1];
+      for (i = 0; i < leaves.length; i += 1) {
+        var depth = 0, cursor = leaves[i], seen = {};
+        while (cursor && mapping[cursor] && !seen[cursor]) {
+          seen[cursor] = 1;
+          depth += 1;
+          cursor = mapping[cursor].parent;
+        }
+        var m = mapping[leaves[i]].message || {};
+        var stamp = acEpoch(m.create_time) || 0;
+        var rank = [depth, stamp, i];
+        if (rank[0] > bestRank[0] || (rank[0] === bestRank[0] && (rank[1] > bestRank[1] || (rank[1] === bestRank[1] && rank[2] > bestRank[2])))) {
+          best = leaves[i];
+          bestRank = rank;
+        }
+      }
+      start = best;
+    } else {
+      start = keys[0];
+    }
+  }
+  var chain = [], guard = 0, id = start;
+  while (id && mapping[id] && guard < 100000) {
+    chain.push(mapping[id]);
+    var parent = mapping[id].parent;
+    if (!parent || !mapping[parent]) { break; }
+    id = String(parent);
+    guard += 1;
+  }
+  chain.reverse();
+  return chain;
+}
+
+function acChatgpt(obj) {
+  var nodes = acActiveNodes(obj.mapping, obj.current_node);
+  var messages = [], i, msgModel = '';
+  for (i = 0; i < nodes.length; i += 1) {
+    var node = nodes[i];
+    var msg = node && node.message;
+    if (!msg || typeof msg !== 'object') { continue; }
+    var meta = msg.metadata && typeof msg.metadata === 'object' ? msg.metadata : {};
+    if (meta.is_visually_hidden_from_conversation) { continue; }
+    if (!msgModel && meta.model_slug) { msgModel = String(meta.model_slug); }
+    var author = msg.author && typeof msg.author === 'object' ? msg.author : {};
+    var text = acContentText(msg.content);
+    var attachments = [];
+    if (Object.prototype.toString.call(meta.attachments) === '[object Array]') {
+      for (var a = 0; a < meta.attachments.length; a += 1) {
+        var att = meta.attachments[a];
+        if (att && typeof att === 'object') {
+          var nm = att.name || att.file_name || att.title;
+          if (nm) { attachments.push(String(nm).slice(0, 200)); }
+        }
+      }
+    }
+    if (!text && !attachments.length) { continue; }
+    messages.push({ role: acRole(author.role), text: text, attachments: attachments, seconds: acEpoch(msg.create_time) });
+  }
+  var created = acEpoch(obj.create_time);
+  var updated = acEpoch(obj.update_time);
+  if (created === null) { for (i = 0; i < messages.length; i += 1) { if (messages[i].seconds) { created = messages[i].seconds; break; } } }
+  if (updated === null) { updated = created; }
+  var title = acCleanTitle(obj.title) || 'Untitled conversation';
+  var id = String(obj.conversation_id || obj.id || '');
+  if (!id) { id = 'chatgpt-' + String(Math.round(created || 0)) + '-' + messages.length; }
+  var project = '';
+  var rawProject = obj.project;
+  if (rawProject && typeof rawProject === 'object') { project = String(rawProject.name || ''); }
+  else if (typeof rawProject === 'string') { project = rawProject; }
+  if (!project) { project = String(obj.project_name || ''); }
+  if (!project && obj.gizmo_id) { project = 'GPT ' + String(obj.gizmo_id); }
+  project = acCleanTitle(project) || 'General';
+  return {
+    id: id, title: title, source: 'chatgpt', project: project,
+    model: String(obj.default_model_slug || obj.model || msgModel || ''),
+    created: created, updated: updated, month: created ? acIso(created).slice(0, 7) : '',
+    messages: messages
+  };
+}
+
+function acClaudeText(msg) {
+  if (typeof msg.text === 'string' && msg.text.replace(/\s/g, '')) { return acTrim(msg.text); }
+  var content = msg.content, chunks = [], i;
+  if (typeof content === 'string') { return acTrim(content); }
+  if (Object.prototype.toString.call(content) === '[object Array]') {
+    for (i = 0; i < content.length; i += 1) {
+      var block = content[i];
+      if (typeof block === 'string') { chunks.push(block); continue; }
+      if (!block || typeof block !== 'object') { continue; }
+      var type = String(block.type || '').toLowerCase();
+      if (type === 'thinking') { continue; }
+      if (type === 'tool_use') { chunks.push('[tool: ' + String(block.name || 'tool') + ']'); continue; }
+      if (type === 'tool_result') {
+        if (typeof block.content === 'string' && block.content.replace(/\s/g, '')) { chunks.push(acTrim(block.content)); }
+        continue;
+      }
+      if ((type === 'text' || type === '') && typeof block.text === 'string') { chunks.push(block.text); continue; }
+      if (typeof block.text === 'string') { chunks.push(block.text); }
+    }
+  }
+  return acTrim(chunks.join('\n\n'));
+}
+
+function acClaude(obj) {
+  var raw = Object.prototype.toString.call(obj.chat_messages) === '[object Array]' ? obj.chat_messages : [];
+  var messages = [], i, msgModel = '';
+  for (i = 0; i < raw.length; i += 1) {
+    var msg = raw[i];
+    if (!msg || typeof msg !== 'object') { continue; }
+    var sender = String(msg.sender || msg.role || '').toLowerCase();
+    var role = sender === 'human' ? 'user' : acRole(sender);
+    if (!msgModel && msg.model) { msgModel = String(msg.model); }
+    var text = acClaudeText(msg);
+    var attachments = [];
+    var keys = ['attachments', 'files'], j, k;
+    for (k = 0; k < keys.length; k += 1) {
+      var list = msg[keys[k]];
+      if (Object.prototype.toString.call(list) === '[object Array]') {
+        for (j = 0; j < list.length; j += 1) {
+          var item = list[j];
+          if (item && typeof item === 'object' && (item.file_name || item.name)) {
+            attachments.push(String(item.file_name || item.name).slice(0, 200));
+          }
+        }
+      }
+    }
+    if (!text && !attachments.length) { continue; }
+    messages.push({ role: role, text: text, attachments: attachments, seconds: acEpoch(msg.created_at || msg.create_time) });
+  }
+  var created = acEpoch(obj.created_at || obj.create_time);
+  var updated = acEpoch(obj.updated_at || obj.update_time);
+  if (created === null) { for (i = 0; i < messages.length; i += 1) { if (messages[i].seconds) { created = messages[i].seconds; break; } } }
+  if (updated === null) { updated = created; }
+  var title = acCleanTitle(obj.name || obj.title) || 'Untitled conversation';
+  var id = String(obj.uuid || obj.id || '');
+  if (!id) { id = 'claude-' + String(Math.round(created || 0)) + '-' + messages.length; }
+  var project = '';
+  if (obj.project && typeof obj.project === 'object') { project = String(obj.project.name || ''); }
+  else if (typeof obj.project === 'string') { project = obj.project; }
+  if (!project) { project = String(obj.project_name || ''); }
+  project = acCleanTitle(project) || 'General';
+  return {
+    id: id, title: title, source: 'claude', project: project,
+    model: String(obj.model || msgModel || ''),
+    created: created, updated: updated, month: created ? acIso(created).slice(0, 7) : '',
+    messages: messages
+  };
+}
+
+function acGeneric(obj) {
+  /* A simple {title, messages:[{role, content|text}]} JSON. */
+  var raw = Object.prototype.toString.call(obj.messages) === '[object Array]' ? obj.messages : [];
+  var messages = [], i, msgModel = '';
+  for (i = 0; i < raw.length; i += 1) {
+    var msg = raw[i];
+    if (!msg || typeof msg !== 'object') { continue; }
+    var author = msg.author && typeof msg.author === 'object' ? msg.author : {};
+    var role = acRole(msg.role || msg.sender || author.role || '');
+    if (!msgModel && msg.model) { msgModel = String(msg.model); }
+    var text = '';
+    if (typeof msg.content === 'string') { text = acTrim(msg.content); }
+    else if (typeof msg.content === 'object' && msg.content !== null) { text = acContentText(msg.content); }
+    else if (typeof msg.text === 'string') { text = acTrim(msg.text); }
+    if (!text) { continue; }
+    messages.push({ role: role, text: text, attachments: [], seconds: acEpoch(msg.create_time || msg.created_at || msg.created || msg.timestamp) });
+  }
+  var created = acEpoch(obj.create_time || obj.created_at || obj.created);
+  var updated = acEpoch(obj.update_time || obj.updated_at || obj.updated);
+  if (created === null) { for (i = 0; i < messages.length; i += 1) { if (messages[i].seconds) { created = messages[i].seconds; break; } } }
+  if (updated === null) { updated = created; }
+  var title = acCleanTitle(obj.title || obj.name) || 'Untitled conversation';
+  var id = String(obj.id || obj.uuid || '');
+  if (!id) { id = 'json-' + String(Math.round(created || 0)) + '-' + messages.length; }
+  var project = '';
+  if (obj.project && typeof obj.project === 'object') { project = String(obj.project.name || ''); }
+  else if (typeof obj.project === 'string') { project = obj.project; }
+  project = acCleanTitle(project) || 'General';
+  return {
+    id: id, title: title, source: 'json', project: project,
+    model: String(obj.model || msgModel || ''),
+    created: created, updated: updated, month: created ? acIso(created).slice(0, 7) : '',
+    messages: messages
+  };
+}
+
+function acDetect(item) {
+  if (!item || typeof item !== 'object') { return ''; }
+  if (item.mapping && typeof item.mapping === 'object') { return 'chatgpt'; }
+  if (Object.prototype.toString.call(item.chat_messages) === '[object Array]') { return 'claude'; }
+  if (Object.prototype.toString.call(item.messages) === '[object Array]') { return 'json'; }
+  return '';
+}
+
+function acCollect(data) {
+  var out = [], i;
+  if (Object.prototype.toString.call(data) === '[object Array]') {
+    for (i = 0; i < data.length; i += 1) { if (data[i] && typeof data[i] === 'object') { out.push(data[i]); } }
+    return out;
+  }
+  if (data && typeof data === 'object') {
+    if (acDetect(data)) { out.push(data); return out; }
+    var keys = ['conversations', 'items', 'chats', 'data'];
+    for (i = 0; i < keys.length; i += 1) {
+      var value = data[keys[i]];
+      if (Object.prototype.toString.call(value) === '[object Array]') {
+        for (var j = 0; j < value.length; j += 1) { if (value[j] && typeof value[j] === 'object') { out.push(value[j]); } }
+        return out;
+      }
+    }
+  }
+  return out;
+}
+
+function acSort(conversations) {
+  var copy = conversations.slice();
+  copy.sort(function (a, b) {
+    var x = (a.created === null || a.created === undefined) ? -1 : a.created;
+    var y = (b.created === null || b.created === undefined) ? -1 : b.created;
+    if (x === y) { return 0; }
+    return y - x;
+  });
+  return copy;
+}
+
+function acParse(data) {
+  var items = acCollect(data), conversations = [], warnings = [], i;
+  for (i = 0; i < items.length; i += 1) {
+    var kind = acDetect(items[i]);
+    if (!kind) { continue; }
+    try {
+      if (kind === 'chatgpt') { conversations.push(acChatgpt(items[i])); }
+      else if (kind === 'claude') { conversations.push(acClaude(items[i])); }
+      else { conversations.push(acGeneric(items[i])); }
+    } catch (error) {
+      warnings.push('skipped one conversation: ' + error.message);
+    }
+  }
+  return { conversations: acSort(conversations), warnings: warnings };
+}
+
+function acPlain(text) {
+  /* Pasted text that is not JSON: one searchable document. */
+  var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  var first = '', i;
+  for (i = 0; i < lines.length; i += 1) {
+    var line = acTrim(lines[i]);
+    if (line) { first = line.replace(/^#+\s*/, ''); break; }
+  }
+  return {
+    id: 'text', title: acCleanTitle(first).slice(0, 80) || 'Pasted text', source: 'text',
+    project: 'General', model: '', created: null, updated: null, month: '',
+    messages: [{ role: 'text', text: String(text == null ? '' : text), attachments: [], seconds: null }]
+  };
+}
+
+function acParseText(text) {
+  var raw = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  var trimmed = acTrim(raw);
+  if (!trimmed) { return { conversations: [], warnings: [], plain: false, bad: true }; }
+  var data;
+  try {
+    data = JSON.parse(raw);
+  } catch (error) {
+    return { conversations: [acPlain(trimmed)], warnings: [], plain: true, bad: false };
+  }
+  var res = acParse(data);
+  if (!res.conversations.length) {
+    return { conversations: [acPlain(trimmed)], warnings: res.warnings, plain: true, bad: true };
+  }
+  return { conversations: res.conversations, warnings: res.warnings, plain: false, bad: false };
+}
+
+function acChars(conv) {
+  var total = 0, i;
+  for (i = 0; i < conv.messages.length; i += 1) { total += String(conv.messages[i].text || '').length; }
+  return total;
+}
+
+function acStats(convs) {
+  var s = {
+    conversations: convs.length, messages: 0, chars: 0, attachments: 0,
+    providers: { chatgpt: 0, claude: 0, json: 0, text: 0 },
+    models: {}, modelList: [], oldest: null, newest: null
+  };
+  var i, j, c;
+  for (i = 0; i < convs.length; i += 1) {
+    c = convs[i];
+    s.messages += c.messages.length;
+    s.chars += acChars(c);
+    s.providers[c.source] = (s.providers[c.source] || 0) + 1;
+    if (c.model) { s.models[c.model] = (s.models[c.model] || 0) + 1; }
+    if (c.created !== null && c.created !== undefined) {
+      if (s.oldest === null || c.created < s.oldest) { s.oldest = c.created; }
+      if (s.newest === null || c.created > s.newest) { s.newest = c.created; }
+    }
+    for (j = 0; j < c.messages.length; j += 1) {
+      s.attachments += (c.messages[j].attachments || []).length;
+    }
+  }
+  var k;
+  for (k in s.models) { if (Object.prototype.hasOwnProperty.call(s.models, k)) { s.modelList.push(k); } }
+  s.modelList.sort(function (a, b) {
+    if (s.models[a] !== s.models[b]) { return s.models[b] - s.models[a]; }
+    return a < b ? -1 : (a > b ? 1 : 0);
+  });
+  return s;
+}
+
+function acTokens(query) {
+  /* Split on whitespace; "quoted phrase" or 「…」 stays one term; a leading - excludes. */
+  var raw = String(query == null ? '' : query), out = [], i = 0, n = raw.length;
+  while (i < n) {
+    while (i < n && /\s/.test(raw.charAt(i))) { i += 1; }
+    if (i >= n) { break; }
+    var neg = false;
+    if (raw.charAt(i) === '-' && i + 1 < n && !/\s/.test(raw.charAt(i + 1))) { neg = true; i += 1; }
+    var term = '';
+    var open = raw.charAt(i);
+    if (open === '"' || open === '“' || open === '「') {
+      var close = open === '"' ? '"' : (open === '“' ? '”' : '」');
+      i += 1;
+      while (i < n && raw.charAt(i) !== close) { term += raw.charAt(i); i += 1; }
+      if (i < n) { i += 1; }
+    } else {
+      while (i < n && !/\s/.test(raw.charAt(i))) { term += raw.charAt(i); i += 1; }
+    }
+    term = acTrim(term).toLowerCase();
+    if (term) { out.push({ term: term, neg: neg }); }
+  }
+  return out;
+}
+
+function acHaystack(conv) {
+  var parts = [conv.title || '', conv.project || '', conv.model || ''], i;
+  for (i = 0; i < conv.messages.length; i += 1) { parts.push(conv.messages[i].text || ''); }
+  return parts.join('\n').toLowerCase();
+}
+
+function acMatch(conv, tokens) {
+  var hay = acHaystack(conv), i;
+  for (i = 0; i < tokens.length; i += 1) {
+    var has = hay.indexOf(tokens[i].term) >= 0;
+    if (tokens[i].neg ? has : !has) { return false; }
+  }
+  return true;
+}
+
+function acCountHits(conv, tokens) {
+  var hay = acHaystack(conv), total = 0, i, pos, idx, term;
+  for (i = 0; i < tokens.length; i += 1) {
+    if (tokens[i].neg) { continue; }
+    term = tokens[i].term;
+    pos = 0;
+    while (term.length) {
+      idx = hay.indexOf(term, pos);
+      if (idx < 0) { break; }
+      total += 1;
+      pos = idx + term.length;
+    }
+  }
+  return total;
+}
+
+function acFilter(convs, query) {
+  var tokens = acTokens(query), out = [], i;
+  if (!tokens.length) { return convs.slice(); }
+  for (i = 0; i < convs.length; i += 1) {
+    if (acMatch(convs[i], tokens)) { out.push(convs[i]); }
+  }
+  return out;
+}
+
+function acSnippet(conv, query) {
+  /* First text around the first positive search term, for the list. */
+  var tokens = acTokens(query), i, j, term = '';
+  for (i = 0; i < tokens.length; i += 1) { if (!tokens[i].neg) { term = tokens[i].term; break; } }
+  if (!term) { return ''; }
+  for (j = 0; j < conv.messages.length; j += 1) {
+    var text = String(conv.messages[j].text || '');
+    var idx = text.toLowerCase().indexOf(term);
+    if (idx >= 0) {
+      var start = Math.max(0, idx - 30);
+      var end = Math.min(text.length, idx + term.length + 70);
+      var piece = text.slice(start, end).replace(/\s+/g, ' ');
+      return (start > 0 ? '…' : '') + piece + (end < text.length ? '…' : '');
+    }
+  }
+  var title = String(conv.title || '').toLowerCase();
+  if (title.indexOf(term) >= 0) { return conv.title; }
+  return '';
+}
+
+function acRoleLabel(role, lang) {
+  var en = { user: 'User', assistant: 'Assistant', system: 'System', tool: 'Tool', text: 'Text' };
+  var ja = { user: 'ユーザー', assistant: 'アシスタント', system: 'システム', tool: 'ツール', text: 'テキスト' };
+  var table = lang === 'ja' ? ja : en;
+  if (table[role]) { return table[role]; }
+  return role ? role.charAt(0).toUpperCase() + role.slice(1) : (lang === 'ja' ? 'メッセージ' : 'Message');
+}
+
+function acSourceLabel(source) {
+  if (source === 'chatgpt') { return 'ChatGPT'; }
+  if (source === 'claude') { return 'Claude'; }
+  if (source === 'text') { return 'Text'; }
+  return 'JSON';
+}
+
+function acMarkdown(conv, lang) {
+  var ja = lang === 'ja';
+  var parts = ['# ' + (conv.title || (ja ? '無題の会話' : 'Untitled conversation')), ''];
+  var meta = [acSourceLabel(conv.source)];
+  if (conv.model) { meta.push(conv.model); }
+  var when = acDateTime(conv.created);
+  if (when) { meta.push(when + ' UTC'); }
+  meta.push(conv.messages.length + (ja ? '件のメッセージ' : ' messages'));
+  meta.push(acFmt(acChars(conv)) + (ja ? '文字' : ' chars'));
+  parts.push('> ' + meta.join(' · '));
+  parts.push('');
+  for (var i = 0; i < conv.messages.length; i += 1) {
+    var msg = conv.messages[i];
+    var stamp = acDateTime(msg.seconds);
+    parts.push('## ' + acRoleLabel(msg.role, lang) + (stamp ? ' · ' + stamp + ' UTC' : ''));
+    parts.push('');
+    if (msg.attachments && msg.attachments.length) {
+      parts.push((ja ? '添付' : 'Attachments') + ': ' + msg.attachments.join(', '));
+      parts.push('');
+    }
+    if (msg.text) { parts.push(msg.text); parts.push(''); }
+  }
+  return parts.join('\n').replace(/\s+$/, '') + '\n';
+}
+
+function acInline(raw) {
+  /* Escape, then render `code`, **bold** and http(s) [links](url). */
+  var s = String(raw == null ? '' : raw);
+  var out = '', i = 0, n = s.length;
+  while (i < n) {
+    var ch = s.charAt(i);
+    if (ch === '`') {
+      var end = s.indexOf('`', i + 1);
+      if (end > i + 1) {
+        out += '<code>' + acEsc(s.slice(i + 1, end)) + '</code>';
+        i = end + 1;
+        continue;
+      }
+    }
+    if (ch === '*' && s.charAt(i + 1) === '*') {
+      var e2 = s.indexOf('**', i + 2);
+      if (e2 > i + 2) {
+        out += '<strong>' + acEsc(s.slice(i + 2, e2)) + '</strong>';
+        i = e2 + 2;
+        continue;
+      }
+    }
+    if (ch === '[') {
+      var close = s.indexOf(']', i + 1);
+      if (close > i + 1 && s.charAt(close + 1) === '(') {
+        var pend = s.indexOf(')', close + 2);
+        if (pend > close + 2) {
+          var label = s.slice(i + 1, close);
+          var url = acTrim(s.slice(close + 2, pend));
+          if (/^https?:\/\//i.test(url)) {
+            out += '<a href="' + acEsc(url) + '" target="_blank" rel="noopener noreferrer">' + acEsc(label) + '</a>';
+            i = pend + 1;
+            continue;
+          }
+        }
+      }
+    }
+    out += acEsc(ch);
+    i += 1;
+  }
+  return out;
+}
+
+function acRenderMarkdown(text) {
+  /* A small Markdown-ish renderer: fences, headings, lists, quotes, rules, paragraphs. */
+  var raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  var lines = raw.split('\n'), out = [], i = 0, n = lines.length;
+  var listType = '', para = [];
+
+  function flushPara() {
+    if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; }
+  }
+  function closeList() {
+    if (listType) { out.push(listType === 'ol' ? '</ol>' : '</ul>'); listType = ''; }
+  }
+
+  while (i < n) {
+    var line = lines[i];
+    var t = acTrim(line);
+    if (/^```/.test(t)) {
+      flushPara();
+      closeList();
+      var fenceLang = acTrim(t.slice(3));
+      var code = [];
+      i += 1;
+      while (i < n && !/^```/.test(acTrim(lines[i]))) { code.push(lines[i]); i += 1; }
+      if (i < n) { i += 1; }
+      out.push('<pre class="md-code"' + (fenceLang ? ' data-lang="' + acEsc(fenceLang) + '"' : '') + '><code>' + acEsc(code.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if (!t) {
+      flushPara();
+      closeList();
+      i += 1;
+      continue;
+    }
+    var hm = t.match(/^(#{1,6})\s+(.*)$/);
+    if (hm) {
+      flushPara();
+      closeList();
+      out.push('<div class="md-h md-h' + hm[1].length + '">' + acInline(hm[2]) + '</div>');
+      i += 1;
+      continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) {
+      flushPara();
+      closeList();
+      out.push('<hr>');
+      i += 1;
+      continue;
+    }
+    var ulm = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (ulm) {
+      flushPara();
+      if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; }
+      out.push('<li>' + acInline(ulm[1]) + '</li>');
+      i += 1;
+      continue;
+    }
+    var olm = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (olm) {
+      flushPara();
+      if (listType !== 'ol') { closeList(); out.push('<ol>'); listType = 'ol'; }
+      out.push('<li>' + acInline(olm[1]) + '</li>');
+      i += 1;
+      continue;
+    }
+    var bq = line.match(/^\s*>\s?(.*)$/);
+    if (bq) {
+      flushPara();
+      closeList();
+      out.push('<blockquote>' + acInline(bq[1]) + '</blockquote>');
+      i += 1;
+      continue;
+    }
+    para.push(acInline(line));
+    i += 1;
+  }
+  flushPara();
+  closeList();
+  return out.join('\n');
+}
+/*==CORE-END==*/
+var AC_SAMPLE = [
+  {
+    title: 'Obsidian移行の手順メモ',
+    conversation_id: 'sample-chatgpt-1',
+    default_model_slug: 'gpt-4o',
+    create_time: 1797674400,
+    update_time: 1797674540,
+    current_node: 'n4',
+    mapping: {
+      root: { id: 'root', parent: null, children: ['n1'], message: null },
+      n1: {
+        id: 'n1', parent: 'root', children: ['n2'],
+        message: {
+          author: { role: 'user' }, create_time: 1797674410, metadata: {},
+          content: { content_type: 'text', parts: ['ChatGPTの履歴をObsidianにまとめたい。conversations.json を Markdown にする手順を教えて'] }
+        }
+      },
+      n2: {
+        id: 'n2', parent: 'n1', children: ['n3'],
+        message: {
+          author: { role: 'assistant' }, create_time: 1797674450, metadata: { model_slug: 'gpt-4o' },
+          content: {
+            content_type: 'text',
+            parts: ['まずエクスポートした `conversations.json` をプロジェクト別・月別に分けます。\n\n```python\nimport json\ndata = json.load(open("conversations.json"))\n```\n\nコードブロックはそのまま残します。数式も $E = mc^2$ の形で残せます。']
+          }
+        }
+      },
+      n2x: {
+        id: 'n2x', parent: 'n1', children: [],
+        message: {
+          author: { role: 'assistant' }, create_time: 1797674460, metadata: { model_slug: 'gpt-4o' },
+          content: { content_type: 'text', parts: ['（使わなかった再生成の枝）'] }
+        }
+      },
+      n3: {
+        id: 'n3', parent: 'n2', children: ['n4'],
+        message: {
+          author: { role: 'user' }, create_time: 1797674500,
+          metadata: { attachments: [{ name: 'sample-export.pdf' }], model_slug: 'gpt-4o' },
+          content: { content_type: 'text', parts: ['お気に入りの会話だけ後で書き出せると助かる'] }
+        }
+      },
+      n4: {
+        id: 'n4', parent: 'n3', children: [],
+        message: {
+          author: { role: 'assistant' }, create_time: 1797674540, metadata: { model_slug: 'gpt-4o' },
+          content: { content_type: 'text', parts: ['会話に★を付けておけば、「お気に入りのみ」で絞り込んで、選んだ会話だけを Markdown として一括書き出しできます。'] }
+        }
+      }
+    }
+  },
+  {
+    title: '週次レビューの質問テンプレート',
+    conversation_id: 'sample-chatgpt-2',
+    default_model_slug: 'gpt-4o-mini',
+    create_time: 1797321600,
+    update_time: 1797321660,
+    current_node: 'w2',
+    mapping: {
+      root: { id: 'root', parent: null, children: ['w1'], message: null },
+      w1: {
+        id: 'w1', parent: 'root', children: ['w2'],
+        message: {
+          author: { role: 'user' }, create_time: 1797321630, metadata: {},
+          content: { content_type: 'text', parts: ['週次レビューで聞くべき質問を5つ挙げて'] }
+        }
+      },
+      w2: {
+        id: 'w2', parent: 'w1', children: [],
+        message: {
+          author: { role: 'assistant' }, create_time: 1797321660, metadata: { model_slug: 'gpt-4o-mini' },
+          content: { content_type: 'text', parts: ['1. 今週いちばん時間を使ったことは？\n2. 先週と比べて前進した点は？\n3. 止まっているタスクの理由は？\n4. 来週やめることを1つ選ぶなら？\n5. 誰かに頼めば早くなることは？'] }
+        }
+      }
+    }
+  },
+  {
+    uuid: 'sample-claude-1',
+    name: 'API design questions',
+    model: 'claude-sonnet-4-5',
+    created_at: '2026-12-18T08:30:00Z',
+    updated_at: '2026-12-18T08:34:00Z',
+    chat_messages: [
+      {
+        sender: 'human', created_at: '2026-12-18T08:30:05Z',
+        text: 'REST と GraphQL、社内ツールならどっちが向いてる？'
+      },
+      {
+        sender: 'assistant', created_at: '2026-12-18T08:31:00Z',
+        content: [
+          { type: 'thinking', thinking: '(内部の考え)' },
+          { type: 'text', text: '社内ツールなら、画面ごとに必要なデータが決まっていることが多いので REST から始めるのがおすすめです。\n\n- キャッシュしやすい\n- デバッグしやすい\n- GraphQL は項目の追加が多い画面で効きます' }
+        ]
+      },
+      {
+        sender: 'human', created_at: '2026-12-18T08:32:00Z',
+        text: 'ありがとう。検索用のエンドポイントは分けた方がいい？'
+      },
+      {
+        sender: 'assistant', created_at: '2026-12-18T08:33:00Z',
+        content: [
+          { type: 'text', text: 'はい。一覧 `GET /items` と検索 `GET /items?q=...` を分けると、あとで全文検索エンジンに差し替えやすくなります。' }
+        ]
+      }
+    ]
+  }
+];
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var pasteEl = document.getElementById('paste');
+  var sampleEl = document.getElementById('sample');
+  var clearEl = document.getElementById('clear');
+  var queryEl = document.getElementById('query');
+  var statsEl = document.getElementById('stats');
+  var srcEl = document.getElementById('srcinfo');
+  var listcountEl = document.getElementById('listcount');
+  var convtableEl = document.getElementById('convtable');
+  var previewTitleEl = document.getElementById('previewtitle');
+  var previewMetaEl = document.getElementById('previewmeta');
+  var copyEl = document.getElementById('copyMd');
+  var threadEl = document.getElementById('thread');
+  var statusEl = document.getElementById('status');
+
+  var state = {
+    mode: 'sample', convs: acParse(AC_SAMPLE).conversations, selected: null,
+    shown: [], files: 0, badFiles: 0, warnings: 0, sourceLabel: ''
+  };
+  state.selected = state.convs[0] || null;
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function tile(value, label, cls) {
+    return '<div' + (cls ? ' class="' + cls + '"' : '') + '><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function currentConvs() {
+    var pasted = pasteEl.value || '';
+    if (acTrim(pasted)) {
+      if (state.pasteText !== pasted || !state.pasteRes) {
+        state.pasteText = pasted;
+        state.pasteRes = acParseText(pasted);
+        state.pasteConvs = state.pasteRes.plain && state.pasteRes.bad ? [] : state.pasteRes.conversations;
+      }
+      return state.pasteConvs;
+    }
+    state.pasteText = '';
+    state.pasteRes = null;
+    state.pasteConvs = null;
+    return state.convs;
+  }
+
+  function renderStats(s) {
+    statsEl.innerHTML =
+      tile(acFmt(s.conversations), jp('会話', 'conversations')) +
+      tile(acFmt(s.messages), jp('メッセージ', 'messages')) +
+      tile(acFmt(s.chars), jp('文字数', 'characters')) +
+      tile(acFmt(s.modelList.length), jp('モデル', 'models')) +
+      tile(acFmt(s.providers.chatgpt || 0), 'ChatGPT') +
+      tile(acFmt(s.providers.claude || 0), 'Claude') +
+      tile(s.oldest ? acDate(s.oldest) : '—', jp('最古の会話', 'earliest chat')) +
+      tile(s.newest ? acDate(s.newest) : '—', jp('最新の会話', 'latest chat'));
+  }
+
+  function renderSource(convs, s) {
+    var out = '';
+    if (acTrim(pasteEl.value || '')) {
+      if (state.pasteRes && state.pasteRes.plain && !state.pasteRes.bad) {
+        out = jp('貼り付けたテキスト（Markdown風プレビュー1件）を表示しています。',
+                 'Showing the pasted text as one document (Markdown-style preview).');
+      } else if (state.pasteRes && state.pasteRes.bad) {
+        out = jp('貼り付けた内容はJSONとしても会話としても読み取れませんでした。',
+                 'The pasted content could not be read as JSON or as text.');
+      } else {
+        out = jp('貼り付けたテキストから' + s.conversations + '会話を見つけました。',
+                 'Found ' + s.conversations + ' conversations in the pasted text.');
+      }
+    } else if (!convs.length) {
+      out = jp('会話が読み込まれていません。上の入力欄から conversations.json を選ぶか、JSONを貼り付けてください。',
+               'No conversations loaded. Pick a conversations.json above or paste JSON.');
+    } else if (state.mode === 'sample') {
+      out = jp('サンプル：ChatGPTとClaudeのエクスポートを模した' + s.conversations + '会話（' + s.messages + 'メッセージ）を表示しています。',
+               'Sample: ' + s.conversations + ' conversations (' + s.messages + ' messages) shaped like ChatGPT and Claude exports.');
+    } else {
+      out = jp('読み込んだ' + state.files + 'ファイルから' + s.conversations + '会話を見つけました。',
+               'Found ' + s.conversations + ' conversations in ' + state.files + ' loaded file(s).');
+      if (state.badFiles) {
+        out += jp('（' + state.badFiles + 'ファイルは会話を読み取れませんでした）',
+                  ' (' + state.badFiles + ' file(s) had no readable conversations)');
+      }
+      if (state.warnings) {
+        out += jp('（' + state.warnings + '件はスキップ）', ' (' + state.warnings + ' skipped)');
+      }
+    }
+    srcEl.innerHTML = out;
+  }
+
+  function renderList(shown, total) {
+    var query = queryEl.value || '';
+    listcountEl.innerHTML = jp(acFmt(shown.length) + '件を表示（全' + acFmt(total) + '件）',
+                               'showing ' + acFmt(shown.length) + ' of ' + acFmt(total));
+
+    var html = '<thead><tr>' +
+      '<th>' + jp('タイトル', 'title') + '</th>' +
+      '<th>' + jp('日時 (UTC)', 'date (UTC)') + '</th>' +
+      '<th>' + jp('モデル', 'model') + '</th>' +
+      '<th>' + jp('メッセージ', 'messages') + '</th>' +
+      '<th>' + jp('文字数', 'characters') + '</th>' +
+      '</tr></thead><tbody>';
+
+    if (!shown.length) {
+      var msg = total === 0
+        ? jp('会話が読み込まれていません。conversations.json を選ぶか、JSONを貼り付けてください。',
+             'No conversations loaded. Pick a conversations.json or paste JSON.')
+        : jp('このキーワードに一致する会話はありません。', 'No conversation matches this keyword.');
+      html += '<tr><td colspan="5" class="empty">' + msg + '</td></tr>';
+    }
+
+    for (var i = 0; i < shown.length; i++) {
+      var c = shown[i];
+      var sel = c === state.selected;
+      var snip = acTrim(query) ? acSnippet(c, query) : '';
+      html += '<tr class="convrow' + (sel ? ' sel' : '') + '" data-idx="' + i + '" tabindex="0" aria-selected="' + (sel ? 'true' : 'false') + '">' +
+        '<td class="ctitle"><span class="srctag ' + esc(c.source) + '">' + esc(acSourceLabel(c.source)) + '</span> ' +
+        '<b>' + esc(c.title) + '</b>' +
+        (snip ? '<span class="snip">' + esc(snip) + '</span>' : '') + '</td>' +
+        '<td class="cdate">' + (acDateTime(c.created) || '—') + '</td>' +
+        '<td class="cmodel">' + (c.model ? esc(c.model) : '—') + '</td>' +
+        '<td class="cnum">' + acFmt(c.messages.length) + '</td>' +
+        '<td class="cnum">' + acFmt(acChars(c)) + '</td>' +
+        '</tr>';
+    }
+    html += '</tbody>';
+    convtableEl.innerHTML = html;
+  }
+
+  function renderPreview() {
+    var conv = state.selected;
+    var l = lang();
+    if (!conv) {
+      previewTitleEl.innerHTML = jp('会話を選ぶと、ここにプレビューが表示されます。', 'Pick a conversation to preview it here.');
+      previewMetaEl.textContent = '';
+      threadEl.innerHTML = '';
+      copyEl.disabled = true;
+      return;
+    }
+    copyEl.disabled = false;
+    previewTitleEl.textContent = conv.title;
+    var meta = [acSourceLabel(conv.source)];
+    if (conv.model) { meta.push(conv.model); }
+    if (conv.created) { meta.push(acDateTime(conv.created) + ' UTC'); }
+    meta.push(acFmt(conv.messages.length) + (l === 'ja' ? '件のメッセージ' : ' messages'));
+    meta.push(acFmt(acChars(conv)) + (l === 'ja' ? '文字' : ' chars'));
+    previewMetaEl.textContent = meta.join(' · ');
+
+    var html = [];
+    for (var i = 0; i < conv.messages.length; i++) {
+      var m = conv.messages[i];
+      var stamp = acDateTime(m.seconds);
+      var body = acRenderMarkdown(m.text || '');
+      if (m.attachments && m.attachments.length) {
+        body += '<div class="attach">' + esc((l === 'ja' ? '添付' : 'Attachments') + ': ' + m.attachments.join(', ')) + '</div>';
+      }
+      if (!body) { body = '<p class="muted">—</p>'; }
+      html.push('<div class="msg role-' + esc(m.role) + '">' +
+        '<div class="who">' + esc(acRoleLabel(m.role, l)) +
+        (stamp ? ' <span class="when">' + esc(stamp) + ' UTC</span>' : '') + '</div>' +
+        '<div class="mdbody">' + body + '</div></div>');
+    }
+    threadEl.innerHTML = html.join('');
+  }
+
+  function render() {
+    var convs = currentConvs();
+    var s = acStats(convs);
+    renderStats(s);
+    renderSource(convs, s);
+    var shown = acFilter(convs, queryEl.value || '');
+    state.shown = shown;
+    if (state.selected && shown.indexOf(state.selected) < 0) { state.selected = null; }
+    if (!state.selected && shown.length) { state.selected = shown[0]; }
+    renderList(shown, convs.length);
+    renderPreview();
+    if (s.conversations === 0) {
+      statusEl.innerHTML = jp('ここに会話はまだありません。', 'There are no conversations here yet.');
+    } else {
+      statusEl.innerHTML = jp(
+        s.conversations + '会話・' + s.messages + 'メッセージ・' + acFmt(s.chars) + '文字。すべてこのタブの中だけで処理しています。',
+        s.conversations + ' conversations · ' + s.messages + ' messages · ' + acFmt(s.chars) + ' chars, all processed inside this tab.'
+      );
+    }
+  }
+
+  function selectRow(tr) {
+    if (!tr) { return; }
+    var idx = Number(tr.getAttribute('data-idx'));
+    var conv = state.shown[idx];
+    if (!conv) { return; }
+    state.selected = conv;
+    renderList(state.shown, currentConvs().length);
+    renderPreview();
+  }
+
+  convtableEl.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== convtableEl) {
+      if (el.getAttribute && el.getAttribute('data-idx') !== null) { selectRow(el); return; }
+      el = el.parentNode;
+    }
+  });
+  convtableEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') { return; }
+    var el = e.target;
+    while (el && el !== convtableEl) {
+      if (el.getAttribute && el.getAttribute('data-idx') !== null) { e.preventDefault(); selectRow(el); return; }
+      el = el.parentNode;
+    }
+  });
+
+  function handleFileList(fileList) {
+    var arr = [];
+    for (var i = 0; i < fileList.length; i++) arr.push(fileList[i]);
+    if (!arr.length) return;
+    pasteEl.value = '';
+    state.mode = 'files';
+    var pending = arr.length, texts = new Array(arr.length);
+    function finish() {
+      var all = [], bad = 0, warnings = 0, good = 0;
+      for (var j = 0; j < arr.length; j++) {
+        var res = acParseText(texts[j] == null ? '' : texts[j]);
+        var isJson = /\.json$/i.test(arr[j].name || '');
+        if (!res.conversations.length || (res.plain && (res.bad || isJson))) { bad++; continue; }
+        good++;
+        warnings += res.warnings.length;
+        for (var m = 0; m < res.conversations.length; m++) all.push(res.conversations[m]);
+      }
+      state.convs = acSort(all);
+      state.selected = state.convs[0] || null;
+      state.files = good;
+      state.badFiles = bad;
+      state.warnings = warnings;
+      queryEl.value = '';
+      render();
+    }
+    for (var k = 0; k < arr.length; k++) {
+      (function (idx) {
+        var reader = new FileReader();
+        reader.onload = function () { texts[idx] = String(reader.result); pending--; if (pending === 0) finish(); };
+        reader.onerror = function () { texts[idx] = null; pending--; if (pending === 0) finish(); };
+        reader.readAsText(arr[idx], 'utf-8');
+      })(k);
+    }
+  }
+
+  fileEl.addEventListener('change', function () { handleFileList(fileEl.files); });
+  dropEl.addEventListener('dragover', function (e) { e.preventDefault(); dropEl.classList.add('over'); });
+  dropEl.addEventListener('dragleave', function () { dropEl.classList.remove('over'); });
+  dropEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropEl.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFileList(e.dataTransfer.files);
+  });
+
+  pasteEl.addEventListener('input', function () {
+    state.selected = null;
+    render();
+  });
+  queryEl.addEventListener('input', function () {
+    var convs = currentConvs();
+    var shown = acFilter(convs, queryEl.value || '');
+    state.shown = shown;
+    if (state.selected && shown.indexOf(state.selected) < 0) { state.selected = null; }
+    if (!state.selected && shown.length) { state.selected = shown[0]; }
+    renderList(shown, convs.length);
+    renderPreview();
+  });
+
+  sampleEl.addEventListener('click', function () {
+    state.mode = 'sample';
+    state.convs = acParse(AC_SAMPLE).conversations;
+    state.selected = state.convs[0] || null;
+    state.files = 0; state.badFiles = 0; state.warnings = 0;
+    pasteEl.value = '';
+    fileEl.value = '';
+    queryEl.value = '';
+    render();
+  });
+
+  clearEl.addEventListener('click', function () {
+    state.mode = 'files';
+    state.convs = [];
+    state.selected = null;
+    state.files = 0; state.badFiles = 0; state.warnings = 0;
+    pasteEl.value = '';
+    fileEl.value = '';
+    queryEl.value = '';
+    render();
+  });
+
+  copyEl.addEventListener('click', function () {
+    var conv = state.selected;
+    if (!conv) return;
+    var text = acMarkdown(conv, lang());
+    copyText(text, function () {
+      statusEl.innerHTML = jp(
+        'Markdownをコピーしました（' + acFmt(text.length) + '文字）。',
+        'Copied Markdown (' + acFmt(text.length) + ' characters).'
+      );
+    });
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var b = 0; b < langButtons.length; b++) {
+    langButtons[b].addEventListener('click', function () { render(); });
+  }
+
+  queryEl.value = '';
+  render();
+})();
+</script>
+</body>
+</html>
