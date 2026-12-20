@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notionエクスポート リンク切れ・画像パス診断ツール（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="Notionの「Markdown &amp; CSV」エクスポート（または .md テキスト）を開くと、相対リンク切れ・URLエンコード崩れ（%20・日本語・32桁ID付きのパス）・見つからない画像や添付ファイル・どこからもリンクされていない孤立ページ候補・見出し構造の崩れを、ブラウザの中だけで一括診断します。結果は一覧表示のほか、CSVとテキストレポートで保存できます。入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/notion-md-checker/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Notionエクスポート リンク切れ・画像パス診断ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="Notionエクスポート リンク切れ・画像パス診断ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="Notionの「Markdown &amp; CSV」エクスポート（または .md テキスト）を開くと、相対リンク切れ・URLエンコード崩れ（%20・日本語・32桁ID付きのパス）・見つからない画像や添付ファイル・どこからもリンクされていない孤立ページ候補・見出し構造の崩れを、ブラウザの中だけで一括診断します。結果は一覧表示のほか、CSVとテキストレポートで保存できます。入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/notion-md-checker/og.png">
+<meta name="twitter:image:alt" content="Notionエクスポート リンク切れ・画像パス診断ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Notionエクスポート リンク切れ・画像パス診断ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="Notionの「Markdown &amp; CSV」エクスポート（または .md テキスト）を開くと、相対リンク切れ・URLエンコード崩れ（%20・日本語・32桁ID付きのパス）・見つからない画像や添付ファイル・どこからもリンクされていない孤立ページ候補・見出し構造の崩れを、ブラウザの中だけで一括診断します。結果は一覧表示のほか、CSVとテキストレポートで保存できます。入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/notion-md-checker/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/notion-md-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .tablewrap { max-width: 100%; }
+  .tablewrap table { border-collapse: collapse; width: 100%; min-width: 960px; table-layout: fixed; font-size: 12.5px; }
+  .tablewrap th, .tablewrap td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; white-space: normal; }
+  .tablewrap th { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .tablewrap th:nth-child(1), .tablewrap td:nth-child(1) { width: 68px; }
+  .tablewrap th:nth-child(2), .tablewrap td:nth-child(2) { width: 112px; }
+  .tablewrap th:nth-child(3), .tablewrap td:nth-child(3) { width: 200px; }
+  .tablewrap th:nth-child(4), .tablewrap td:nth-child(4) { width: 40px; text-align: right; }
+  .tablewrap th:nth-child(5), .tablewrap td:nth-child(5) { width: 220px; }
+  .tablewrap td { overflow-wrap: anywhere; word-break: break-word; }
+  .tablewrap td.line { text-align: right; font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+  .tablewrap td.type { font-size: 12px; }
+  .tablewrap td.page { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .tablewrap td.target { font-family: var(--mono); font-size: 11px; }
+  .tablewrap td.msg { font-size: 12.5px; line-height: 1.55; }
+  .tablewrap td.empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+  #filter { width: auto; min-width: 210px; }
+  .tablewrap tr.lv-error td:first-child { box-shadow: inset 3px 0 0 #b42318; }
+  .tablewrap tr.lv-warn td:first-child { box-shadow: inset 3px 0 0 #b45309; }
+  .tablewrap tr.lv-info td:first-child { box-shadow: inset 3px 0 0 #1c4e80; }
+  .lvpill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .lvpill.error { background: #fdecea; color: #8a1c12; border: 1px solid #f3c2bb; }
+  .lvpill.warn { background: #fff4e5; color: #8a4b08; border: 1px solid #f0d2a8; }
+  .lvpill.info { background: #eef4fb; color: #1c4e80; border: 1px solid #c9dcf0; }
+  .drop { border: 1.5px dashed #c3c8d6; border-radius: 14px; padding: 18px 16px; text-align: center; background: #fbfcfe; }
+  .drop.over { border-color: #0f766e; background: #eff9f7; }
+  .drop input[type=file] { max-width: 100%; }
+  .drop-note { font-size: 13.5px; font-weight: 700; margin: 6px 0 0; }
+  .drop-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 700; }
+  #rawtext { font-family: var(--mono); font-size: 12.5px; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div.bad b { color: #b42318; }
+  .kv div.caution b { color: #b45309; }
+  .kv div { min-width: 0; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/notion-md-checker/#webapp",
+   "name": "Notionエクスポート リンク切れ・画像パス診断ツール",
+   "alternateName": "Notion Export Link & Image Checker",
+   "url": "https://linkguard-tools.github.io/tools/notion-md-checker/",
+   "description": "Notionの「Markdown & CSV」エクスポート（または .md テキスト）を開いて、相対リンク切れ・URLエンコード崩れ・32桁ID付きのパス候補・見つからない画像や添付ファイル・孤立ページ候補・見出し構造の崩れを、ブラウザの中だけで一括診断する無料のブラウザツール。結果は一覧・CSV・テキストレポートで確認できる。入力はどこにも送信されません。",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/notion-md-checker/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Notionエクスポート リンク切れ・画像パス診断ツール",
+     "item": "https://linkguard-tools.github.io/tools/notion-md-checker/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="Notion Export Link &amp; Image Checker (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">Notionのエクスポート、<br><span class="thin">リンク切れと画像を一括点検。</span></span>
+        <span class="en">A Notion export,<br><span class="thin">checked for broken links and missing images.</span></span></h1>
+    <p class="lead"><span class="ja">Notionの「Markdown &amp; CSV」エクスポートに出てくるのは、<code>プロジェクト計画 1f0c…32桁….md</code> のようなファイル名、<code>%20</code> だらけの相対パス、ときどき欠ける画像、そして切れたリンクです。このページに .md ファイル（またはフォルダごと）をドロップするかMarkdownを貼り付けると、このタブの中だけで、リンク切れ・URLエンコード崩れ・32桁ID付きのパス候補・見つからない画像や添付・孤立ページ候補・見出し構造の崩れを一括で診断します。見つけた問題は一覧で確認して、CSVまたはテキストのレポートとして保存できます。ファイルはどこにも送信しません。</span>
+        <span class="en">A Notion &ldquo;Markdown &amp; CSV&rdquo; export hands you files named like <code>Project plan 1f0c…32-hex….md</code>, relative paths full of <code>%20</code>, images that sometimes never arrive, and links that quietly break. Drop the .md files (or a whole folder) on this page, or paste Markdown, and — inside this tab only — it checks for broken links, percent-encoding problems, 32-hex-ID path candidates, missing images and attachments, orphan pages and heading structure. Review the findings in the list, then save them as a CSV or text report. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. Notionのエクスポート（Markdown）を読み込む</span><span class="en">1. Load a Notion export (Markdown)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="file"><span class="ja">.md ファイル（複数選択できます）</span><span class="en">.md files (you can pick several)</span></label>
+          <div id="drop" class="drop">
+            <input type="file" id="file" multiple accept=".md,.markdown,.txt,.csv,text/markdown,text/plain,text/csv">
+            <p class="drop-note"><span class="ja">ここにドラッグ＆ドロップ、またはファイルを選ぶ</span><span class="en">Drop it here, or choose files</span></p>
+            <p class="drop-sub"><span class="ja">ファイルはこのタブの中だけで読みます（アップロードなし）</span><span class="en">Read inside this tab only — nothing is uploaded</span></p>
+          </div>
+          <label class="lbl" for="folder" style="margin-top:10px"><span class="ja">エクスポートしたフォルダごと読み込む</span><span class="en">Or load the whole exported folder</span></label>
+          <input type="file" id="folder" webkitdirectory multiple>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルのエクスポートに戻す</span><span class="en">Reset the sample</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+          <label class="lbl" for="rawtext" style="margin-top:12px"><span class="ja">または、.md のテキストを貼り付け</span><span class="en">Or paste Markdown text</span></label>
+          <textarea id="rawtext" spellcheck="false" placeholder="[Roadmap](Roadmap%20fedcba9876543210fedcba9876543210.md)" style="min-height:120px"></textarea>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">この診断でわかること</span><span class="en">What this check finds</span></p>
+          <ul class="checklist">
+            <li><span class="ja">相対リンク切れと、<code>%20</code>・日本語のURLエンコード崩れ</span><span class="en">Broken relative links and percent-encoding problems (<code>%20</code>, Japanese names)</span></li>
+            <li><span class="ja">32桁ID付きファイル名との一致候補（「Meeting Notes 1111….md」など）</span><span class="en">Likely targets among 32-hex-ID file names (&ldquo;Meeting Notes 1111….md&rdquo;)</span></li>
+            <li><span class="ja">参照されているのに見当たらない画像・添付ファイル</span><span class="en">Images and attachments that are referenced but not found</span></li>
+            <li><span class="ja">どのページからもリンクされていない孤立ページ候補</span><span class="en">Orphan page candidates that no other page links to</span></li>
+            <li><span class="ja">見出し1の欠落・複数、見出しレベルの飛び</span><span class="en">Missing or repeated level-1 headings, skipped heading levels</span></li>
+            <li><span class="ja">NotionのURL（notion.so）と、同じIDのページが手元にあるか</span><span class="en">Notion URLs (notion.so) and whether a page with the same ID is in the export</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 診断結果</span><span class="en">2. Results</span></p>
+      <div class="kv" id="stats"></div>
+      <p class="hint" id="srcinfo"></p>
+      <div class="row" style="margin-top:14px">
+        <label class="lbl" for="filter" style="margin:0"><span class="ja">表示する種類</span><span class="en">Show</span></label>
+        <select id="filter">
+          <option value="all">すべて / All</option>
+          <option value="error">エラー / Errors</option>
+          <option value="warn">警告 / Warnings</option>
+          <option value="info">情報 / Info</option>
+          <option value="broken-link">リンク切れ / Broken links</option>
+          <option value="missing-image">画像・添付の欠落 / Missing images</option>
+          <option value="encoding">エンコードの疑い / Encoding</option>
+          <option value="orphan">孤立ページ / Orphan pages</option>
+          <option value="heading">見出し構造 / Heading issues</option>
+          <option value="notion-url">Notion URL</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="downloadCsv" disabled><span class="ja">CSVレポートをダウンロード</span><span class="en">Download CSV report</span></button>
+        <button type="button" class="btn btn-ghost" id="downloadTxt" disabled><span class="ja">テキストレポート</span><span class="en">Text report</span></button>
+        <button type="button" class="btn btn-ghost" id="copy" disabled><span class="ja">レポートをコピー</span><span class="en">Copy report</span></button>
+      </div>
+      <div class="find" style="margin-top:16px">
+        <div class="find-head"><b><span class="ja">見つけた問題</span><span class="en">Findings</span></b><span id="findcount"></span></div>
+        <div class="tablewrap"><table id="findtable"></table></div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#fdf6f3;border:1px solid #e8c9bd;border-left:4px solid #b5432f;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f2f20}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#b5432f;color:#fff8f4}.pkup-solid:hover{background:#8f2f20}.pkup-line{border:1px solid #d8b5a7;color:#8f2f20;background:#fffdf9}.pkup-line:hover{border-color:#b5432f}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#8f2f20;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid edition · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">見つけた問題を、一括で修復して綺麗なMarkdownへ</span><span class="en">Fix what you found — clean Markdown in one go</span></p>
+  <p class="pkup-desc"><span class="ja"><b>Notion Export Rescue（v0.2.0）</b> は、Notionの「Markdown &amp; CSV」エクスポートを読み込み、32桁のIDを外した読めるファイル名に直し、<code>%20</code> の相対パス・切れた内部リンク・欠損した添付をレポートにまとめて、添付を <code>assets/</code> に集め、データベースCSVをYAML frontmatter付きの表ページにした、Obsidian向けの綺麗なMarkdown保管庫へ一括変換します。<b>Notion Relink Pro</b> は、データベースの全行に短く安定したIDを付け、同じタイトルのページで壊れがちなリレーション列とリンクをIDで組み直して、Obsidian・Anytype・正規化CSV・監査ログに書き出します。</span><span class="en"><b>Notion Export Rescue (v0.2.0)</b> reads a Notion &ldquo;Markdown &amp; CSV&rdquo; export, drops the 32-hex IDs from file names, repairs <code>%20</code> relative paths and broken internal links, reports missing attachments, collects attachments into <code>assets/</code> and turns database CSVs into table pages with YAML frontmatter — a clean Markdown vault for Obsidian, converted in one go. <b>Notion Relink Pro</b> gives every database row a short, stable ID and rebuilds relation columns and links on that ID so same-title pages stop breaking, then writes an Obsidian vault, Anytype files, normalised CSVs and an audit log.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue — BOOTH ¥980（期間限定）</span><span class="en">Notion Export Rescue — BOOTH ¥980 (limited-time)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/notion-export-rescue?option=a7Cr9IwWy69yXUmeu24pYw%3D%3D&amp;code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9324245?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-relink-pro" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Relink Pro（BOOTH ¥2,980）</span><span class="en">Notion Relink Pro (BOOTH ¥2,980)</span></a> <a href="https://linkguard.gumroad.com/l/notion-relink-pro?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-relink-pro" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Relink Pro（Gumroad $24 → $18）</span><span class="en">Notion Relink Pro (Gumroad $24 → $18)</span></a> <a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（¥4,980）</span><span class="en">All 25 tools bundle v1.3.0 (¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $29.25）</span><span class="en">All 25 bundle (Gumroad $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼った文字はこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the text you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">診断は、Markdownのリンク <code>[text](target)</code> と画像 <code>![alt](src)</code>、ATX見出し（<code>#</code>）を、コードブロックとインラインコードの中を除いて読む方式です。リンクはページのファイルからの相対パスとして解決し、<code>%XX</code> のデコード、32桁IDの一致、大文字小文字の違い、ID付きファイル名の候補まで調べます。HTML形式のエクスポートや、Markdownに書かれていないNotionのリレーション列は対象外です。孤立ページの判定は2ページ以上を読み込んだときだけ行います。結果は目安なので、修復後のファイルは必ず元のエクスポートと照らし合わせて確認してください。ファイルはUTF-8として読み込みます。エクスポートはNotionで「Markdown &amp; CSV」を選んでください。</span><span class="en">This check reads Markdown links <code>[text](target)</code> and images <code>![alt](src)</code> plus ATX headings (<code>#</code>), skipping fenced code blocks and inline code. Links resolve as relative paths from the page's file, and it tries percent-decoding, 32-hex-ID matching, letter-case differences and ID-suffixed file names. HTML exports and Notion relation columns that are not written into the Markdown are out of scope. Orphan pages are only checked when two or more pages are loaded. Treat the results as a guide and check any repaired file against your original export. Files are read as UTF-8. In Notion, choose &ldquo;Markdown &amp; CSV&rdquo; for the export.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%80%8CMarkdown%20%26%20CSV%E3%80%8D%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%81%AE.md%E3%82%92%E3%83%89%E3%83%AD%E3%83%83%E3%83%97%E3%81%99%E3%82%8B%E3%81%A8%E3%80%81%E7%9B%B8%E5%AF%BE%E3%83%AA%E3%83%B3%E3%82%AF%E5%88%87%E3%82%8C%E3%83%BB%2520%E3%81%AE%E3%82%A8%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%E5%B4%A9%E3%82%8C%E3%83%BB32%E6%A1%81ID%E4%BB%98%E3%81%8D%E3%83%91%E3%82%B9%E3%81%AE%E5%80%99%E8%A3%9C%E3%83%BB%E8%A6%8B%E3%81%A4%E3%81%8B%E3%82%89%E3%81%AA%E3%81%84%E7%94%BB%E5%83%8F%E3%82%84%E6%B7%BB%E4%BB%98%E3%83%BB%E5%AD%A4%E7%AB%8B%E3%83%9A%E3%83%BC%E3%82%B8%E5%80%99%E8%A3%9C%E3%83%BB%E8%A6%8B%E5%87%BA%E3%81%97%E6%A7%8B%E9%80%A0%E3%82%92%E4%B8%80%E6%8B%AC%E8%A8%BA%E6%96%AD%E3%80%82CSV%E3%83%BB%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%AE%E3%83%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%81%A7%E4%BF%9D%E5%AD%98%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-md-checker%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Drop%20a%20Notion%20Markdown%20%26%20CSV%20export%3A%20check%20broken%20relative%20links%2C%20%2520%20encoding%20problems%2C%2032-hex-ID%20path%20candidates%2C%20missing%20images%20and%20attachments%2C%20orphan%20pages%20and%20heading%20structure.%20CSV%20and%20text%20reports.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-md-checker%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルはこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file you pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">リンク切れを直して、綺麗なMarkdownの保管庫へ。</span><span class="en">Fix the broken links and land in a clean Markdown vault.</span></h2>
+    <p>
+      <span class="ja"><b>Notion Export Rescue v0.2.0（期間限定 ¥980 / $9・コード POCKET25 で $6.75／通常 ¥4,480 / $29）</b>は、Notionの「Markdown &amp; CSV」エクスポートを、読めるファイル名・直ったリンク・<code>assets/</code> にまとめた添付・YAML frontmatter付きのデータベース表ページを備えたObsidian向けMarkdown保管庫へ一括変換します。データベースのリレーションとリンクをIDで組み直すなら <b>Notion Relink Pro</b>（¥2,980 / $24・POCKET25で$18）。25商品をまとめて受け取るなら <b>全25商品ぜんぶ入りパック v1.3.0</b>（¥4,980 / $39・POCKET25で$29.25）。どれも、データはあなたの手元の中だけで動きます。</span>
+      <span class="en"><b>Notion Export Rescue v0.2.0 (limited-time ¥980 / $9, or $6.75 with code POCKET25; regular ¥4,480 / $29)</b> turns a Notion &ldquo;Markdown &amp; CSV&rdquo; export into an Obsidian-ready Markdown vault: readable file names, repaired links, attachments gathered into <code>assets/</code>, and database CSVs as table pages with YAML frontmatter. To rebuild database relations and links on stable IDs there is <b>Notion Relink Pro</b> (¥2,980 / $24, or $18 with POCKET25). To take all 25 tools at once there is the <b>All-Access Bundle v1.3.0</b> (¥4,980 / $39, or $29.25 with POCKET25). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/notion-export-rescue?option=a7Cr9IwWy69yXUmeu24pYw%3D%3D&amp;code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue を見る（期間限定 $9 → POCKET25で$6.75）</span><span class="en">See Notion Export Rescue · $9, $6.75 with POCKET25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-export-rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（BOOTH ¥980・期間限定）</span><span class="en">Notion Export Rescue on BOOTH · ¥980 (limited-time)</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/notion-relink-pro?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-relink-pro" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Relink Pro を見る（$24 → POCKET25で$18）</span><span class="en">See Notion Relink Pro · $24, $18 with POCKET25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9324245?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=notion-relink-pro" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Relink Pro（BOOTH ¥2,980）</span><span class="en">Notion Relink Pro on BOOTH · ¥2,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.3.0 on BOOTH · ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $29.25）</span><span class="en">All 25 bundle on Gumroad · $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=notion-md-checker&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。</span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">Notionは Notion Labs, Inc. の商標です。当方の製品はNotionとは関係ありません。エクスポートはNotionで「Markdown &amp; CSV」を選んでください（HTML形式は対象外）。</span><span class="en">Notion is a trademark of Notion Labs, Inc.; these tools are not affiliated with Notion. Choose &ldquo;Markdown &amp; CSV&rdquo; when exporting (HTML exports are out of scope).</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../notion-export-inspector/">
+        <b><span class="ja">Notionエクスポート点検</span><span class="en">Notion export inspector</span></b>
+        <span><span class="ja">ZIPの中のリンク切れ・32桁ID・リレーション列を数える</span><span class="en">count broken links, IDs and relation columns inside the ZIP</span></span>
+      </a>
+      <a class="rellink" href="../notion-csv-viewer/">
+        <b><span class="ja">Notion CSVビューア</span><span class="en">Notion CSV viewer</span></b>
+        <span><span class="ja">エクスポートのCSVを表のまま開く</span><span class="en">open an exported CSV as a table</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">見出し・表・コードの描画とNotionブロック数の概算</span><span class="en">render headings, tables and code; estimate Notion blocks</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">UTM・gclid・fbclidを消し、リダイレクトも展開</span><span class="en">drop UTM, gclid and fbclid; unwrap redirects</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces and counts</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型・列数のずれ</span><span class="en">encoding, delimiter, column types, ragged rows</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=Notion%E3%81%AE%E3%80%8CMarkdown%20%26%20CSV%E3%80%8D%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%81%AE.md%E3%82%92%E3%83%89%E3%83%AD%E3%83%83%E3%83%97%E3%81%99%E3%82%8B%E3%81%A8%E3%80%81%E7%9B%B8%E5%AF%BE%E3%83%AA%E3%83%B3%E3%82%AF%E5%88%87%E3%82%8C%E3%83%BB%2520%E3%81%AE%E3%82%A8%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%E5%B4%A9%E3%82%8C%E3%83%BB32%E6%A1%81ID%E4%BB%98%E3%81%8D%E3%83%91%E3%82%B9%E3%81%AE%E5%80%99%E8%A3%9C%E3%83%BB%E8%A6%8B%E3%81%A4%E3%81%8B%E3%82%89%E3%81%AA%E3%81%84%E7%94%BB%E5%83%8F%E3%82%84%E6%B7%BB%E4%BB%98%E3%83%BB%E5%AD%A4%E7%AB%8B%E3%83%9A%E3%83%BC%E3%82%B8%E5%80%99%E8%A3%9C%E3%83%BB%E8%A6%8B%E5%87%BA%E3%81%97%E6%A7%8B%E9%80%A0%E3%82%92%E4%B8%80%E6%8B%AC%E8%A8%BA%E6%96%AD%E3%80%82CSV%E3%83%BB%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%AE%E3%83%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%81%A7%E4%BF%9D%E5%AD%98%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fnotion-md-checker%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* notion-md-checker core (prefix: nm). Pure functions, no DOM. */
+
+function nmTrim(s) {
+  return String(s == null ? '' : s).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+}
+
+function nmNormPath(p) {
+  /* backslashes to '/', drop './' and resolve '..' textually. */
+  var s = String(p == null ? '' : p).replace(/\\/g, '/');
+  var parts = s.split('/');
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var seg = parts[i];
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') {
+      if (out.length && out[out.length - 1] !== '..') out.pop();
+      else out.push('..');
+    } else {
+      out.push(seg);
+    }
+  }
+  return out.join('/');
+}
+
+function nmDir(path) {
+  var p = nmNormPath(path);
+  var i = p.lastIndexOf('/');
+  return i < 0 ? '' : p.slice(0, i);
+}
+
+function nmBase(path) {
+  var p = nmNormPath(path);
+  var i = p.lastIndexOf('/');
+  return i < 0 ? p : p.slice(i + 1);
+}
+
+function nmJoin(dir, rel) {
+  if (!dir) return nmNormPath(rel);
+  return nmNormPath(dir + '/' + rel);
+}
+
+function nmIsMd(path) {
+  return /\.(md|markdown)$/i.test(String(path == null ? '' : path));
+}
+
+function nmTitleNoExt(name) {
+  var s = nmBase(name);
+  var dot = s.lastIndexOf('.');
+  return dot > 0 ? s.slice(0, dot) : s;
+}
+
+function nmDecode(s) {
+  /* Decode %XX escapes. Bad escapes return { ok: false, value: raw }. */
+  var raw = String(s == null ? '' : s);
+  try {
+    return { ok: true, value: decodeURIComponent(raw) };
+  } catch (e) {
+    return { ok: false, value: raw };
+  }
+}
+
+function nmHexId(s) {
+  /* A Notion 32-hex id (dashes allowed) anywhere in the string, lower-case, or ''. */
+  var m = String(s == null ? '' : s).toLowerCase().match(/[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/);
+  if (!m) return '';
+  return m[0].replace(/-/g, '');
+}
+
+function nmStripId(name) {
+  /* "Meeting Notes 1111...1111.md" -> "Meeting Notes.md". */
+  var s = String(name == null ? '' : name);
+  var m = s.match(/[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}/);
+  if (!m) return s;
+  var before = s.slice(0, m.index).replace(/\s+$/, '');
+  var after = s.slice(m.index + m[0].length);
+  return (before + after).replace(/\s+/g, ' ');
+}
+
+function nmNotionUrlId(url) {
+  /* notion.so / notion.site URL -> 32-hex id or ''. */
+  var s = String(url == null ? '' : url);
+  if (!/^https?:\/\//i.test(s)) return '';
+  if (!/^https?:\/\/(?:[a-z0-9-]+\.)*(?:notion\.so|notion\.site)(?:[\/?#]|$)/i.test(s)) return '';
+  return nmHexId(s);
+}
+
+function nmStripCommonRoot(files) {
+  /* Strip a leading folder every file shares (the export's top folder). */
+  if (!files || !files.length) return [];
+  var parts = null;
+  for (var i = 0; i < files.length; i++) {
+    var segs = nmNormPath(files[i].path).split('/');
+    if (segs.length < 2) return files.slice();
+    var dirs = segs.slice(0, -1);
+    if (parts === null) {
+      parts = dirs;
+    } else {
+      var k = 0;
+      while (k < parts.length && k < dirs.length && parts[k] === dirs[k]) k++;
+      parts = parts.slice(0, k);
+    }
+  }
+  if (!parts || !parts.length) return files.slice();
+  var prefix = parts.join('/') + '/';
+  var out = [];
+  for (var j = 0; j < files.length; j++) {
+    out.push({ path: nmNormPath(files[j].path).slice(prefix.length), text: files[j].text });
+  }
+  return out;
+}
+
+function nmIndexFiles(files) {
+  var byPath = {};
+  var lower = {};
+  var list = [];
+  for (var i = 0; i < files.length; i++) {
+    var p = nmNormPath(files[i].path);
+    if (!p || byPath[p]) continue;
+    byPath[p] = files[i];
+    list.push(p);
+    var low = p.toLowerCase();
+    if (!lower[low]) lower[low] = p;
+  }
+  return { byPath: byPath, lower: lower, list: list };
+}
+
+function nmHasDir(index, path) {
+  /* true when some file lives inside this directory path. */
+  var prefix = path + '/';
+  for (var i = 0; i < index.list.length; i++) {
+    if (index.list[i].indexOf(prefix) === 0) return true;
+  }
+  return false;
+}
+
+function nmParseTarget(raw) {
+  /* [text](<target "title">) -> { target, title, angle, rawSpace } */
+  var s = nmTrim(raw);
+  if (!s) return { target: '', title: '', angle: false, rawSpace: false };
+  if (s.charAt(0) === '<') {
+    var gt = s.indexOf('>');
+    if (gt > 0) return { target: s.slice(1, gt), title: nmTrim(s.slice(gt + 1)), angle: true, rawSpace: false };
+  }
+  var m = s.match(/^(\S+)\s+("[^"]*"|'[^']*'|\([^)]*\))$/);
+  if (m) return { target: m[1], title: m[2], angle: false, rawSpace: false };
+  return { target: s, title: '', angle: false, rawSpace: /\s/.test(s) };
+}
+
+function nmScanLinks(text) {
+  /* Inline links ![alt](src) and [text](href), skipping fenced code and `code`. */
+  var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  var fence = '';
+  for (var li = 0; li < lines.length; li++) {
+    var line = lines[li];
+    var fm = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (fm) {
+      var marker = fm[1].charAt(0);
+      if (!fence) fence = marker;
+      else if (fence === marker) fence = '';
+      continue;
+    }
+    if (fence) continue;
+    var i = 0;
+    var n = line.length;
+    while (i < n) {
+      var ch = line.charAt(i);
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '`') {
+        var j = i;
+        while (j < n && line.charAt(j) === '`') j++;
+        var ticks = line.slice(i, j);
+        var close = line.indexOf(ticks, j);
+        if (close >= 0) { i = close + ticks.length; continue; }
+        i = j;
+        continue;
+      }
+      var start = i;
+      var isImg = false;
+      if (ch === '!' && line.charAt(i + 1) === '[') { isImg = true; i++; }
+      if (line.charAt(i) === '[') {
+        var depth = 0;
+        var k = i;
+        var closeIdx = -1;
+        for (; k < n; k++) {
+          var c = line.charAt(k);
+          if (c === '\\') { k++; continue; }
+          if (c === '[') depth++;
+          else if (c === ']') {
+            depth--;
+            if (depth === 0) { closeIdx = k; break; }
+          }
+        }
+        if (closeIdx >= 0 && line.charAt(closeIdx + 1) === '(') {
+          var p = closeIdx + 2;
+          var pd = 1;
+          var end = -1;
+          for (; p < n; p++) {
+            var c2 = line.charAt(p);
+            if (c2 === '\\') { p++; continue; }
+            if (c2 === '(') pd++;
+            else if (c2 === ')') {
+              pd--;
+              if (pd === 0) { end = p; break; }
+            }
+          }
+          if (end >= 0) {
+            var inner = line.slice(closeIdx + 2, end);
+            var t = nmParseTarget(inner);
+            out.push({
+              kind: isImg ? 'image' : 'link',
+              text: line.slice(i + 1, closeIdx),
+              target: t.target, title: t.title, angle: t.angle, rawSpace: t.rawSpace,
+              line: li + 1
+            });
+            i = end + 1;
+            continue;
+          }
+        }
+      }
+      if (isImg) { i = start + 1; continue; }
+      i++;
+    }
+  }
+  return out;
+}
+
+function nmScanHeadings(text) {
+  /* ATX headings outside fenced code: [{ level, text, line }] */
+  var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  var fence = '';
+  for (var li = 0; li < lines.length; li++) {
+    var line = lines[li];
+    var fm = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (fm) {
+      var marker = fm[1].charAt(0);
+      if (!fence) fence = marker;
+      else if (fence === marker) fence = '';
+      continue;
+    }
+    if (fence) continue;
+    var hm = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*$/);
+    if (!hm) continue;
+    var title = hm[2].replace(/\s+#+\s*$/, '');
+    out.push({ level: hm[1].length, text: title, line: li + 1 });
+  }
+  return out;
+}
+
+function nmFindById(id, paths) {
+  if (!id) return '';
+  var want = String(id).toLowerCase();
+  var other = '';
+  for (var i = 0; i < paths.length; i++) {
+    var fid = nmHexId(nmBase(paths[i]));
+    if (fid === want) {
+      if (nmIsMd(paths[i])) return paths[i];
+      if (!other) other = paths[i];
+    }
+  }
+  return other;
+}
+
+function nmFindByStrippedTitle(dir, base, paths, mdOnly) {
+  /* Link "Meeting Notes.md" -> file "Meeting Notes <id>.md" (same dir first). */
+  var wantName = String(base).toLowerCase();
+  var wantTitle = nmTitleNoExt(base).toLowerCase();
+  var fallback = '';
+  for (var i = 0; i < paths.length; i++) {
+    var p = paths[i];
+    if (mdOnly && !nmIsMd(p)) continue;
+    var fb = nmBase(p);
+    var stripped = nmStripId(fb).toLowerCase();
+    var strippedTitle = nmTitleNoExt(nmStripId(fb)).toLowerCase();
+    if (stripped !== wantName && strippedTitle !== wantTitle) continue;
+    if (stripped === fb.toLowerCase() && strippedTitle === nmTitleNoExt(fb).toLowerCase()) continue; /* not an ID name */
+    var inDir = dir ? (nmDir(p) === dir) : (p.indexOf('/') < 0);
+    if (inDir) return p;
+    if (!fallback) fallback = p;
+  }
+  return fallback;
+}
+
+function nmResolveLocal(dir, pathPart, index, paths) {
+  /* Returns { status: 'ok', path, wasEncoded } or { status: 'missing', code, candidate } */
+  var dec = nmDecode(pathPart);
+  var decoded = dec.value;
+  var tries = [];
+  if (dec.ok) tries.push(decoded);
+  if (decoded !== pathPart) tries.push(pathPart);
+  for (var i = 0; i < tries.length; i++) {
+    var c = nmJoin(dir, tries[i]);
+    if (index.byPath[c]) return { status: 'ok', path: c, wasEncoded: decoded !== pathPart };
+    if (nmHasDir(index, c)) return { status: 'ok', path: c, wasEncoded: decoded !== pathPart };
+  }
+  if (!dec.ok) return { status: 'missing', code: 'bad-encoding', candidate: '' };
+  if (/%25/i.test(pathPart)) {
+    var d2 = nmDecode(decoded);
+    if (d2.ok && d2.value !== decoded) {
+      var c2 = nmJoin(dir, d2.value);
+      if (index.byPath[c2] || nmHasDir(index, c2)) return { status: 'missing', code: 'double-encoding', candidate: c2 };
+    }
+  }
+  var id = nmHexId(pathPart);
+  if (id) {
+    var hit = nmFindById(id, paths);
+    if (hit) return { status: 'missing', code: 'id-match', candidate: hit };
+  }
+  var base = nmBase(decoded);
+  var ci = index.lower[nmJoin(dir, decoded).toLowerCase()];
+  if (ci) return { status: 'missing', code: 'case-mismatch', candidate: ci };
+  var titleHit = nmFindByStrippedTitle(dir, base, paths, true);
+  if (titleHit) return { status: 'missing', code: 'id-suffix', candidate: titleHit };
+  return { status: 'missing', code: 'not-found', candidate: '' };
+}
+
+function nmFinding(type, level, code, page, line, target, candidate, extra) {
+  return {
+    type: type, level: level, code: code, page: page, line: line,
+    target: target || '', candidate: candidate || '', extra: extra || {}
+  };
+}
+
+function nmLevelRank(level) {
+  return level === 'error' ? 0 : (level === 'warn' ? 1 : 2);
+}
+
+function nmAnalyze(inputFiles, opts) {
+  var files = nmStripCommonRoot(inputFiles || []);
+  var index = nmIndexFiles(files);
+  var paths = index.list;
+  var mdPaths = [];
+  var i;
+  for (i = 0; i < paths.length; i++) {
+    if (nmIsMd(paths[i]) && index.byPath[paths[i]].text != null) mdPaths.push(paths[i]);
+  }
+
+  var findings = [];
+  var summary = {
+    files: paths.length, pages: mdPaths.length, links: 0, images: 0, external: 0,
+    brokenLinks: 0, missingImages: 0, encoding: 0, notionUrls: 0, orphans: 0, headings: 0,
+    errors: 0, warnings: 0, infos: 0, encodedResolved: 0
+  };
+  var incoming = {};
+  var pages = [];
+
+  for (var pi = 0; pi < mdPaths.length; pi++) {
+    var path = mdPaths[pi];
+    var text = index.byPath[path].text == null ? '' : String(index.byPath[path].text);
+    var dir = nmDir(path);
+    var pageInfo = { path: path, headings: [], links: 0 };
+
+    /* ------------------------------------------------------- headings */
+    var heads = nmScanHeadings(text);
+    pageInfo.headings = heads;
+    var h1Lines = [];
+    var prevLevel = 0;
+    var firstHeading = 0;
+    for (var hi = 0; hi < heads.length; hi++) {
+      var hd = heads[hi];
+      if (hd.level === 1) h1Lines.push(hd.line);
+      if (!firstHeading) {
+        firstHeading = hd.line;
+        if (hd.level > 1) {
+          findings.push(nmFinding('heading', 'warn', 'start-level', path, hd.line, '', '', { level: hd.level }));
+        }
+      } else if (hd.level > prevLevel + 1) {
+        findings.push(nmFinding('heading', 'warn', 'skip', path, hd.line, '', '', { from: prevLevel, to: hd.level }));
+      }
+      prevLevel = hd.level;
+    }
+    if (h1Lines.length === 0) {
+      findings.push(nmFinding('heading', 'warn', 'no-h1', path, firstHeading || 1, '', '', {}));
+    } else if (h1Lines.length > 1) {
+      for (var hx = 1; hx < h1Lines.length; hx++) {
+        findings.push(nmFinding('heading', 'warn', 'multi-h1', path, h1Lines[hx], '', '', { count: h1Lines.length }));
+      }
+    }
+    summary.headings += countType(findings, path, 'heading');
+
+    /* ---------------------------------------------------------- links */
+    var links = nmScanLinks(text);
+    pageInfo.links = links.length;
+    for (var k = 0; k < links.length; k++) {
+      var lk = links[k];
+      var target = lk.target;
+      if (!target) continue;
+      if (lk.kind === 'image') summary.images++; else summary.links++;
+
+      if (target.charAt(0) === '#') continue; /* in-page anchor */
+
+      var scheme = target.match(/^([a-zA-Z][a-zA-Z0-9+.\-]*):/);
+      if (scheme) {
+        var sc = scheme[1].toLowerCase();
+        if (sc === 'http' || sc === 'https') {
+          var nid = nmNotionUrlId(target);
+          if (nid) {
+            summary.notionUrls++;
+            var cand = nmFindById(nid, paths);
+            if (cand) {
+              findings.push(nmFinding('notion-url', 'info', 'notion-url-local', path, lk.line, target, cand, {}));
+              nmAddIncoming(incoming, cand, path);
+            } else {
+              findings.push(nmFinding('notion-url', 'info', 'notion-url-external', path, lk.line, target, '', {}));
+            }
+          } else {
+            summary.external++;
+          }
+        }
+        continue;
+      }
+
+      var hash = target.indexOf('#');
+      var pathPart = hash >= 0 ? target.slice(0, hash) : target;
+      var q = pathPart.indexOf('?');
+      if (q >= 0) pathPart = pathPart.slice(0, q);
+      if (!pathPart) continue;
+
+      var r = nmResolveLocal(dir, pathPart, index, paths);
+      if (r.status === 'ok') {
+        if (r.wasEncoded) summary.encodedResolved++;
+        nmAddIncoming(incoming, r.path, path);
+        if (lk.rawSpace && !lk.angle) {
+          findings.push(nmFinding('encoding', 'warn', 'raw-space', path, lk.line, target, r.path, {}));
+          summary.encoding++;
+        }
+        continue;
+      }
+      var ftype = lk.kind === 'image' ? 'missing-image' : 'broken-link';
+      findings.push(nmFinding(ftype, 'error', r.code, path, lk.line, target, r.candidate || '', { rawSpace: !!lk.rawSpace }));
+      if (ftype === 'missing-image') summary.missingImages++; else summary.brokenLinks++;
+    }
+
+    pages.push(pageInfo);
+  }
+
+  if (mdPaths.length >= 2) {
+    for (var oi = 0; oi < mdPaths.length; oi++) {
+      if (!incoming[mdPaths[oi]]) {
+        findings.push(nmFinding('orphan', 'warn', 'orphan', mdPaths[oi], 1, '', '', {}));
+        summary.orphans++;
+      }
+    }
+  }
+
+  var pageIndex = {};
+  for (i = 0; i < mdPaths.length; i++) pageIndex[mdPaths[i]] = i;
+  findings.sort(function (a, b) {
+    var la = nmLevelRank(a.level);
+    var lb = nmLevelRank(b.level);
+    if (la !== lb) return la - lb;
+    var pa = pageIndex[a.page] == null ? -1 : pageIndex[a.page];
+    var pb = pageIndex[b.page] == null ? -1 : pageIndex[b.page];
+    if (pa !== pb) return pa - pb;
+    if (a.line !== b.line) return a.line - b.line;
+    if (a.type !== b.type) return a.type < b.type ? -1 : 1;
+    return 0;
+  });
+
+  for (i = 0; i < findings.length; i++) {
+    if (findings[i].level === 'error') summary.errors++;
+    else if (findings[i].level === 'warn') summary.warnings++;
+    else summary.infos++;
+  }
+
+  return { summary: summary, findings: findings, pages: pages, files: paths };
+}
+
+function countType(findings, page, type) {
+  var n = 0;
+  for (var i = 0; i < findings.length; i++) {
+    if (findings[i].page === page && findings[i].type === type) n++;
+  }
+  return n;
+}
+
+function nmAddIncoming(incoming, targetPath, fromPage) {
+  if (!targetPath || targetPath === fromPage) return;
+  incoming[targetPath] = true;
+}
+
+/* ------------------------------------------------------------- labels */
+
+function nmTypeLabel(type, lang) {
+  var t = {
+    'broken-link': ['リンク切れ', 'broken link'],
+    'missing-image': ['画像・添付の欠落', 'missing image'],
+    'encoding': ['エンコードの疑い', 'encoding'],
+    'notion-url': ['Notion URL', 'Notion URL'],
+    'orphan': ['孤立ページ', 'orphan page'],
+    'heading': ['見出し構造', 'heading']
+  }[type] || [type, type];
+  return t[lang === 'en' ? 1 : 0];
+}
+
+function nmLevelLabel(level, lang) {
+  var t = { error: ['エラー', 'error'], warn: ['警告', 'warning'], info: ['情報', 'info'] }[level] || [level, level];
+  return t[lang === 'en' ? 1 : 0];
+}
+
+function nmRepeat(ch, n) {
+  var s = '';
+  for (var i = 0; i < n; i++) s += ch;
+  return s;
+}
+
+function nmDescribe(f, lang) {
+  var en = lang === 'en';
+  var c = f.candidate || '';
+  var ex = f.extra || {};
+  var nounJa = f.type === 'missing-image' ? '画像・添付ファイル' : 'リンク先';
+  var nounEn = f.type === 'missing-image' ? 'image or attachment' : 'linked file';
+  switch (f.type) {
+    case 'broken-link':
+    case 'missing-image':
+      switch (f.code) {
+        case 'not-found':
+          return en ? ('The ' + nounEn + ' was not found.') : (nounJa + 'が見つかりません。');
+        case 'id-suffix':
+          return en ? ('Not found — “' + c + '” looks like the target (a 32-hex-ID file name).')
+                    : (nounJa + 'が見つかりません — 近い名前の「' + c + '」が候補です（32桁ID付きのファイル名）。');
+        case 'id-match':
+          return en ? ('Not found — “' + c + '” matches the ID in the link.')
+                    : (nounJa + 'が見つかりません — リンク内のIDと一致する「' + c + '」があります。');
+        case 'case-mismatch':
+          return en ? ('Only the letter case differs: “' + c + '”.')
+                    : ('大文字・小文字だけが違う「' + c + '」があります。');
+        case 'bad-encoding':
+          return en ? 'Malformed percent-encoding — each % needs two hex digits.'
+                    : 'URLエンコードが壊れています（% のあとに16進2桁が必要です）。';
+        case 'double-encoding':
+          return en ? ('Looks double-encoded — decoding twice gives “' + c + '”.')
+                    : ('二重にエンコードされているようです — 2回デコードすると「' + c + '」になります。');
+      }
+      return en ? ('The ' + nounEn + ' was not found.') : (nounJa + 'が見つかりません。');
+    case 'encoding':
+      if (f.code === 'raw-space') {
+        return en ? 'The link contains a raw space. The file was found here, but encode it as %20 (or wrap it in <…>) to be safe.'
+                  : 'リンク先にスペースがそのまま入っています。ここでは見つかりましたが、%20 にするか <…> で囲むのが安全です。';
+      }
+      return en ? 'The link encoding looks odd.' : 'リンクのエンコードに気になるところがあります。';
+    case 'notion-url':
+      if (f.code === 'notion-url-local') {
+        return en ? ('Notion URL — the same ID is in this export as “' + c + '” (it can be relinked locally).')
+                  : ('NotionのURLです — 同じIDの「' + c + '」がこのエクスポートにあります（ローカルのリンクに置き換えられます）。');
+      }
+      return en ? 'Notion URL — no page with this ID is in the export.'
+                : 'NotionのURLです（このエクスポートに該当するページはありません）。';
+    case 'orphan':
+      return en ? 'Orphan page candidate — no other page links to it.'
+                : 'どのページからもリンクされていない孤立ページ候補です。';
+    case 'heading':
+      switch (f.code) {
+        case 'no-h1':
+          return en ? 'No level-1 heading (#).' : '見出し1（#）がありません。';
+        case 'multi-h1':
+          return en ? ('More than one level-1 heading (' + (ex.count || 2) + ').')
+                    : ('見出し1（#）が複数あります（' + (ex.count || 2) + '個）。');
+        case 'start-level':
+          return en ? ('The first heading is level ' + ex.level + ' (' + nmRepeat('#', ex.level) + ').')
+                    : ('最初の見出しが見出し' + ex.level + '（' + nmRepeat('#', ex.level || 1) + '）から始まっています。');
+        case 'skip':
+          return en ? ('Heading level jumps from ' + ex.from + ' to ' + ex.to + '.')
+                    : ('見出しの階層が飛んでいます（見出し' + ex.from + ' → 見出し' + ex.to + '）。');
+      }
+      return en ? 'Heading structure issue.' : '見出し構造に気になるところがあります。';
+  }
+  return en ? 'Issue found.' : '気になるところがあります。';
+}
+
+function nmFilterFindings(findings, filter) {
+  if (!filter || filter === 'all') return findings.slice();
+  var out = [];
+  for (var i = 0; i < findings.length; i++) {
+    var f = findings[i];
+    if (f.level === filter || f.type === filter) out.push(f);
+  }
+  return out;
+}
+
+function nmCsvCell(v) {
+  var s = String(v == null ? '' : v);
+  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function nmToCsv(findings, lang) {
+  var en = lang === 'en';
+  var rows = [en ? ['severity', 'type', 'page', 'line', 'target', 'message', 'candidate']
+                 : ['重要度', '種類', 'ページ', '行', '対象', '内容', '候補']];
+  for (var i = 0; i < findings.length; i++) {
+    var f = findings[i];
+    rows.push([
+      nmLevelLabel(f.level, lang), nmTypeLabel(f.type, lang), f.page, String(f.line),
+      f.target, nmDescribe(f, lang), f.candidate
+    ]);
+  }
+  var lines = [];
+  for (var r = 0; r < rows.length; r++) {
+    var cells = [];
+    for (var c = 0; c < rows[r].length; c++) cells.push(nmCsvCell(rows[r][c]));
+    lines.push(cells.join(','));
+  }
+  return lines.join('\r\n');
+}
+
+function nmReport(summary, findings, lang) {
+  var en = lang === 'en';
+  var lines = [];
+  lines.push(en ? 'Notion export check report (notion-md-checker)' : 'Notionエクスポート診断レポート（notion-md-checker）');
+  lines.push(en ? ('Pages: ' + summary.pages + ' / Links: ' + summary.links + ' / Images: ' + summary.images)
+                : ('ページ: ' + summary.pages + ' ／ リンク: ' + summary.links + ' ／ 画像・添付: ' + summary.images));
+  lines.push(en ? ('Errors: ' + summary.errors + ' / Warnings: ' + summary.warnings + ' / Info: ' + summary.infos)
+                : ('エラー: ' + summary.errors + ' ／ 警告: ' + summary.warnings + ' ／ 情報: ' + summary.infos));
+  lines.push(en ? ('Broken links: ' + summary.brokenLinks + ' / Missing images: ' + summary.missingImages +
+                   ' / Encoding: ' + summary.encoding + ' / Orphans: ' + summary.orphans +
+                   ' / Heading issues: ' + summary.headings + ' / Notion URLs: ' + summary.notionUrls)
+                : ('リンク切れ: ' + summary.brokenLinks + ' ／ 画像・添付の欠落: ' + summary.missingImages +
+                   ' ／ エンコードの疑い: ' + summary.encoding + ' ／ 孤立ページ候補: ' + summary.orphans +
+                   ' ／ 見出し構造: ' + summary.headings + ' ／ Notion URL: ' + summary.notionUrls));
+  lines.push('');
+  for (var i = 0; i < findings.length; i++) {
+    var f = findings[i];
+    lines.push('[' + nmLevelLabel(f.level, lang) + '] ' + nmTypeLabel(f.type, lang) + ' — ' + f.page + ':' + f.line);
+    if (f.target) lines.push((en ? '  target: ' : '  対象: ') + f.target);
+    lines.push((en ? '  ' : '  ') + nmDescribe(f, lang));
+  }
+  return lines.join('\n');
+}
+/*==CORE-END==*/
+var NM_SAMPLE_FILES = [
+  {
+    path: 'Getting Started 0123456789abcdef0123456789abcdef.md',
+    text: [
+      '# Getting Started',
+      '',
+      'This sample has the shape of a real Notion "Markdown & CSV" export.',
+      '',
+      '- [Roadmap](Roadmap%20fedcba9876543210fedcba9876543210.md)',
+      '- [Projects](Projects%2022222222222222222222222222222222/Projects%2022222222222222222222222222222222.md)',
+      '- [Tasks](https://www.notion.so/Tasks-aaaabbbbccccddddeeeeffff00001111)',
+      '- [Ghost page](Ghost%20page%20000000000000000000000000000000.md)',
+      '- [Broken encoding](Bad%2Gname.md)',
+      '- [Space note](Space note.md)',
+      '',
+      '![diagram.png](diagram.png)',
+      '![missing.png](missing.png)',
+      '',
+      'Inline code like `[not a link](ignored.md)` is skipped.',
+      '',
+      '```md',
+      'Fenced code like [also ignored](ignored.md) is skipped too.',
+      '```'
+    ].join('\n')
+  },
+  {
+    path: 'Roadmap fedcba9876543210fedcba9876543210.md',
+    text: [
+      '# Roadmap',
+      '',
+      'Back to [Getting Started](Getting%20Started%200123456789abcdef0123456789abcdef.md) or [Projects](Projects%2022222222222222222222222222222222/Projects%2022222222222222222222222222222222.md).',
+      '',
+      '- [Guide](Guide.md)',
+      '- [Notion help: export](https://www.notion.com/help/export-your-content)'
+    ].join('\n')
+  },
+  {
+    path: 'Projects 22222222222222222222222222222222/Projects 22222222222222222222222222222222.md',
+    text: [
+      '# Projects',
+      '',
+      '- [Meeting Notes](Meeting%20Notes%2011111111111111111111111111111111.md)',
+      '- [Meeting Notes (2)](Meeting%20Notes%2033333333333333333333333333333333.md)',
+      '- [notes.pdf](notes.pdf)'
+    ].join('\n')
+  },
+  {
+    path: 'Projects 22222222222222222222222222222222/Meeting Notes 11111111111111111111111111111111.md',
+    text: [
+      '# Meeting Notes',
+      '',
+      'The first page with this title.',
+      '',
+      'Back to [Projects](Projects%2022222222222222222222222222222222.md) and [Getting Started](../Getting%20Started%200123456789abcdef0123456789abcdef.md).'
+    ].join('\n')
+  },
+  {
+    path: 'Projects 22222222222222222222222222222222/Meeting Notes 33333333333333333333333333333333.md',
+    text: [
+      '# Meeting Notes',
+      '',
+      'The second page with the same title.',
+      '',
+      'See also [Meeting Notes](Meeting%20Notes.md).'
+    ].join('\n')
+  },
+  {
+    path: 'Tasks aaaabbbbccccddddeeeeffff00001111.md',
+    text: [
+      '# Tasks',
+      '',
+      '- [Guide](Guide.md)',
+      '- [Roadmap](Roadmap%20fedcba9876543210fedcba9876543210.md)'
+    ].join('\n')
+  },
+  {
+    path: 'Guide.md',
+    text: [
+      '## Details',
+      '',
+      'Jump straight to level 2.',
+      '',
+      '##### Deep dive',
+      '',
+      'A second jump.',
+      '',
+      '## Appendix',
+      '',
+      'Text.'
+    ].join('\n')
+  },
+  {
+    path: 'Space note.md',
+    text: [
+      '# Space note',
+      '',
+      'A page with an unencoded space in its file name.'
+    ].join('\n')
+  },
+  {
+    path: 'Loose note.md',
+    text: [
+      '# Loose note',
+      '',
+      'A page without a Notion ID, linked from nowhere.'
+    ].join('\n')
+  },
+  { path: 'diagram.png', text: null },
+  { path: 'Tasks aaaabbbbccccddddeeeeffff00001111.csv', text: null },
+  { path: 'Projects 22222222222222222222222222222222/notes.pdf', text: null }
+];
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var folderEl = document.getElementById('folder');
+  var dropEl = document.getElementById('drop');
+  var sampleEl = document.getElementById('sample');
+  var clearEl = document.getElementById('clear');
+  var rawtextEl = document.getElementById('rawtext');
+  var filterEl = document.getElementById('filter');
+  var statsEl = document.getElementById('stats');
+  var statusEl = document.getElementById('status');
+  var srcEl = document.getElementById('srcinfo');
+  var findcountEl = document.getElementById('findcount');
+  var findtableEl = document.getElementById('findtable');
+  var downloadCsvEl = document.getElementById('downloadCsv');
+  var downloadTxtEl = document.getElementById('downloadTxt');
+  var copyEl = document.getElementById('copy');
+
+  var state = { files: NM_SAMPLE_FILES, mode: 'sample', res: null };
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function downloadText(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 0);
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function currentFiles() {
+    var pasted = rawtextEl.value || '';
+    if (nmTrim(pasted)) return [{ path: 'pasted.md', text: pasted }];
+    return state.files || [];
+  }
+
+  function tile(value, label, cls) {
+    return '<div' + (cls ? ' class="' + cls + '"' : '') + '><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function renderSummary(res) {
+    var s = res.summary;
+    statsEl.innerHTML =
+      tile(s.pages, jp('ページ', 'pages')) +
+      tile(s.links, jp('リンク', 'links')) +
+      tile(s.images, jp('画像・添付', 'images')) +
+      tile(s.brokenLinks, jp('リンク切れ', 'broken links'), s.brokenLinks ? 'bad' : '') +
+      tile(s.missingImages, jp('画像・添付の欠落', 'missing images'), s.missingImages ? 'bad' : '') +
+      tile(s.encoding, jp('エンコードの疑い', 'encoding'), s.encoding ? 'caution' : '') +
+      tile(s.orphans, jp('孤立ページ', 'orphans'), s.orphans ? 'caution' : '') +
+      tile(s.headings, jp('見出し構造', 'heading issues'), s.headings ? 'caution' : '');
+
+    var src = '';
+    if (nmTrim(rawtextEl.value || '')) {
+      src = jp('貼り付けたテキスト（1ページ）を診断しています。', 'Checking the pasted text (1 page).');
+    } else if (state.mode === 'sample') {
+      src = jp('サンプル：Notionの「Markdown & CSV」エクスポートを模した' + s.files + 'ファイル（' + s.pages + 'ページ）を診断しています。',
+               'Sample: checking ' + s.files + ' files (' + s.pages + ' pages) shaped like a Notion "Markdown & CSV" export.');
+    } else if (s.files) {
+      src = jp('読み込んだ' + s.files + 'ファイル（' + s.pages + 'ページ）を診断しています。',
+               'Checking ' + s.files + ' loaded files (' + s.pages + ' pages).');
+    }
+    if (s.files === 0) {
+      src = jp('ファイルが読み込まれていません。上の入力欄から .md ファイル・フォルダを選ぶか、テキストを貼り付けてください。',
+               'No files loaded. Pick .md files or a folder above, or paste Markdown text.');
+    }
+    srcEl.innerHTML = src;
+
+    if (s.pages === 0) {
+      statusEl.innerHTML = jp('診断するページがありません。', 'There are no pages to check.');
+    } else {
+      statusEl.innerHTML = jp(
+        'エラー' + s.errors + '件・警告' + s.warnings + '件・情報' + s.infos + '件（全' + res.findings.length + '件）。NotionのURL ' + s.notionUrls + '件・外部リンク ' + s.external + '件。結果はこのタブの中だけで作っています。',
+        'Errors ' + s.errors + ' · warnings ' + s.warnings + ' · info ' + s.infos + ' (total ' + res.findings.length + '). Notion URLs ' + s.notionUrls + ', external links ' + s.external + '. Everything is computed inside this tab only.'
+      );
+    }
+  }
+
+  function renderTable(res) {
+    var filter = filterEl.value || 'all';
+    var list = nmFilterFindings(res.findings, filter);
+    findcountEl.innerHTML = jp(list.length + '件を表示（全' + res.findings.length + '件）',
+                               'showing ' + list.length + ' of ' + res.findings.length);
+
+    var html = '<thead><tr>' +
+      '<th>' + jp('重要度', 'level') + '</th>' +
+      '<th>' + jp('種類', 'type') + '</th>' +
+      '<th>' + jp('ページ', 'page') + '</th>' +
+      '<th>' + jp('行', 'line') + '</th>' +
+      '<th>' + jp('対象', 'target') + '</th>' +
+      '<th>' + jp('内容', 'message') + '</th>' +
+      '</tr></thead><tbody>';
+
+    if (!list.length) {
+      var msg = res.summary.pages === 0
+        ? jp('ファイルを読み込むか、Markdownを貼り付けてください。', 'Load a file or paste Markdown to start.')
+        : jp('この条件に当てはまる問題はありません。', 'No findings for this filter.');
+      html += '<tr><td colspan="6" class="empty">' + msg + '</td></tr>';
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      html += '<tr class="lv-' + f.level + '">' +
+        '<td><span class="lvpill ' + f.level + '">' + jp(esc(nmLevelLabel(f.level, 'ja')), esc(nmLevelLabel(f.level, 'en'))) + '</span></td>' +
+        '<td class="type">' + jp(esc(nmTypeLabel(f.type, 'ja')), esc(nmTypeLabel(f.type, 'en'))) + '</td>' +
+        '<td class="page" title="' + esc(f.page) + '">' + esc(f.page) + '</td>' +
+        '<td class="line">' + f.line + '</td>' +
+        '<td class="target">' + (f.target ? '<code title="' + esc(f.target) + '">' + esc(f.target) + '</code>' : '—') + '</td>' +
+        '<td class="msg">' + jp(esc(nmDescribe(f, 'ja')), esc(nmDescribe(f, 'en'))) + '</td>' +
+        '</tr>';
+    }
+    html += '</tbody>';
+    findtableEl.innerHTML = html;
+  }
+
+  function refresh() {
+    var res = nmAnalyze(currentFiles(), {});
+    state.res = res;
+    renderSummary(res);
+    renderTable(res);
+    var has = res.summary.pages > 0;
+    downloadCsvEl.disabled = !has;
+    downloadTxtEl.disabled = !has;
+    copyEl.disabled = !has;
+  }
+
+  function handleFileList(fileList) {
+    var arr = [];
+    for (var i = 0; i < fileList.length; i++) arr.push(fileList[i]);
+    if (!arr.length) return;
+    rawtextEl.value = '';
+    state.mode = 'files';
+    var pending = 0;
+    var results = new Array(arr.length);
+    function finish() {
+      var files = [];
+      for (var j = 0; j < arr.length; j++) {
+        var f = arr[j];
+        files.push({ path: f.webkitRelativePath || f.name, text: results[j] === undefined ? null : results[j] });
+      }
+      state.files = files;
+      refresh();
+    }
+    for (var k = 0; k < arr.length; k++) {
+      (function (idx) {
+        var f = arr[idx];
+        if (!/\.(md|markdown)$/i.test(f.name || '')) return;
+        pending++;
+        var reader = new FileReader();
+        reader.onload = function () { results[idx] = String(reader.result); pending--; if (pending === 0) finish(); };
+        reader.onerror = function () { results[idx] = null; pending--; if (pending === 0) finish(); };
+        reader.readAsText(f, 'utf-8');
+      })(k);
+    }
+    if (pending === 0) finish();
+  }
+
+  fileEl.addEventListener('change', function () { handleFileList(fileEl.files); });
+  folderEl.addEventListener('change', function () { handleFileList(folderEl.files); });
+
+  dropEl.addEventListener('dragover', function (e) { e.preventDefault(); dropEl.classList.add('over'); });
+  dropEl.addEventListener('dragleave', function () { dropEl.classList.remove('over'); });
+  dropEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropEl.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFileList(e.dataTransfer.files);
+  });
+
+  rawtextEl.addEventListener('input', function () { refresh(); });
+  filterEl.addEventListener('change', function () { if (state.res) renderTable(state.res); });
+
+  sampleEl.addEventListener('click', function () {
+    state.files = NM_SAMPLE_FILES;
+    state.mode = 'sample';
+    rawtextEl.value = '';
+    fileEl.value = '';
+    folderEl.value = '';
+    filterEl.value = 'all';
+    refresh();
+  });
+
+  clearEl.addEventListener('click', function () {
+    state.files = [];
+    state.mode = 'files';
+    rawtextEl.value = '';
+    fileEl.value = '';
+    folderEl.value = '';
+    filterEl.value = 'all';
+    refresh();
+  });
+
+  downloadCsvEl.addEventListener('click', function () {
+    if (!state.res) return;
+    var csv = nmToCsv(state.res.findings, lang());
+    var name = 'notion-md-checker-report.csv';
+    downloadText(name, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+    statusEl.innerHTML = jp(name + ' をダウンロードしました（' + state.res.findings.length + '件）。',
+                            'Downloaded ' + name + ' (' + state.res.findings.length + ' findings).');
+  });
+
+  downloadTxtEl.addEventListener('click', function () {
+    if (!state.res) return;
+    var text = nmReport(state.res.summary, state.res.findings, lang());
+    var name = 'notion-md-checker-report.txt';
+    downloadText(name, text, 'text/plain;charset=utf-8');
+    statusEl.innerHTML = jp(name + ' をダウンロードしました。', 'Downloaded ' + name + '.');
+  });
+
+  copyEl.addEventListener('click', function () {
+    if (!state.res) return;
+    var text = nmReport(state.res.summary, state.res.findings, lang());
+    copyText(text, function () {
+      statusEl.innerHTML = jp('テキストレポートをコピーしました（' + state.res.findings.length + '件）。',
+                              'Copied the text report (' + state.res.findings.length + ' findings).');
+    });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
