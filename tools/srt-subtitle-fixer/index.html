@@ -1,0 +1,1660 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="SRT・WebVTTの字幕をブラウザに貼り付けるか .srt / .vtt ファイルを開くと、全字幕のタイミングをミリ秒・秒で一括シフトし、フレームレート差（23.976→25など）もまとめて補正。1行の文字数・CPS（1秒あたり文字数）・重なる時間・連番の抜け・開始が終了以降などのフォーマット崩れを自動診断してハイライトし、連番の振り直しとSRT / VTT相互変換・ダウンロード・コピーができます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/srt-subtitle-fixer/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="SRT・WebVTTの字幕をブラウザに貼り付けるか .srt / .vtt ファイルを開くと、全字幕のタイミングをミリ秒・秒で一括シフトし、フレームレート差（23.976→25など）もまとめて補正。1行の文字数・CPS（1秒あたり文字数）・重なる時間・連番の抜け・開始が終了以降などのフォーマット崩れを自動診断してハイライトし、連番の振り直しとSRT / VTT相互変換・ダウンロード・コピーができます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/srt-subtitle-fixer/og.png">
+<meta name="twitter:image:alt" content="SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="SRT・WebVTTの字幕をブラウザに貼り付けるか .srt / .vtt ファイルを開くと、全字幕のタイミングをミリ秒・秒で一括シフトし、フレームレート差（23.976→25など）もまとめて補正。1行の文字数・CPS（1秒あたり文字数）・重なる時間・連番の抜け・開始が終了以降などのフォーマット崩れを自動診断してハイライトし、連番の振り直しとSRT / VTT相互変換・ダウンロード・コピーができます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/srt-subtitle-fixer/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/srt-subtitle-fixer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .drop.over { border-color: #0d0e12; background: #f6f7fb; }
+  .drop-note { font-size: 13.5px; font-weight: 600; margin: 6px 0 0; }
+  .drop-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #b45309; font-weight: 700; }
+  .ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; } }
+  .ctl .field { min-width: 0; }
+  .arrow-mid { font-family: var(--mono); color: var(--muted); font-size: 13px; flex: none; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .chk input { width: 16px; height: 16px; accent-color: #0d0e12; flex: none; }
+  .errlist { margin: 8px 0 0; padding-left: 1.2em; font-size: 12.5px; color: #8f2f20; line-height: 1.6; }
+  .errlist:empty { display: none; }
+  .errlist code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .tablewrap { max-width: 100%; }
+  .tablewrap table { border-collapse: collapse; width: 100%; min-width: 760px; table-layout: fixed; font-size: 12.5px; }
+  .tablewrap th, .tablewrap td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; white-space: normal; }
+  .tablewrap th { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; position: sticky; top: 0; background: #fff; z-index: 1; }
+  .tablewrap th:nth-child(1), .tablewrap td:nth-child(1) { width: 54px; }
+  .tablewrap th:nth-child(2), .tablewrap td:nth-child(2) { width: 152px; }
+  .tablewrap th:nth-child(3), .tablewrap td:nth-child(3) { width: 54px; text-align: right; }
+  .tablewrap th:nth-child(4), .tablewrap td:nth-child(4) { width: 54px; text-align: right; }
+  .tablewrap th:nth-child(5), .tablewrap td:nth-child(5) { width: 54px; text-align: right; }
+  .tablewrap th:nth-child(6), .tablewrap td:nth-child(6) { width: 44px; text-align: right; }
+  .tablewrap th:nth-child(7), .tablewrap td:nth-child(7) { width: auto; }
+  .cu td.cnum { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); text-align: right; white-space: nowrap; }
+  .cu td.cnum b { font-size: 12.5px; }
+  .cu td.cnum small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+  .cu td.ctime { font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+  .cu td.ctime .arrow { color: var(--muted); }
+  .cu.row-error td { background: #fff4f2; }
+  .cu.row-warn td { background: #fffbef; }
+  .cu.row-info td { background: #f5f8ff; }
+  .cu td.cissues { overflow-wrap: anywhere; }
+  .is { display: block; font-size: 11.5px; line-height: 1.5; padding: 1px 0; }
+  .is + .is { margin-top: 3px; }
+  .is.error { color: #a1261b; font-weight: 700; }
+  .is.warn { color: #7a5200; }
+  .is.info { color: #3c4453; }
+  .ok { font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  td.empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+  #fpsInfo { margin: 8px 0 0; }
+  #out { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+  #paste { font-family: var(--mono); font-size: 12.5px; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div { min-width: 0; }
+  .status { min-height: 1.4em; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/srt-subtitle-fixer/#webapp",
+   "name": "SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール",
+   "alternateName": "SRT / VTT Subtitle Timing Shifter & Format Diagnostics",
+   "url": "https://linkguard-tools.github.io/tools/srt-subtitle-fixer/",
+   "description": "SRT・WebVTTの字幕ファイル（または貼り付け）を開いて、全字幕のタイムスタンプをミリ秒・秒で一括シフトし、フレームレート差（23.976→25 fpsなど）もまとめて補正できる無料ブラウザツール。1行の文字数・CPS（1秒あたり文字数）・重なる時間・連番の抜け・開始が終了以降などのフォーマット崩れを自動診断してハイライトし、連番の振り直しとSRT / VTT相互変換・ダウンロード・コピーができます。100%ブラウザの中で完結し、入力はどこにも送信されません。",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/srt-subtitle-fixer/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "SRT / VTT 字幕タイミング一括シフト＆文字数・フォーマット診断ツール",
+     "item": "https://linkguard-tools.github.io/tools/srt-subtitle-fixer/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="SRT / VTT Subtitle Timing Shifter &amp; Format Diagnostics (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">SRT / VTT 字幕のタイミングを、<br><span class="thin">一括で直して、その場で書き出す。</span></span>
+        <span class="en">Shift SRT / VTT subtitle timing<br><span class="thin">in one go — and export it right here.</span></span></h1>
+    <p class="lead"><span class="ja">字幕ファイル（<code>.srt</code> / <code>.vtt</code>）をこのページにドロップするか、テキストを貼り付けると、すべてのキューの時刻を同じだけ前後にずらせます（ミリ秒／秒指定）。23.976→25 fps のようなフレームレート差の補正も一括。1行の文字数・CPS（1秒あたり文字数）・重なる時間・連番の抜け・開始が終了以降などの崩れを見つけてハイライトし、連番を振り直してSRT⇄WebVTTへ相互変換、ダウンロードまたはコピーできます。ファイルはどこにも送信しません。</span>
+        <span class="en">Drop a subtitle file (<code>.srt</code> or <code>.vtt</code>) on this page, or paste the text, and every cue is moved by the same amount — in seconds or milliseconds. Framerate differences such as 23.976 → 25 fps are corrected in the same pass. It flags lines that are too long, fast reading speed (CPS), overlapping times, gaps in the sequence and cues whose end is not after their start, then renumbers the cues, converts between SRT and WebVTT, and lets you download or copy the result. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. 字幕ファイル（.srt / .vtt）を読み込む</span><span class="en">1. Load a subtitle file (.srt / .vtt)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="file"><span class="ja">.srt / .vtt ファイル</span><span class="en">.srt / .vtt file</span></label>
+          <div id="drop" class="drop">
+            <input type="file" id="file" accept=".srt,.vtt,text/plain,text/vtt,application/x-subrip" aria-label="Subtitle file (.srt / .vtt)">
+            <p class="drop-note"><span class="ja">ここにドラッグ＆ドロップ、またはクリックして選ぶ</span><span class="en">Drop it here, or click to choose</span></p>
+            <p class="drop-sub"><span class="ja">UTF-8 · このタブの中だけで読みます（アップロードなし）</span><span class="en">UTF-8 · read inside this tab only — nothing is uploaded</span></p>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルに戻す</span><span class="en">Reset the sample</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+          <label class="lbl" for="paste" style="margin-top:12px"><span class="ja">または、字幕テキスト（SRT / WebVTT）を貼り付け</span><span class="en">Or paste subtitle text (SRT / WebVTT)</span></label>
+          <textarea id="paste" spellcheck="false" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;字幕のテキスト" style="min-height:120px"></textarea>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このツールでできること</span><span class="en">What this tool does</span></p>
+          <ul class="checklist">
+            <li><span class="ja">SRT / WebVTT のファイル読み込み・貼り付け・ドラッグ＆ドロップ</span><span class="en">Reads SRT / WebVTT files, pasted text and drag-and-drop</span></li>
+            <li><span class="ja">全字幕のタイムスタンプを一括シフト（±秒／±ミリ秒）</span><span class="en">Shifts every timestamp at once (± seconds / milliseconds)</span></li>
+            <li><span class="ja">フレームレート差の補正（例: 23.976 fps → 25 fps）</span><span class="en">Framerate correction (e.g. 23.976 fps → 25 fps)</span></li>
+            <li><span class="ja">1行の文字数・CPS・重なる時間・連番の抜け・開始≧終了を自動診断してハイライト</span><span class="en">Flags long lines, CPS, overlaps, sequence gaps and start ≥ end</span></li>
+            <li><span class="ja">連番を1から振り直し、SRT⇄WebVTT の相互変換</span><span class="en">Renumbers from 1 and converts SRT ⇄ WebVTT</span></li>
+            <li><span class="ja">調整後の字幕をダウンロード・クリップボードへコピー</span><span class="en">Download or copy the adjusted subtitles</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. タイミングを一括調整</span><span class="en">2. Adjust the timing in one pass</span></p>
+      <div class="ctl">
+        <div class="field">
+          <label class="lbl" for="shift"><span class="ja">タイムスタンプのずれ（全キュー共通）</span><span class="en">Shift all timestamps (every cue)</span></label>
+          <div class="row" style="gap:8px;flex-wrap:nowrap">
+            <input type="number" id="shift" step="0.001" value="0" inputmode="decimal" aria-label="Shift amount" style="flex:1 1 auto;min-width:0">
+            <select id="shiftUnit" aria-label="Shift unit" style="width:110px;flex:none">
+              <option value="s">秒</option>
+              <option value="ms">ミリ秒</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="fpsFrom"><span class="ja">フレームレート補正（元のfps → 再生するfps）</span><span class="en">Framerate correction (source fps → playback fps)</span></label>
+          <div class="row" style="gap:8px;flex-wrap:nowrap">
+            <input type="number" id="fpsFrom" list="fpslist" step="0.001" min="1" placeholder="23.976" aria-label="Source fps" style="flex:1 1 0;min-width:0">
+            <span class="arrow-mid" aria-hidden="true">→</span>
+            <input type="number" id="fpsTo" list="fpslist" step="0.001" min="1" placeholder="25" aria-label="Playback fps" style="flex:1 1 0;min-width:0">
+          </div>
+          <datalist id="fpslist">
+            <option value="23.976"></option>
+            <option value="24"></option>
+            <option value="25"></option>
+            <option value="29.97"></option>
+            <option value="30"></option>
+            <option value="59.94"></option>
+            <option value="60"></option>
+          </datalist>
+        </div>
+      </div>
+      <p class="hint" id="fpsInfo"></p>
+      <div class="row" style="margin-top:12px">
+        <label class="lbl" for="outFormat" style="margin:0"><span class="ja">出力形式</span><span class="en">Output format</span></label>
+        <select id="outFormat" style="width:auto;flex:0 1 auto">
+          <option value="auto">入力と同じ（SRT → SRT / VTT → VTT）</option>
+          <option value="srt">SRT に変換</option>
+          <option value="vtt">WebVTT に変換</option>
+        </select>
+        <label class="chk" for="renumber"><input type="checkbox" id="renumber" checked> <span class="ja">連番を1から振り直す</span><span class="en">Renumber from 1</span></label>
+        <button type="button" class="btn btn-ghost" id="resetAdjust"><span class="ja">調整をリセット</span><span class="en">Reset adjustments</span></button>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 自動診断（文字数・CPS・重なり・連番・フォーマット）</span><span class="en">3. Diagnostics (line length, CPS, overlaps, sequence, format)</span></p>
+      <div class="kv" id="stats"></div>
+      <p class="hint" id="srcinfo"></p>
+      <ul class="errlist" id="errlist"></ul>
+      <div class="find" style="margin-top:16px">
+        <div class="find-head"><b><span class="ja">キューごとの診断</span><span class="en">Per-cue diagnostics</span></b><span id="cuecount"></span></div>
+        <div class="row" style="margin:0 0 8px">
+          <label class="chk" for="onlyIssues"><input type="checkbox" id="onlyIssues"> <span class="ja">指摘のあるキューだけ表示</span><span class="en">Only cues with findings</span></label>
+        </div>
+        <div class="tablewrap"><table id="cuetable"></table></div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">4. 調整後の字幕を書き出す</span><span class="en">4. Export the adjusted subtitles</span></p>
+      <div class="row" style="margin-bottom:10px">
+        <label class="lbl" for="outname" style="margin:0"><span class="ja">ファイル名</span><span class="en">File name</span></label>
+        <input type="text" id="outname" value="subtitles-fixed" aria-label="Output file name" style="flex:1 1 180px;min-width:0;width:auto">
+        <button type="button" class="btn btn-primary" id="download" disabled><span class="ja">ダウンロード</span><span class="en">Download</span></button>
+        <button type="button" class="btn btn-ghost" id="copyOut" disabled><span class="ja">コピー</span><span class="en">Copy</span></button>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Adjusted subtitle output" style="min-height:220px"></textarea>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#fdf6f3;border:1px solid #e8c9bd;border-left:4px solid #b5432f;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f2f20}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#b5432f;color:#fff8f4}.pkup-solid:hover{background:#8f2f20}.pkup-line{border:1px solid #d8b5a7;color:#8f2f20;background:#fffdf9}.pkup-line:hover{border-color:#b5432f}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#8f2f20;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid editions · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">字幕の山を、一括で整える。</span><span class="en">Tidy a pile of subtitles in one pass.</span></p>
+  <p class="pkup-desc"><span class="ja"><b>SubStyle</b> は、タイミングを変えずに字幕の改行・行長・句読点を一括整形し、SRT・Shift_JIS SRT・WebVTT・ASS（Premiere Pro / DaVinci Resolve用）で書き出すデスクトップアプリです。<b>QuietCut</b> は無音区間を一括カットし、SRT / VTT のタイムスタンプを切り取った分だけ自動で詰めます。<b>KoeNote</b> は音声・動画から文字起こしとSRT字幕・議事録を作ります。どれも手元のPCの中だけで動きます。</span><span class="en"><b>SubStyle</b> tidies subtitle line breaks, lengths and punctuation in one pass without touching timing, and writes SRT, Shift_JIS SRT, WebVTT or ASS for Premiere Pro and DaVinci Resolve. <b>QuietCut</b> cuts every silent stretch in one pass and slides SRT / VTT timestamps back by the time removed. <b>KoeNote</b> turns audio and video into a transcript, SRT subtitles and minutes. All run on your own machine.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9279684?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=substyle" target="_blank" rel="noopener noreferrer"><span class="ja">SubStyle — BOOTH ¥2,480</span><span class="en">SubStyle — BOOTH ¥2,480</span></a>
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9332629?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut — BOOTH ¥3,980</span><span class="en">QuietCut — BOOTH ¥3,980</span></a>
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9250652?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote — BOOTH ¥6,980</span><span class="en">KoeNote — BOOTH ¥6,980</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/substyle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=substyle" target="_blank" rel="noopener noreferrer"><span class="ja">SubStyle Gumroad $19 → $14.25（POCKET25）</span><span class="en">SubStyle Gumroad $19 → $14.25 with POCKET25</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/quietcut?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut Gumroad $29 → $21.75（POCKET25）</span><span class="en">QuietCut Gumroad $29 → $21.75 with POCKET25</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/koenote?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote Gumroad $49 → $36.75（POCKET25）</span><span class="en">KoeNote Gumroad $49 → $36.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">まとめて受け取る：</span><span class="en">All at once: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.3.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼った文字はこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the text you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">このツールは、SRT（<code>hh:mm:ss,mmm</code>）とWebVTT（<code>hh:mm:ss.mmm</code> / <code>mm:ss.mmm</code>）を読み込みます。タイムスタンプはすべてのキューに同じ値を足す一括シフトで、フレームレート補正は「字幕を作ったfps ÷ 再生するfps」を時間に掛けてからシフトを足します。0秒より前になるキューは0秒に切り詰めます。診断の目安は1秒あたり20文字（CPS）・1行20文字（日本語）／42文字（英語）・2行・0.7〜7秒で、放送局や配信先の規定ではありません。連番は出力時に1から振り直せます。WebVTTのNOTE / STYLE / REGIONブロックは読み飛ばします。ファイルはUTF-8として読み込み、どこにも送信しません。</span><span class="en">This tool reads SRT (<code>hh:mm:ss,mmm</code>) and WebVTT (<code>hh:mm:ss.mmm</code> / <code>mm:ss.mmm</code>). The timestamp shift adds the same value to every cue; framerate correction multiplies the time by source fps ÷ playback fps before the shift is added. Cues that would fall before 0s are clamped to 0s. The readability guides are 20 characters per second (CPS), 20 characters per line (Japanese) or 42 (English), 2 lines, and 0.7–7 seconds — not a broadcaster's delivery specification. Cue numbers are rewritten from 1 on export. WebVTT NOTE / STYLE / REGION blocks are skipped. Files are read as UTF-8 and never uploaded.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=SRT%E3%83%BBWebVTT%E3%81%AE%E5%AD%97%E5%B9%95%E3%82%92%E9%96%8B%E3%81%8F%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E5%85%A8%E5%AD%97%E5%B9%95%E3%81%AE%E3%82%BF%E3%82%A4%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%92%E3%83%9F%E3%83%AA%E7%A7%92%EF%BC%8F%E7%A7%92%E3%81%A7%E4%B8%80%E6%8B%AC%E3%82%B7%E3%83%95%E3%83%88%E3%81%97%E3%80%8123.976%E2%86%9225%20fps%E3%81%AA%E3%81%A9%E3%81%AE%E3%83%95%E3%83%AC%E3%83%BC%E3%83%A0%E3%83%AC%E3%83%BC%E3%83%88%E5%B7%AE%E3%82%82%E8%A3%9C%E6%AD%A3%E3%80%82%E6%96%87%E5%AD%97%E6%95%B0%E3%83%BBCPS%E3%83%BB%E9%87%8D%E3%81%AA%E3%82%8A%E3%83%BB%E9%80%A3%E7%95%AA%E3%81%AE%E6%8A%9C%E3%81%91%E3%82%92%E8%87%AA%E5%8B%95%E8%A8%BA%E6%96%AD%E3%81%97%E3%80%81%E9%80%A3%E7%95%AA%E6%8C%AF%E3%82%8A%E7%9B%B4%E3%81%97%E3%81%A8SRT%E2%87%84VTT%E5%A4%89%E6%8F%9B%E3%83%BB%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-subtitle-fixer%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Open%20an%20SRT%20or%20WebVTT%20file%20to%20shift%20every%20subtitle%20timestamp%20at%20once%20%28seconds%20or%20ms%29%20and%20correct%20framerate%20drift%20like%2023.976%E2%86%9225%20fps.%20It%20flags%20long%20lines%2C%20CPS%2C%20overlaps%20and%20sequence%20gaps%2C%20then%20renumbers%2C%20converts%20SRT%E2%87%84WebVTT%20and%20downloads.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-subtitle-fixer%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you typed.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルはこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file you pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">字幕の山を、一括で整える。</span><span class="en">Tidy a pile of subtitles in one pass.</span></h2>
+    <p>
+      <span class="ja">ずれを直し終わったら、あとは整形と書き出し。<b>SubStyle（¥2,480 / $19・POCKET25で$14.25）</b>は、タイミングを変えずに字幕の改行・行長・句読点を一括整形し、SRT・Shift_JIS SRT・WebVTT・ASS（Premiere Pro / DaVinci Resolve用）で書き出します。<b>QuietCut（¥3,980 / $29・POCKET25で$21.75）</b>は無音区間を一括カットし、SRT / VTT のタイムスタンプを切り取った分だけ自動で詰めます。<b>KoeNote（¥6,980 / $49・POCKET25で$36.75）</b>は音声・動画から文字起こしとSRT字幕・議事録を作ります。25商品をまとめて受け取るなら <b>全25商品ぜんぶ入りパック v1.3.0</b>（¥4,980 / $39・POCKET25で$29.25）。どれもデータはあなたのPCの中だけで動きます。</span>
+      <span class="en">Once the timing is fixed, next comes tidying and export. <b>SubStyle (¥2,480 / $19, $14.25 with POCKET25)</b> tidies line breaks, lengths and punctuation in one pass without touching timing and writes SRT, Shift_JIS SRT, WebVTT or ASS for Premiere Pro and DaVinci Resolve. <b>QuietCut (¥3,980 / $29, $21.75 with POCKET25)</b> cuts silent stretches in one pass and slides SRT / VTT timestamps back by exactly the time removed. <b>KoeNote (¥6,980 / $49, $36.75 with POCKET25)</b> turns audio and video into a transcript, SRT subtitles and minutes. To take all 25 tools at once there is the <b>All-Access Bundle v1.3.0</b> (¥4,980 / $39, or $29.25 with POCKET25). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.booth.pm/items/9279684?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=substyle" target="_blank" rel="noopener noreferrer"><span class="ja">SubStyle を見る（BOOTH ¥2,480）</span><span class="en">See SubStyle · BOOTH ¥2,480</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/substyle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=substyle" target="_blank" rel="noopener noreferrer"><span class="ja">SubStyle（Gumroad $19 → $14.25）</span><span class="en">SubStyle Gumroad · $19 → $14.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9332629?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut（BOOTH ¥3,980）</span><span class="en">QuietCut · BOOTH ¥3,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/quietcut?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut（Gumroad $29 → $21.75）</span><span class="en">QuietCut Gumroad · $29 → $21.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9250652?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote（BOOTH ¥6,980）</span><span class="en">KoeNote · BOOTH ¥6,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.3.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.3.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=srt-subtitle-fixer&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツールです。</span><span class="en">This tool is a free browser tool by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・行頭の句読点・重なりを一覧で確認</span><span class="en">line length, CPS, punctuation at line start and overlaps</span></span>
+      </a>
+      <a class="rellink" href="../audio-silence-checker/">
+        <b><span class="ja">無音区間チェッカー</span><span class="en">Audio silence checker</span></b>
+        <span><span class="ja">音声・動画の無音の位置・合計・カット後の長さ</span><span class="en">where the silence is, how much, and the length after cutting</span></span>
+      </a>
+      <a class="rellink" href="../loudness-checker/">
+        <b><span class="ja">ラウドネス＆True Peakチェッカー</span><span class="en">Loudness &amp; true peak checker</span></b>
+        <span><span class="ja">統合LUFS・True Peak・配信基準との差（dB）</span><span class="en">integrated LUFS, true peak and the gap to streaming targets</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces and counts</span></span>
+      </a>
+      <a class="rellink" href="../timestamp-converter/">
+        <b><span class="ja">日時・Unix変換</span><span class="en">Timestamp converter</span></b>
+        <span><span class="ja">Unix秒・ISO 8601・UTC・JSTを並べて確認</span><span class="en">Unix seconds, ISO 8601, UTC and JST side by side</span></span>
+      </a>
+      <a class="rellink" href="../csv-encoding-fixer/">
+        <b><span class="ja">CSV文字コード変換＆明細整形</span><span class="en">CSV encoding &amp; statement fixer</span></b>
+        <span><span class="ja">Shift_JIS／EUC-JPの明細CSVを自動判定してUTF-8へ</span><span class="en">detect Shift_JIS / EUC-JP and save as clean UTF-8</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=SRT%E3%83%BBWebVTT%E3%81%AE%E5%AD%97%E5%B9%95%E3%82%92%E9%96%8B%E3%81%8F%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E5%85%A8%E5%AD%97%E5%B9%95%E3%81%AE%E3%82%BF%E3%82%A4%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%92%E3%83%9F%E3%83%AA%E7%A7%92%EF%BC%8F%E7%A7%92%E3%81%A7%E4%B8%80%E6%8B%AC%E3%82%B7%E3%83%95%E3%83%88%E3%81%97%E3%80%8123.976%E2%86%9225%20fps%E3%81%AA%E3%81%A9%E3%81%AE%E3%83%95%E3%83%AC%E3%83%BC%E3%83%A0%E3%83%AC%E3%83%BC%E3%83%88%E5%B7%AE%E3%82%82%E8%A3%9C%E6%AD%A3%E3%80%82%E6%96%87%E5%AD%97%E6%95%B0%E3%83%BBCPS%E3%83%BB%E9%87%8D%E3%81%AA%E3%82%8A%E3%83%BB%E9%80%A3%E7%95%AA%E3%81%AE%E6%8A%9C%E3%81%91%E3%82%92%E8%87%AA%E5%8B%95%E8%A8%BA%E6%96%AD%E3%81%97%E3%80%81%E9%80%A3%E7%95%AA%E6%8C%AF%E3%82%8A%E7%9B%B4%E3%81%97%E3%81%A8SRT%E2%87%84VTT%E5%A4%89%E6%8F%9B%E3%83%BB%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fsrt-subtitle-fixer%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* srt-subtitle-fixer core — pure functions, no DOM, no network. */
+function sfStripBom(s) {
+  return String(s == null ? '' : s).replace(/^\uFEFF/, '');
+}
+
+function sfNormNewlines(s) {
+  return sfStripBom(s).replace(/\r\n?/g, '\n');
+}
+
+function sfNum(v, d) {
+  var n = parseFloat(v);
+  return isFinite(n) ? n : d;
+}
+
+function sfCharCount(s) {
+  return Array.from(String(s == null ? '' : s)).length;
+}
+
+function sfIsJapanese(s) {
+  return /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/.test(String(s));
+}
+
+function sfFmtNum(n) {
+  var x = Math.round(Number(n) || 0);
+  var s = String(x);
+  var out = '';
+  while (s.length > 3) {
+    out = ',' + s.slice(-3) + out;
+    s = s.slice(0, -3);
+  }
+  return s + out;
+}
+
+function sfPad(n, w) {
+  var t = String(n);
+  while (t.length < w) { t = '0' + t; }
+  return t;
+}
+
+/* "hh:mm:ss,mmm" / "hh:mm:ss.mmm" / "mm:ss.mmm" -> integer milliseconds, or null. */
+function sfParseTime(v) {
+  var s = String(v == null ? '' : v).trim().replace(',', '.');
+  var m = /^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?$/.exec(s);
+  if (!m) { return null; }
+  var h = m[1] !== undefined ? parseInt(m[1], 10) : 0;
+  var mi = parseInt(m[2], 10);
+  var se = parseInt(m[3], 10);
+  if (se > 59) { return null; }
+  if (m[1] !== undefined && mi > 59) { return null; }
+  var frac = (m[4] ? m[4] + '000' : '000').slice(0, 3);
+  return ((h * 3600 + mi * 60 + se) * 1000) + parseInt(frac, 10);
+}
+
+/* integer milliseconds -> "hh:mm:ss<sep>mmm" (negative clamps to 0). */
+function sfFormatTime(ms, sep) {
+  var t = Math.round(Number(ms) || 0);
+  if (t < 0) { t = 0; }
+  var h = Math.floor(t / 3600000); t -= h * 3600000;
+  var m = Math.floor(t / 60000); t -= m * 60000;
+  var s = Math.floor(t / 1000); t -= s * 1000;
+  return sfPad(h, 2) + ':' + sfPad(m, 2) + ':' + sfPad(s, 2) + (sep || '.') + sfPad(t, 3);
+}
+
+function sfDetectFormat(text) {
+  var t = sfNormNewlines(text);
+  if (/^WEBVTT(?:[ \t].*)?$/m.test(t) && /^\s*WEBVTT/.test(t)) { return 'vtt'; }
+  if (/\d{1,3}:\d{1,2}:\d{1,2}[,.]\d{1,3}\s*-->\s*\d{1,3}:\d{1,2}:\d{1,2}[,.]\d{1,3}/.test(t)) { return 'srt'; }
+  if (/\d{1,3}:\d{1,2}[,.]\d{1,3}\s*-->\s*\d{1,3}:\d{1,2}[,.]\d{1,3}/.test(t)) { return 'vtt'; }
+  return 'unknown';
+}
+
+/* Parse an SRT or WebVTT document.
+ * Returns { format, cues, errors, skipped }.
+ * Each cue: { n, srcIndex, identifier, start (ms), end (ms), settings, lines, plain }. */
+function sfParse(text) {
+  var raw = sfNormNewlines(text);
+  var format = sfDetectFormat(raw);
+  var blocks = raw.split(/\n{2,}/);
+  var cues = [];
+  var errors = [];
+  var skipped = 0;
+  for (var i = 0; i < blocks.length; i++) {
+    var lines = blocks[i].split('\n');
+    while (lines.length && lines[0].trim() === '') { lines.shift(); }
+    while (lines.length && lines[lines.length - 1].trim() === '') { lines.pop(); }
+    if (!lines.length) { continue; }
+
+    // WebVTT header block (WEBVTT plus optional header lines without a timing line)
+    if (/^WEBVTT(?:\s|$)/.test(lines[0].trim())) {
+      var hasTiming = false;
+      for (var w = 0; w < lines.length; w++) {
+        if (lines[w].indexOf('-->') >= 0) { hasTiming = true; break; }
+      }
+      if (!hasTiming) { continue; }
+      lines.shift();
+      while (lines.length && lines[0].trim() === '') { lines.shift(); }
+      if (!lines.length) { continue; }
+    }
+    if (/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0].trim())) { skipped++; continue; }
+
+    var srcIndex = null;
+    var identifier = '';
+    var ti = -1;
+    if (lines[0].indexOf('-->') < 0 && lines.length > 1 && lines[1].indexOf('-->') >= 0) {
+      identifier = lines[0].trim();
+      if (/^\d+$/.test(identifier)) { srcIndex = parseInt(identifier, 10); }
+      ti = 1;
+    } else {
+      for (var j = 0; j < lines.length && j < 3; j++) {
+        if (lines[j].indexOf('-->') >= 0) { ti = j; break; }
+      }
+    }
+    if (ti < 0) {
+      errors.push({
+        code: 'no-timing',
+        ja: 'タイミング行（-->）がないブロックを読み飛ばしました',
+        en: 'Skipped a block with no timing line (-->)',
+        detail: lines[0].trim().slice(0, 80)
+      });
+      continue;
+    }
+
+    var timing = lines[ti];
+    var arrow = timing.split('-->');
+    var left = (arrow[0] || '').trim();
+    var startStr = left.split(/\s+/)[0] || '';
+    var rightParts = (arrow[1] || '').trim().split(/\s+/);
+    var endStr = rightParts[0] || '';
+    var settings = rightParts.slice(1).join(' ');
+    var start = sfParseTime(startStr);
+    var end = sfParseTime(endStr);
+    if (start === null || end === null) {
+      errors.push({
+        code: 'bad-time',
+        ja: '時刻を読み取れませんでした: ' + timing.trim().slice(0, 70),
+        en: 'Could not read the timestamp: ' + timing.trim().slice(0, 70),
+        detail: ''
+      });
+      continue;
+    }
+
+    var body = lines.slice(ti + 1);
+    while (body.length && body[body.length - 1].trim() === '') { body.pop(); }
+    var plain = body.join('\n').replace(/<[^>]*>/g, '').replace(/\{[^}]*\}/g, '');
+    cues.push({
+      n: cues.length + 1,
+      srcIndex: srcIndex,
+      identifier: identifier,
+      start: start,
+      end: end,
+      settings: settings,
+      lines: body,
+      plain: plain
+    });
+  }
+  return { format: format, cues: cues, errors: errors, skipped: skipped };
+}
+
+/* Apply a framerate correction (source fps / target fps) then a millisecond shift.
+ * new = old * (fpsFrom / fpsTo) + shiftMs, rounded to the nearest millisecond and
+ * clamped to 0. Returns { cues, factor, shiftMs, fpsFrom, fpsTo, clamped }. */
+function sfApply(cues, opts) {
+  opts = opts || {};
+  var shiftMs = sfNum(opts.shiftMs, 0);
+  var fpsFrom = sfNum(opts.fpsFrom, 0);
+  var fpsTo = sfNum(opts.fpsTo, 0);
+  var factor = (fpsFrom > 0 && fpsTo > 0) ? fpsFrom / fpsTo : 1;
+  var out = [];
+  var clamped = 0;
+  for (var i = 0; i < cues.length; i++) {
+    var c = cues[i];
+    var s = Math.round(c.start * factor + shiftMs);
+    var e = Math.round(c.end * factor + shiftMs);
+    var hit = false;
+    if (s < 0) { s = 0; hit = true; }
+    if (e < 0) { e = 0; hit = true; }
+    if (hit) { clamped++; }
+    out.push({
+      n: c.n,
+      srcIndex: c.srcIndex,
+      identifier: c.identifier,
+      start: s,
+      end: e,
+      clamped: hit,
+      settings: c.settings,
+      lines: c.lines.slice(),
+      plain: c.plain
+    });
+  }
+  return {
+    cues: out,
+    factor: factor,
+    shiftMs: shiftMs,
+    fpsFrom: fpsFrom,
+    fpsTo: fpsTo,
+    clamped: clamped
+  };
+}
+
+function sfThresholds(opts) {
+  opts = opts || {};
+  return {
+    maxCps: sfNum(opts.maxCps, 20),
+    maxLineJa: sfNum(opts.maxLineJa, 20),
+    maxLineEn: sfNum(opts.maxLineEn, 42),
+    maxLines: sfNum(opts.maxLines, 2),
+    minDur: sfNum(opts.minDur, 0.7),
+    maxDur: sfNum(opts.maxDur, 7)
+  };
+}
+
+/* Diagnose the (already shifted) cues. Returns rows, findings, counts, stats. */
+function sfDiagnose(cues, opts) {
+  opts = opts || {};
+  var lim = sfThresholds(opts);
+  var format = opts.format || '';
+  var rows = [];
+  var findings = [];
+  var counts = { error: 0, warn: 0, info: 0 };
+  var totalChars = 0;
+  var spoken = 0;
+  var lineTotal = 0;
+  var spanFrom = null;
+  var spanTo = null;
+  var maxCps = 0;
+
+  for (var i = 0; i < cues.length; i++) {
+    var c = cues[i];
+    var issues = [];
+    var add = function (sev, code, ja, en) {
+      issues.push({ sev: sev, code: code, ja: ja, en: en });
+    };
+    var durMs = c.end - c.start;
+    var dur = durMs / 1000;
+    var textLines = [];
+    for (var k = 0; k < c.lines.length; k++) {
+      if (c.lines[k].trim() !== '') { textLines.push(c.lines[k].replace(/\s+$/, '')); }
+    }
+    var chars = sfCharCount(c.plain.replace(/\s+/g, ''));
+    var cps = dur > 0 ? chars / dur : 0;
+    if (cps > maxCps) { maxCps = cps; }
+    totalChars += chars;
+    if (dur > 0) { spoken += dur; }
+    lineTotal += textLines.length;
+    if (spanFrom === null || c.start < spanFrom) { spanFrom = c.start; }
+    if (spanTo === null || c.end > spanTo) { spanTo = c.end; }
+
+    if (c.clamped) {
+      add('warn', 'clamped', 'ずらした結果が0秒より前になったため、0秒に切り詰めました', 'Shifted before 0s, so it was clamped to 0s');
+    }
+    if (!c.plain.trim()) {
+      add('error', 'empty-text', '字幕テキストが空です', 'Subtitle text is empty');
+    }
+    if (dur <= 0) {
+      add('error', 'start-ge-end', '終了時刻が開始時刻と同じか、それより前です', 'End time is the same as or earlier than the start time');
+    } else {
+      if (dur < lim.minDur) {
+        add('warn', 'too-short', '表示が短すぎます（' + dur.toFixed(2) + '秒・目安' + lim.minDur + '秒以上）',
+          'Shown too briefly (' + dur.toFixed(2) + 's; guide ' + lim.minDur + 's+)');
+      }
+      if (dur > lim.maxDur) {
+        add('info', 'too-long', '表示が長すぎます（' + dur.toFixed(2) + '秒）', 'Shown too long (' + dur.toFixed(2) + 's)');
+      }
+      if (cps > lim.maxCps) {
+        add('warn', 'cps-high', '読み速度が速すぎます（' + cps.toFixed(1) + '文字/秒・上限' + lim.maxCps + '）',
+          'Reading speed too fast (' + cps.toFixed(1) + ' chars/s; limit ' + lim.maxCps + ')');
+      }
+    }
+    if (textLines.length > lim.maxLines) {
+      add('warn', 'too-many-lines', '行数が多すぎます（' + textLines.length + '行・上限' + lim.maxLines + '行）',
+        'Too many lines (' + textLines.length + ' lines; limit ' + lim.maxLines + ')');
+    }
+    var lineLens = [];
+    for (var m = 0; m < textLines.length; m++) {
+      var ln = textLines[m].replace(/^\s+|\s+$/g, '');
+      var jp = sfIsJapanese(ln);
+      var lineLim = jp ? lim.maxLineJa : lim.maxLineEn;
+      var n = sfCharCount(ln);
+      lineLens.push(n);
+      var snip = ln.slice(0, 22) + (ln.length > 22 ? '…' : '');
+      if (n > lineLim) {
+        add('warn', 'line-long',
+          (jp ? '日本語' : '英語') + 'の行が長すぎます（' + n + '字・目安' + lineLim + '字）: ' + snip,
+          (jp ? 'Japanese' : 'English') + ' line too long (' + n + ' chars; guide ' + lineLim + '): ' + snip);
+      }
+      if (/^[、。，．）」』？！ー・：；]/.test(ln)) {
+        add('warn', 'line-start-punct', '行頭に句読点が来ています: ' + snip, 'Line starts with punctuation: ' + snip);
+      }
+      if (/[「（『【]$/.test(ln)) {
+        add('info', 'line-end-bracket', '行末に開き括弧が来ています: …' + ln.slice(-12), 'Line ends with an opening bracket: …' + ln.slice(-12));
+      }
+    }
+
+    if (i > 0) {
+      var prev = cues[i - 1];
+      if (c.start < prev.start) {
+        add('warn', 'out-of-order', '直前の字幕より開始時刻が早くなっています', 'Starts earlier than the previous subtitle');
+      }
+      if (c.plain.trim() !== '' && c.plain.trim() === prev.plain.trim()) {
+        add('info', 'duplicate-text', '直前の字幕と本文が同じです', 'Same text as the previous subtitle');
+      }
+    }
+    if (c.srcIndex !== null && c.srcIndex !== i + 1) {
+      add('warn', 'number-gap', '連番が抜けています（元: ' + c.srcIndex + ' → 期待: ' + (i + 1) + '）',
+        'Sequence number out of order (was ' + c.srcIndex + ', expected ' + (i + 1) + ')');
+    }
+    if (c.srcIndex === null && format === 'srt') {
+      add('warn', 'number-missing', '連番がありません', 'No sequence number');
+    }
+
+    var next = cues[i + 1];
+    if (next) {
+      if (c.end > next.start + 1) {
+        add('warn', 'overlap', '次の字幕と重なっています（' + ((c.end - next.start) / 1000).toFixed(2) + '秒）',
+          'Overlaps the next subtitle (' + ((c.end - next.start) / 1000).toFixed(2) + 's)');
+      } else if (next.start - c.end > 3000) {
+        add('info', 'gap', '次の字幕まで' + ((next.start - c.end) / 1000).toFixed(1) + '秒の空白があります',
+          ((next.start - c.end) / 1000).toFixed(1) + 's blank before the next subtitle');
+      }
+    }
+
+    var worst = '';
+    for (var q = 0; q < issues.length; q++) {
+      var sev = issues[q].sev;
+      counts[sev]++;
+      findings.push({ n: c.n, sev: sev, code: issues[q].code, ja: issues[q].ja, en: issues[q].en });
+      if (sev === 'error') { worst = 'error'; }
+      else if (sev === 'warn' && worst !== 'error') { worst = 'warn'; }
+      else if (sev === 'info' && !worst) { worst = 'info'; }
+    }
+    rows.push({
+      n: c.n,
+      srcIndex: c.srcIndex,
+      start: c.start,
+      end: c.end,
+      dur: dur,
+      chars: chars,
+      cps: cps,
+      lines: textLines.length,
+      lineLens: lineLens,
+      worst: worst,
+      issues: issues,
+      text: c.plain
+    });
+  }
+
+  return {
+    format: format,
+    rows: rows,
+    findings: findings,
+    counts: counts,
+    thresholds: lim,
+    stats: {
+      cues: cues.length,
+      chars: totalChars,
+      spoken: spoken,
+      span: spanFrom === null ? 0 : (spanTo - spanFrom) / 1000,
+      avgCps: spoken > 0 ? totalChars / spoken : 0,
+      maxCps: maxCps,
+      lines: lineTotal,
+      issues: findings.length
+    }
+  };
+}
+
+/* Re-number the cues from 1 in their current order (returns a new array). */
+function sfRenumber(cues) {
+  var out = [];
+  for (var i = 0; i < cues.length; i++) {
+    out.push({
+      n: i + 1,
+      srcIndex: cues[i].srcIndex,
+      identifier: cues[i].identifier,
+      start: cues[i].start,
+      end: cues[i].end,
+      clamped: cues[i].clamped,
+      settings: cues[i].settings,
+      lines: cues[i].lines.slice(),
+      plain: cues[i].plain
+    });
+  }
+  return out;
+}
+
+/* Remove WebVTT-only tags when writing SRT text. */
+function sfCleanVttLinesForSrt(lines) {
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var ln = String(lines[i])
+      .replace(/<v(?:\.[^\s>]+)?(?:\s[^>]*)?>/g, '')
+      .replace(/<\/v>/g, '')
+      .replace(/<c(?:\.[^\s>]+)?>/g, '')
+      .replace(/<\/c>/g, '')
+      .replace(/<lang(?:\s[^>]*)?>/g, '')
+      .replace(/<\/lang>/g, '')
+      .replace(/<ruby>/g, '')
+      .replace(/<\/ruby>/g, '')
+      .replace(/<rt>/g, '')
+      .replace(/<\/rt>/g, '')
+      .replace(/<(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}>/g, '');
+    out.push(ln);
+  }
+  return out;
+}
+
+/* Serialize cues as SRT or WebVTT. opts: { renumber (default true), fromFormat }. */
+function sfSerialize(cues, format, opts) {
+  opts = opts || {};
+  var fmt = format === 'vtt' ? 'vtt' : 'srt';
+  var renumber = opts.renumber !== false;
+  var sep = fmt === 'srt' ? ',' : '.';
+  var blocks = [];
+  for (var i = 0; i < cues.length; i++) {
+    var c = cues[i];
+    var lines = fmt === 'srt' && opts.fromFormat === 'vtt' ? sfCleanVttLinesForSrt(c.lines) : c.lines.slice();
+    var text = lines.join('\n');
+    var head = sfFormatTime(c.start, sep) + ' --> ' + sfFormatTime(c.end, sep);
+    if (fmt === 'vtt' && c.settings) { head += ' ' + c.settings; }
+    var block = '';
+    if (fmt === 'srt') {
+      var num = renumber ? (i + 1) : (c.srcIndex !== null ? c.srcIndex : (c.n || (i + 1)));
+      block += num + '\n';
+    }
+    block += head + '\n' + text;
+    blocks.push(block);
+  }
+  var body = blocks.join('\n\n');
+  if (fmt === 'vtt') {
+    return body ? ('WEBVTT\n\n' + body + '\n') : 'WEBVTT\n';
+  }
+  return body ? body + '\n' : '';
+}
+/*==CORE-END==*/
+var SF_SAMPLE = '1\n00:00:01,000 --> 00:00:03,200\nこんにちは、今日は字幕のタイミングを一括で直す方法を紹介します\n\n2\n00:00:03,000 --> 00:00:04,500\nまずはずれを確認しましょう\n\n4\n00:00:04,500 --> 00:00:06,000\nSRTとWebVTTを相互変換できます\n\n5\n00:00:06,000 --> 00:00:06,000\nこの行は開始と終了が同じです\n\n7\n00:00:07,000 --> 00:00:09,000\n1秒間に二十文字を超える速い字幕は読みにくいので気をつけましょう\n';
+
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var pasteEl = document.getElementById('paste');
+  var sampleEl = document.getElementById('sample');
+  var clearEl = document.getElementById('clear');
+  var shiftEl = document.getElementById('shift');
+  var shiftUnitEl = document.getElementById('shiftUnit');
+  var fpsFromEl = document.getElementById('fpsFrom');
+  var fpsToEl = document.getElementById('fpsTo');
+  var fpsInfoEl = document.getElementById('fpsInfo');
+  var renumberEl = document.getElementById('renumber');
+  var outFormatEl = document.getElementById('outFormat');
+  var resetEl = document.getElementById('resetAdjust');
+  var statsEl = document.getElementById('stats');
+  var srcEl = document.getElementById('srcinfo');
+  var errListEl = document.getElementById('errlist');
+  var cueCountEl = document.getElementById('cuecount');
+  var onlyIssuesEl = document.getElementById('onlyIssues');
+  var cueTableEl = document.getElementById('cuetable');
+  var outEl = document.getElementById('out');
+  var nameEl = document.getElementById('outname');
+  var downloadEl = document.getElementById('download');
+  var copyOutEl = document.getElementById('copyOut');
+  var statusEl = document.getElementById('status');
+
+  var state = { mode: 'sample', text: SF_SAMPLE, fileName: '' };
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function usingPaste() {
+    return !!String(pasteEl.value || '').replace(/^\s+|\s+$/g, '');
+  }
+
+  function currentText() {
+    if (usingPaste()) { return pasteEl.value; }
+    return state.text || '';
+  }
+
+  function sourceKind() {
+    if (usingPaste()) { return 'paste'; }
+    return state.mode;
+  }
+
+  function readOpts() {
+    var mult = shiftUnitEl.value === 'ms' ? 1 : 1000;
+    var shiftMs = Math.round(sfNum(shiftEl.value, 0) * mult);
+    var fpsFrom = sfNum(fpsFromEl.value, 0);
+    var fpsTo = sfNum(fpsToEl.value, 0);
+    return { shiftMs: shiftMs, fpsFrom: fpsFrom, fpsTo: fpsTo };
+  }
+
+  function resetAdjust() {
+    shiftEl.value = '0';
+    shiftUnitEl.value = 's';
+    fpsFromEl.value = '';
+    fpsToEl.value = '';
+    outFormatEl.value = 'auto';
+    renumberEl.checked = true;
+  }
+
+  function shiftLabel(opts, factor) {
+    var parts = [];
+    if (opts.shiftMs !== 0) {
+      parts.push((opts.shiftMs > 0 ? '+' : '−') + (Math.abs(opts.shiftMs) / 1000).toFixed(3) + 's');
+    }
+    if (Math.abs(factor - 1) > 1e-9) {
+      parts.push('×' + factor.toFixed(5));
+    }
+    return parts.length ? parts.join(' ') : (lang() === 'en' ? 'none' : 'なし');
+  }
+
+  function renderFpsInfo(opts, factor) {
+    var a = opts.fpsFrom, b = opts.fpsTo;
+    if (a > 0 && b > 0) {
+      if (Math.abs(factor - 1) <= 1e-9) {
+        fpsInfoEl.innerHTML = jp('元と再生のfpsが同じ（' + a + '）なので補正しません。', 'Same source and playback fps (' + a + '), so no correction.');
+      } else {
+        fpsInfoEl.innerHTML = jp(
+          '字幕を作ったfps ' + a + ' → 再生するfps ' + b + '：時間を ×' + factor.toFixed(5) + ' に補正します。',
+          'Subtitle made for ' + a + ' fps → played at ' + b + ' fps: times are scaled by ×' + factor.toFixed(5) + '.'
+        );
+      }
+    } else if (a > 0 || b > 0) {
+      fpsInfoEl.innerHTML = jp('元のfpsと再生するfpsを両方入れてください（片方だけでは補正しません）。', 'Enter both the source and playback fps (one alone does not scale).');
+    } else {
+      fpsInfoEl.innerHTML = jp('フレームレート補正なし（必要なときだけ両方入力）。', 'No framerate correction (fill both only when needed).');
+    }
+  }
+
+  function renderStats(parsed, applied, diag, outFmt) {
+    var opts = readOpts();
+    var srcFmt = parsed.format === 'vtt' ? 'VTT' : parsed.format === 'srt' ? 'SRT' : '—';
+    var adjust = shiftLabel(opts, applied.factor);
+    statsEl.innerHTML =
+      tile(sfFmtNum(diag.stats.cues), jp('キュー', 'cues')) +
+      tile(sfFmtNum(diag.counts.error), jp('エラー', 'errors')) +
+      tile(sfFmtNum(diag.counts.warn), jp('要確認', 'warnings')) +
+      tile(diag.stats.cues ? diag.stats.avgCps.toFixed(1) : '—', jp('平均CPS', 'avg CPS')) +
+      tile(sfFmtNum(diag.stats.chars), jp('文字数', 'characters')) +
+      tile(srcFmt, jp('元の形式', 'source')) +
+      tile(diag.stats.cues ? outFmt.toUpperCase() : '—', jp('出力形式', 'output')) +
+      tile(esc(adjust), jp('調整', 'adjustment'));
+  }
+
+  function renderSource(parsed, applied) {
+    var kind = sourceKind();
+    var out = '';
+    var n = parsed.cues.length;
+    if (!n) {
+      out = jp('字幕が読み込まれていません。上の入力欄から .srt / .vtt ファイルを選ぶか、字幕テキストを貼り付けてください。',
+        'No subtitles loaded. Pick a .srt / .vtt file above or paste subtitle text.');
+    } else if (kind === 'sample') {
+      out = jp('サンプル：わざと問題を入れたSRT（' + n + 'キュー）を表示しています。',
+        'Sample: an SRT with deliberate problems (' + n + ' cues).');
+    } else if (kind === 'paste') {
+      out = jp('貼り付けたテキストから' + n + 'キューを見つけました。',
+        'Found ' + n + ' cues in the pasted text.');
+    } else if (kind === 'file') {
+      out = jp('読み込んだ「' + esc(state.fileName) + '」から' + n + 'キューを見つけました。',
+        'Found ' + n + ' cues in "' + esc(state.fileName) + '".');
+    } else {
+      out = jp('字幕はまだありません。', 'There are no subtitles yet.');
+    }
+    if (n && parsed.format === 'unknown') {
+      out += jp('（形式を判別できませんでした。SRTとして読み込みました）', ' (could not detect the format; read as SRT)');
+    }
+    if (parsed.errors.length) {
+      out += jp('（' + parsed.errors.length + 'ブロックを読み飛ばしました）', ' (' + parsed.errors.length + ' block(s) skipped)');
+    }
+    if (parsed.skipped) {
+      out += jp('（NOTEなど' + parsed.skipped + '件をスキップ）', ' (' + parsed.skipped + ' NOTE/style block(s) skipped)');
+    }
+    if (applied.clamped) {
+      out += jp('（' + applied.clamped + '件を0秒に切り詰めました）', ' (' + applied.clamped + ' cue(s) clamped to 0s)');
+    }
+    srcEl.innerHTML = out;
+
+    if (parsed.errors.length) {
+      var items = [];
+      for (var i = 0; i < parsed.errors.length; i++) {
+        var e = parsed.errors[i];
+        items.push('<li>' + esc(lang() === 'en' ? e.en : e.ja) + (e.detail ? ' <code>' + esc(e.detail) + '</code>' : '') + '</li>');
+      }
+      errListEl.innerHTML = items.join('');
+    } else {
+      errListEl.innerHTML = '';
+    }
+  }
+
+  function renderTable(diag, outFmt) {
+    var sep = outFmt === 'vtt' ? '.' : ',';
+    var rows = diag.rows;
+    var shown = [];
+    for (var i = 0; i < rows.length; i++) {
+      if (!onlyIssuesEl.checked || rows[i].issues.length) { shown.push(rows[i]); }
+    }
+    cueCountEl.innerHTML = jp(sfFmtNum(shown.length) + '件を表示（全' + sfFmtNum(rows.length) + '件）',
+      'showing ' + sfFmtNum(shown.length) + ' of ' + sfFmtNum(rows.length));
+
+    var html = '<thead><tr>' +
+      '<th>' + jp('#', '#') + '</th>' +
+      '<th>' + jp('開始 – 終了', 'start – end') + '</th>' +
+      '<th>' + jp('秒', 'sec') + '</th>' +
+      '<th>' + jp('文字', 'chars') + '</th>' +
+      '<th>' + jp('CPS', 'CPS') + '</th>' +
+      '<th>' + jp('行', 'lines') + '</th>' +
+      '<th>' + jp('指摘', 'findings') + '</th>' +
+      '</tr></thead><tbody>';
+
+    if (!rows.length) {
+      html += '<tr><td colspan="7" class="empty">' +
+        jp('字幕が読み込まれていません。.srt / .vtt ファイルを選ぶか、字幕テキストを貼り付けてください。',
+           'No subtitles loaded. Pick a .srt / .vtt file or paste subtitle text.') + '</td></tr>';
+    } else if (!shown.length) {
+      html += '<tr><td colspan="7" class="empty">' +
+        jp('指摘のあるキューはありません。', 'No cues with findings.') + '</td></tr>';
+    }
+
+    for (var k = 0; k < shown.length; k++) {
+      var r = shown[k];
+      var cls = r.worst ? ' row-' + r.worst : '';
+      var idxCell = '<b>' + r.n + '</b>';
+      if (r.srcIndex !== null && r.srcIndex !== r.n) {
+        idxCell += '<small>' + jp('元 ' + r.srcIndex, 'was ' + r.srcIndex) + '</small>';
+      }
+      var issuesHtml = '';
+      if (r.issues.length) {
+        var arr = [];
+        for (var q = 0; q < r.issues.length; q++) {
+          var it = r.issues[q];
+          arr.push('<span class="is ' + it.sev + '">' + esc(lang() === 'en' ? it.en : it.ja) + '</span>');
+        }
+        issuesHtml = arr.join('');
+      } else {
+        issuesHtml = '<span class="ok">OK</span>';
+      }
+      html += '<tr class="cu' + cls + '">' +
+        '<td class="cnum">' + idxCell + '</td>' +
+        '<td class="ctime">' + sfFormatTime(r.start, sep) + '<br><span class="arrow">→</span> ' + sfFormatTime(r.end, sep) + '</td>' +
+        '<td class="cnum">' + r.dur.toFixed(2) + '</td>' +
+        '<td class="cnum">' + sfFmtNum(r.chars) + '</td>' +
+        '<td class="cnum">' + (r.dur > 0 ? r.cps.toFixed(1) : '—') + '</td>' +
+        '<td class="cnum">' + r.lines + '</td>' +
+        '<td class="cissues">' + issuesHtml + '</td>' +
+        '</tr>';
+    }
+    html += '</tbody>';
+    cueTableEl.innerHTML = html;
+  }
+
+  function setOptions(sel, labels) {
+    for (var i = 0; i < sel.options.length && i < labels.length; i++) {
+      sel.options[i].textContent = labels[i];
+    }
+  }
+
+  function applyOptionTexts() {
+    var en = lang() === 'en';
+    setOptions(shiftUnitEl, en ? ['seconds', 'milliseconds'] : ['秒', 'ミリ秒']);
+    setOptions(outFormatEl, en
+      ? ['Same as input (SRT → SRT / VTT → VTT)', 'Convert to SRT', 'Convert to WebVTT']
+      : ['入力と同じ（SRT → SRT / VTT → VTT）', 'SRT に変換', 'WebVTT に変換']);
+  }
+
+  function render() {
+    applyOptionTexts();
+    var text = currentText();
+    var parsed = sfParse(text);
+    var has = parsed.cues.length > 0;
+    var opts = readOpts();
+    var applied = sfApply(parsed.cues, opts);
+    var outFmt = outFormatEl.value === 'auto'
+      ? (parsed.format === 'vtt' ? 'vtt' : 'srt')
+      : outFormatEl.value;
+    var diagFmt = parsed.format === 'srt' ? 'srt' : (parsed.format === 'vtt' ? 'vtt' : '');
+    var diag = sfDiagnose(applied.cues, {
+      format: diagFmt, maxCps: 20, maxLineJa: 20, maxLineEn: 42, maxLines: 2, minDur: 0.7, maxDur: 7
+    });
+    var outText = has ? sfSerialize(applied.cues, outFmt, {
+      renumber: renumberEl.checked, fromFormat: parsed.format
+    }) : '';
+
+    renderFpsInfo(opts, applied.factor);
+    renderStats(parsed, applied, diag, outFmt);
+    renderSource(parsed, applied);
+    renderTable(diag, outFmt);
+
+    outEl.value = outText;
+    downloadEl.disabled = !has;
+    copyOutEl.disabled = !has;
+    outEl.setAttribute('data-format', outFmt);
+
+    if (!has) {
+      statusEl.innerHTML = jp('ここに字幕はまだありません。', 'There are no subtitles here yet.');
+    } else {
+      statusEl.innerHTML = jp(
+        diag.stats.cues + 'キュー・要確認' + (diag.counts.error + diag.counts.warn) + '件・' + sfFmtNum(diag.stats.chars) + '文字。すべてこのタブの中だけで処理しています。',
+        diag.stats.cues + ' cues · ' + (diag.counts.error + diag.counts.warn) + ' to check · ' + sfFmtNum(diag.stats.chars) + ' chars, all processed inside this tab.'
+      );
+    }
+  }
+
+  function readFile(file) {
+    if (!file) { return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      state.mode = 'file';
+      state.text = String(reader.result == null ? '' : reader.result);
+      state.fileName = file.name || '';
+      pasteEl.value = '';
+      resetAdjust();
+      render();
+      statusEl.innerHTML = jp('「' + esc(state.fileName) + '」を読み込みました（このタブの中だけ）。',
+        'Loaded "' + esc(state.fileName) + '" (inside this tab only).');
+    };
+    reader.onerror = function () {
+      statusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  fileEl.addEventListener('change', function () {
+    if (fileEl.files && fileEl.files.length) { readFile(fileEl.files[0]); }
+  });
+  dropEl.addEventListener('dragover', function (e) { e.preventDefault(); dropEl.classList.add('over'); });
+  dropEl.addEventListener('dragleave', function () { dropEl.classList.remove('over'); });
+  dropEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropEl.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { readFile(e.dataTransfer.files[0]); }
+  });
+
+  pasteEl.addEventListener('input', function () { render(); });
+  shiftEl.addEventListener('input', function () { render(); });
+  shiftUnitEl.addEventListener('change', function () { render(); });
+  fpsFromEl.addEventListener('input', function () { render(); });
+  fpsToEl.addEventListener('input', function () { render(); });
+  outFormatEl.addEventListener('change', function () { render(); });
+  renumberEl.addEventListener('change', function () { render(); });
+  onlyIssuesEl.addEventListener('change', function () { render(); });
+
+  resetEl.addEventListener('click', function () {
+    resetAdjust();
+    render();
+    statusEl.innerHTML = jp('タイミングと出力形式の調整をリセットしました。', 'Reset the timing and output settings.');
+  });
+
+  sampleEl.addEventListener('click', function () {
+    state.mode = 'sample';
+    state.text = SF_SAMPLE;
+    state.fileName = '';
+    pasteEl.value = '';
+    fileEl.value = '';
+    resetAdjust();
+    render();
+  });
+
+  clearEl.addEventListener('click', function () {
+    state.mode = 'empty';
+    state.text = '';
+    state.fileName = '';
+    pasteEl.value = '';
+    fileEl.value = '';
+    resetAdjust();
+    render();
+  });
+
+  copyOutEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    copyText(text, function () {
+      statusEl.innerHTML = jp('出力した字幕をコピーしました（' + sfFmtNum(text.length) + '文字）。',
+        'Copied the output subtitles (' + sfFmtNum(text.length) + ' characters).');
+    });
+  });
+
+  downloadEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    var fmt = outEl.getAttribute('data-format') === 'vtt' ? 'vtt' : 'srt';
+    var name = String(nameEl.value || 'subtitles-fixed').replace(/[\\/:*?"<>|]+/g, '_').replace(/^\s+|\s+$/g, '');
+    if (!name) { name = 'subtitles-fixed'; }
+    if (!/\.(srt|vtt)$/i.test(name)) { name += '.' + fmt; }
+    var blob = new Blob([text], { type: fmt === 'vtt' ? 'text/vtt;charset=utf-8' : 'application/x-subrip;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    statusEl.innerHTML = jp('「' + esc(name) + '」としてダウンロードしました。', 'Downloaded as "' + esc(name) + '".');
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var b = 0; b < langButtons.length; b++) {
+    langButtons[b].addEventListener('click', function () { render(); });
+  }
+
+  resetAdjust();
+  render();
+})();
+</script>
+</body>
+</html>
