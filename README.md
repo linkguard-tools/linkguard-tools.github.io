@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **25 free browser tools:** https://linkguard-tools.github.io/tools/
+- **26 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 25 free browser tools (nothing uploaded)
+## 26 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -37,6 +37,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Chat export → Markdown](https://linkguard-tools.github.io/tools/chat-exporter/) | Open a ChatGPT or Claude export (`conversations.json` or a single conversation), preview the threads and convert one at a time to Markdown with YAML front matter for Obsidian — code fences and TeX kept as written, nothing uploaded |
 | [Invoice T-number checker & multi-rate tax](https://linkguard-tools.github.io/tools/invoice-number-checker/) | Paste invoice registration numbers (T + 13 digits) for a batch shape and check-digit (modulus 9) verdict, normalising full-width digits and hyphens; total 10% / 8% / exempt amounts and compare floor, round and ceiling, then download CSV — nothing uploaded |
 | [CSV encoding & statement fixer](https://linkguard-tools.github.io/tools/csv-encoding-fixer/) | Open a bank or card statement CSV (or paste it): detect Shift_JIS / EUC-JP / UTF-8 / UTF-16, convert to UTF-8, skip preamble rows, find the header, normalise dates to YYYY-MM-DD, strip commas / ¥ / 円 from amounts, drop duplicate rows and download a UTF-8 CSV with BOM — nothing uploaded |
+| [Notion export link & image checker](https://linkguard-tools.github.io/tools/notion-md-checker/) | Open a Notion "Markdown & CSV" export (several .md files, a folder or pasted Markdown): check relative links, percent-encoding problems, 32-hex-ID path candidates, missing images and attachments, orphan pages and heading structure; save a CSV or text report — nothing uploaded |
 
 ## 25 paid tools (bought once)
 
@@ -83,8 +84,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (25 paid tools and 25 free tools, both languages)
-- `tools/` — the 25 free browser tools and their index
+- `index.html` — the store page (25 paid tools and 26 free tools, both languages)
+- `tools/` — the 26 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
