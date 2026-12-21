@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="音声ファイル（.wav / .mp3 / .m4a / .flac / .ogg / .opus）をブラウザにドロップすると、コンテナとコーデック、サンプルレート、チャンネル数、ビット深度・ビットレート、長さ、埋め込みタグ、WAVのチャンク構成を、ヘッダーだけを読んでその場で表示。16kHz・モノラル・16-bit PCM WAVかどうかの文字起こし前チェック、RIFFサイズの不一致や末尾の余りデータ、非可逆形式の再エンコード注意まで診断し、レポートをテキスト／JSONでコピー・ダウンロードできます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/audio-format-inspector/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="音声ファイル（.wav / .mp3 / .m4a / .flac / .ogg / .opus）をブラウザにドロップすると、コンテナとコーデック、サンプルレート、チャンネル数、ビット深度・ビットレート、長さ、埋め込みタグ、WAVのチャンク構成を、ヘッダーだけを読んでその場で表示。16kHz・モノラル・16-bit PCM WAVかどうかの文字起こし前チェック、RIFFサイズの不一致や末尾の余りデータ、非可逆形式の再エンコード注意まで診断し、レポートをテキスト／JSONでコピー・ダウンロードできます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/audio-format-inspector/og.png">
+<meta name="twitter:image:alt" content="音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="音声ファイル（.wav / .mp3 / .m4a / .flac / .ogg / .opus）をブラウザにドロップすると、コンテナとコーデック、サンプルレート、チャンネル数、ビット深度・ビットレート、長さ、埋め込みタグ、WAVのチャンク構成を、ヘッダーだけを読んでその場で表示。16kHz・モノラル・16-bit PCM WAVかどうかの文字起こし前チェック、RIFFサイズの不一致や末尾の余りデータ、非可逆形式の再エンコード注意まで診断し、レポートをテキスト／JSONでコピー・ダウンロードできます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/audio-format-inspector/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/audio-format-inspector/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .drop.over { border-color: #0d0e12; background: #f6f7fb; }
+  .drop-note { font-size: 13.5px; font-weight: 600; margin: 6px 0 0; }
+  .drop-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #0e7490; font-weight: 700; }
+  .finding-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fd { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; background: #fbfbfd; }
+  .fd .fbadge { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-top: 1px; }
+  .fd .fdtext { min-width: 0; overflow-wrap: anywhere; }
+  .fd-error { background: #fff4f2; border-color: #f0c9c2; }
+  .fd-error .fbadge { background: #b42318; color: #fff; }
+  .fd-warn { background: #fffbef; border-color: #efdcae; }
+  .fd-warn .fbadge { background: #b45309; color: #fff; }
+  .fd-ok { background: #f1faf4; border-color: #c5e6d3; }
+  .fd-ok .fbadge { background: #0f6b36; color: #fff; }
+  .fd-info { background: #f5f8ff; border-color: #d4deef; }
+  .fd-info .fbadge { background: #3c4453; color: #fff; }
+  .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 10px 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .details { grid-template-columns: 1fr; } }
+  .details > div { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 7px 0; min-width: 0; }
+  .details dt { flex: 0 0 42%; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .details dd { flex: 1 1 auto; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .taglist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .taglist li { display: flex; gap: 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere; }
+  .taglist b { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .tablewrap table { min-width: 520px; }
+  .tablewrap th, .tablewrap td { white-space: normal; }
+  .cid { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+  #out { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div { min-width: 0; }
+  .status { min-height: 1.4em; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/audio-format-inspector/#webapp",
+   "name": "音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断",
+   "alternateName": "Audio File Spec Inspector — WAV / MP3 / M4A / FLAC / OGG format diagnostics",
+   "url": "https://linkguard-tools.github.io/tools/audio-format-inspector/",
+   "description": "音声ファイル（.wav / .mp3 / .m4a / .flac / .ogg / .opus）を開いて、コンテナとコーデック、サンプルレート、チャンネル数、ビット深度・ビットレート、長さ、埋め込みタグ、WAVのチャンク構成をヘッダーから表示する無料ブラウザツール。16kHz・モノラル・16-bit PCM WAVかどうかの文字起こし前チェック、RIFFサイズの不一致・末尾の余りデータ・非可逆形式の再エンコード注意まで診断し、レポートをテキスト／JSONでコピー・ダウンロードできます。100%ブラウザの中で完結し、ファイルはどこにも送信されません。",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/audio-format-inspector/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "音声ファイル仕様チェッカー — WAV / MP3 / M4A / FLAC / OGG の形式・品質診断",
+     "item": "https://linkguard-tools.github.io/tools/audio-format-inspector/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="Audio File Spec Inspector — WAV / MP3 / M4A / FLAC / OGG format diagnostics (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ アップロード0</span><span class="en">Free browser tool · no uploads</span></p>
+    <h1><span class="ja">音声ファイルの中身を、<br><span class="thin">渡す前に確かめる。</span></span>
+        <span class="en">Look inside an audio file<br><span class="thin">before you hand it over.</span></span></h1>
+    <p class="lead"><span class="ja">音声ファイル（<code>.wav</code> / <code>.mp3</code> / <code>.m4a</code> / <code>.flac</code> / <code>.ogg</code> / <code>.opus</code>）をこのページにドロップすると、コンテナとコーデック、サンプルレート、チャンネル数、ビット深度・ビットレート、長さ、埋め込みタグ、WAVのチャンク構成を、ヘッダーだけを読んで表示します。16kHz・モノラル・16-bit PCM WAVかどうか（文字起こしに出しやすい形か）、RIFFサイズの不一致や末尾の余りデータ、非可逆形式の再エンコード注意まで診断し、レポートをテキスト／JSONで書き出せます。ファイルはどこにも送信しません。</span>
+        <span class="en">Drop an audio file (<code>.wav</code>, <code>.mp3</code>, <code>.m4a</code>, <code>.flac</code>, <code>.ogg</code> or <code>.opus</code>) and this page reads its header to show the container and codec, sample rate, channels, bit depth or bitrate, length, embedded tags and the WAV chunk layout. It tells you whether the file is already a 16 kHz mono 16-bit PCM WAV (the shape transcription likes), flags RIFF size mismatches, trailing bytes and lossy re-encoding, and lets you export the report as text or JSON. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. 音声ファイルを読み込む</span><span class="en">1. Load an audio file</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="file"><span class="ja">音声ファイル（.wav / .mp3 / .m4a / .flac / .ogg / .opus）</span><span class="en">Audio file (.wav / .mp3 / .m4a / .flac / .ogg / .opus)</span></label>
+          <div id="drop" class="drop">
+            <input type="file" id="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.oga,.opus,audio/*" aria-label="Audio file">
+            <p class="drop-note"><span class="ja">ここにドラッグ＆ドロップ、またはクリックして選ぶ</span><span class="en">Drop it here, or click to choose</span></p>
+            <p class="drop-sub"><span class="ja">ヘッダーだけを読みます（アップロードなし）</span><span class="en">Reads the header only — nothing is uploaded</span></p>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sampleClean"><span class="ja">サンプル（16kHzモノラルWAV）</span><span class="en">Sample (16 kHz mono WAV)</span></button>
+            <button type="button" class="btn btn-ghost" id="sampleMessy"><span class="ja">サンプル（崩れたWAV）</span><span class="en">Sample (broken WAV)</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このツールでできること</span><span class="en">What this tool does</span></p>
+          <ul class="checklist">
+            <li><span class="ja">WAV / MP3 / M4A（AAC・ALAC）/ FLAC / OGG（Vorbis・Opus）のヘッダー解析</span><span class="en">Header analysis for WAV / MP3 / M4A (AAC, ALAC) / FLAC / OGG (Vorbis, Opus)</span></li>
+            <li><span class="ja">サンプルレート・チャンネル・ビット深度／ビットレート・長さ・1分あたりの容量</span><span class="en">Sample rate, channels, bit depth or bitrate, length and data per minute</span></li>
+            <li><span class="ja">WAVのチャンク内訳（fmt / data / LIST-INFO / cue / fact / bext など）と RIFFサイズの整合チェック</span><span class="en">WAV chunk layout (fmt, data, LIST-INFO, cue, fact, bext…) and RIFF size check</span></li>
+            <li><span class="ja">「16kHz・モノラル・16-bit PCM WAV」かどうかの文字起こし前チェック</span><span class="en">A pre-transcription check for 16 kHz mono 16-bit PCM WAV</span></li>
+            <li><span class="ja">可逆／非可逆、CBR／VBR、ID3・Vorbisコメント・LIST-INFO のタグ表示</span><span class="en">Lossless or lossy, CBR or VBR, ID3 / Vorbis comment / LIST-INFO tags</span></li>
+            <li><span class="ja">レポートをテキスト／JSONでコピー・ダウンロード</span><span class="en">Copy or download the report as text or JSON</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 仕様（サマリー）</span><span class="en">2. Specs at a glance</span></p>
+      <div class="kv" id="stats"></div>
+      <p class="hint" id="srcinfo"></p>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 自動診断（形式・整合性・文字起こし向き）</span><span class="en">3. Diagnostics (format, integrity, transcription readiness)</span></p>
+      <ul class="finding-list" id="findings"></ul>
+      <p class="subhead" style="margin-top:20px"><span class="ja">仕様の詳細</span><span class="en">Full details</span></p>
+      <dl class="details" id="details"></dl>
+
+      <div id="chunksWrap" hidden>
+        <p class="subhead" style="margin-top:20px"><span class="ja">WAVのチャンク構成</span><span class="en">WAV chunk layout</span></p>
+        <div class="tablewrap"><table id="chunks">
+          <thead><tr>
+            <th><span class="ja">オフセット</span><span class="en">Offset</span></th>
+            <th><span class="ja">チャンク</span><span class="en">Chunk</span></th>
+            <th><span class="ja">サイズ</span><span class="en">Size</span></th>
+            <th><span class="ja">内容</span><span class="en">What it is</span></th>
+          </tr></thead>
+          <tbody id="chunksBody"></tbody>
+        </table></div>
+      </div>
+
+      <div id="tagsWrap" hidden>
+        <p class="subhead" style="margin-top:20px"><span class="ja">埋め込みタグ</span><span class="en">Embedded tags</span></p>
+        <ul class="taglist" id="tags"></ul>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">4. レポートを書き出す</span><span class="en">4. Export the report</span></p>
+      <div class="row" style="margin-bottom:10px">
+        <label class="lbl" for="outFormat" style="margin:0"><span class="ja">形式</span><span class="en">Format</span></label>
+        <select id="outFormat" style="width:auto;flex:0 1 auto">
+          <option value="text">テキスト（.txt）</option>
+          <option value="json">JSON（.json）</option>
+        </select>
+        <label class="lbl" for="outname" style="margin:0"><span class="ja">ファイル名</span><span class="en">File name</span></label>
+        <input type="text" id="outname" value="audio-report" aria-label="Report file name" style="flex:1 1 180px;min-width:0;width:auto">
+        <button type="button" class="btn btn-primary" id="download" disabled><span class="ja">ダウンロード</span><span class="en">Download</span></button>
+        <button type="button" class="btn btn-ghost" id="copyOut" disabled><span class="ja">コピー</span><span class="en">Copy</span></button>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Report output" style="min-height:240px"></textarea>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#eef7f9;border:1px solid #bfe0e8;border-left:4px solid #0e7490;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#0e5d73}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#0e7490;color:#f4fbfd}.pkup-solid:hover{background:#0b5a70}.pkup-line{border:1px solid #a9d3de;color:#0e5d73;background:#fbfeff}.pkup-line:hover{border-color:#0e7490}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#0e5d73;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid editions · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">文字起こしも、ラウドネス合わせも、録音の中身を確かめてから。</span><span class="en">Before you transcribe or normalise, check what is inside the recording.</span></p>
+  <p class="pkup-desc"><span class="ja"><b>KoeNote</b> は音声・動画から文字起こし・SRT字幕・議事録を作るデスクトップアプリ。16kHz・モノラル・16-bit PCM WAVは再エンコードせずに文字起こしへ渡せます。<b>LoudNorm Studio</b> は ffmpeg の EBU R128 で測り、YouTube −14／Podcast −16／放送 −23 LUFS のような目標へ2パスで合わせます。<b>QuietCut</b> は無音区間を一括カットし、SRT / VTT の字幕時刻を切り取った分だけ詰めます。どれも手元のPCの中だけで動きます。</span><span class="en"><b>KoeNote</b> turns audio and video into a transcript, SRT subtitles and minutes — and passes a 16 kHz mono 16-bit PCM WAV straight to transcription without re-encoding. <b>LoudNorm Studio</b> measures with ffmpeg's EBU R128 and renders a second pass to hit a target such as YouTube −14 / podcast −16 / broadcast −23 LUFS. <b>QuietCut</b> cuts every silent stretch in one pass and slides SRT / VTT subtitles back by the time removed. All run on your own machine.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9250652?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote — BOOTH ¥6,980</span><span class="en">KoeNote — BOOTH ¥6,980</span></a>
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9356656?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">LoudNorm Studio — BOOTH ¥2,980</span><span class="en">LoudNorm Studio — BOOTH ¥2,980</span></a>
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9332629?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut — BOOTH ¥3,980</span><span class="en">QuietCut — BOOTH ¥3,980</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/koenote?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote Gumroad $49 → $36.75（POCKET25）</span><span class="en">KoeNote Gumroad $49 → $36.75 with POCKET25</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/loudnorm-studio?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">LoudNorm Studio Gumroad $24 → $18（POCKET25）</span><span class="en">LoudNorm Studio Gumroad $24 → $18 with POCKET25</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/quietcut?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut Gumroad $29 → $21.75（POCKET25）</span><span class="en">QuietCut Gumroad $29 → $21.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">まとめて受け取る：</span><span class="en">All at once: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.4.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.4.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick stays inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">このツールは、ファイルの先頭と末尾のヘッダーだけを読んで仕様と診断を表示します（音声データのデコードや波形・音量の計測はしません）。サンプルレートや長さはファイルに書かれた宣言値です。WAVは RIFF / fmt / data などのチャンクを読み、RIFFサイズと実ファイルサイズの差、dataチャンク後の余り、0バイトのdata、途中で切れたdataを指摘します。MP3は ID3v2 / ID3v1、Xing / Info / VBRI ヘッダー、先頭フレームを読み、VBRヘッダーがない場合は先頭64フレームからの推定になります。FLACは STREAMINFO と Vorbisコメント、Oggは Opus / Vorbis のIDヘッダーと最終ページの granule、M4Aは moov / mvhd / mdhd と stsd（AAC・ALAC）を読みます。文字起こし向けの判定は「16kHz・モノラル・16-bit PCM WAV」かどうかの目安で、KoeNoteはそれ以外の音声も取り込み時に16kHzモノラルへ揃えます。診断は目安であり、配信先や取引先の仕様を保証するものではありません。ファイルはどこにも送信されません。</span><span class="en">This tool reads only the header at the start (and end) of your file to show specs and diagnostics — it does not decode the audio or measure loudness or waveforms. Sample rate and length are the declared header values. For WAV it reads the RIFF / fmt / data chunks and flags a RIFF size that disagrees with the real file size, extra bytes after data, a zero-byte data chunk and a truncated data chunk. For MP3 it reads ID3v2 / ID3v1, the Xing / Info / VBRI header and the first frames; without a VBR header the length is estimated from the first 64 frames. For FLAC it reads STREAMINFO and Vorbis comments; for Ogg, the Opus / Vorbis identification header and the last page granule; for M4A, moov / mvhd / mdhd and stsd (AAC or ALAC). The transcription verdict is a guide for “16 kHz mono 16-bit PCM WAV”; KoeNote normalises other audio to 16 kHz mono on import. Diagnostics are guidance, not a guarantee of any platform's delivery spec. Nothing is uploaded.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E9%9F%B3%E5%A3%B0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%EF%BC%88.wav%20%2F%20.mp3%20%2F%20.m4a%20%2F%20.flac%20%2F%20.ogg%20%2F%20.opus%EF%BC%89%E3%82%92%E9%96%8B%E3%81%8F%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%82%B3%E3%83%B3%E3%83%86%E3%83%8A%E3%83%BB%E3%82%B3%E3%83%BC%E3%83%87%E3%83%83%E3%82%AF%E3%83%BB%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%AC%E3%83%BC%E3%83%88%E3%83%BB%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB%E3%83%BB%E3%83%93%E3%83%83%E3%83%88%E6%B7%B1%E5%BA%A6%EF%BC%8F%E3%83%93%E3%83%83%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88%E3%83%BB%E9%95%B7%E3%81%95%E3%83%BB%E3%82%BF%E3%82%B0%E3%83%BBWAV%E3%81%AE%E3%83%81%E3%83%A3%E3%83%B3%E3%82%AF%E6%A7%8B%E6%88%90%E3%82%92%E3%83%98%E3%83%83%E3%83%80%E3%83%BC%E3%81%8B%E3%82%89%E8%A1%A8%E7%A4%BA%E3%80%8216kHz%E3%83%A2%E3%83%8E%E3%83%A9%E3%83%AB16-bit%20PCM%20WAV%E3%81%8B%E3%81%A9%E3%81%86%E3%81%8B%E3%81%AE%E6%96%87%E5%AD%97%E8%B5%B7%E3%81%93%E3%81%97%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%84RIFF%E3%82%B5%E3%82%A4%E3%82%BA%E3%81%AE%E4%B8%8D%E4%B8%80%E8%87%B4%E3%82%82%E8%A8%BA%E6%96%AD%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Faudio-format-inspector%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Open%20an%20audio%20file%20%28.wav%20%2F%20.mp3%20%2F%20.m4a%20%2F%20.flac%20%2F%20.ogg%20%2F%20.opus%29%20to%20see%20its%20container%2C%20codec%2C%20sample%20rate%2C%20channels%2C%20bit%20depth%20or%20bitrate%2C%20length%2C%20tags%20and%20WAV%20chunk%20layout%20%E2%80%94%20read%20from%20the%20header.%20It%20also%20checks%20whether%20it%20is%20a%2016%20kHz%20mono%2016-bit%20PCM%20WAV%20ready%20for%20transcription.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Faudio-format-inspector%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends your file.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">選んだファイルはこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads the file you pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。処理はすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. All processing is local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">文字起こしも、ラウドネス合わせも、録音の中身を確かめてから。</span><span class="en">Before you transcribe or normalise, check what is inside the recording.</span></h2>
+    <p>
+      <span class="ja">中身を確かめ終わったら、次は文字起こしと配信レベル。<b>KoeNote（¥6,980 / $49・POCKET25で$36.75）</b>は音声・動画から文字起こし・SRT字幕・議事録を作り、16kHz・モノラル・16-bit PCM WAVは再エンコードせずに文字起こしへ渡します。<b>LoudNorm Studio（¥2,980 / $24・POCKET25で$18）</b>は ffmpeg の EBU R128 で測り、YouTube −14 / Podcast −16 / 放送 −23 LUFS のような目標へ2パスで合わせます。<b>QuietCut（¥3,980 / $29・POCKET25で$21.75）</b>は無音区間を一括カットし、SRT / VTT の字幕時刻を切り取った分だけ自動で詰めます。25商品をまとめて受け取るなら <b>全25商品ぜんぶ入りパック v1.4.0</b>（¥4,980 / $39・POCKET25で$29.25）。どれもデータはあなたのPCの中だけで動きます。</span>
+      <span class="en">Once the file checks out, next comes transcription and delivery level. <b>KoeNote (¥6,980 / $49, $36.75 with POCKET25)</b> turns audio and video into a transcript, SRT subtitles and minutes, and passes a 16 kHz mono 16-bit PCM WAV straight through without re-encoding. <b>LoudNorm Studio (¥2,980 / $24, $18 with POCKET25)</b> measures with ffmpeg's EBU R128 and renders a second pass to hit a target such as YouTube −14 / podcast −16 / broadcast −23 LUFS. <b>QuietCut (¥3,980 / $29, $21.75 with POCKET25)</b> cuts silent stretches in one pass and slides SRT / VTT timestamps back by exactly the time removed. To take all 25 tools at once there is the <b>All-Access Bundle v1.4.0</b> (¥4,980 / $39, or $29.25 with POCKET25). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.booth.pm/items/9250652?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote を見る（BOOTH ¥6,980）</span><span class="en">See KoeNote · BOOTH ¥6,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/koenote?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=koenote" target="_blank" rel="noopener noreferrer"><span class="ja">KoeNote（Gumroad $49 → $36.75）</span><span class="en">KoeNote Gumroad · $49 → $36.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9356656?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">LoudNorm Studio（BOOTH ¥2,980）</span><span class="en">LoudNorm Studio · BOOTH ¥2,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/loudnorm-studio?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=loudnorm" target="_blank" rel="noopener noreferrer"><span class="ja">LoudNorm Studio（Gumroad $24 → $18）</span><span class="en">LoudNorm Studio Gumroad · $24 → $18</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9332629?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut（BOOTH ¥3,980）</span><span class="en">QuietCut · BOOTH ¥3,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/quietcut?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=quietcut" target="_blank" rel="noopener noreferrer"><span class="ja">QuietCut（Gumroad $29 → $21.75）</span><span class="en">QuietCut Gumroad · $29 → $21.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.4.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.4.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=audio-format-inspector&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツールです。</span><span class="en">This tool is a free browser tool by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../loudness-checker/">
+        <b><span class="ja">ラウドネス＆True Peakチェッカー</span><span class="en">Loudness &amp; true peak checker</span></b>
+        <span><span class="ja">統合LUFS・True Peak・配信基準との差（dB）</span><span class="en">integrated LUFS, true peak and the gap to streaming targets</span></span>
+      </a>
+      <a class="rellink" href="../audio-silence-checker/">
+        <b><span class="ja">無音区間チェッカー</span><span class="en">Audio silence checker</span></b>
+        <span><span class="ja">音声・動画の無音の位置・合計・カット後の長さ</span><span class="en">where the silence is, how much, and the length after cutting</span></span>
+      </a>
+      <a class="rellink" href="../srt-checker/">
+        <b><span class="ja">SRT字幕チェッカー</span><span class="en">SRT subtitle checker</span></b>
+        <span><span class="ja">文字数・CPS・行頭の句読点・重なりを一覧で確認</span><span class="en">line length, CPS, punctuation at line start and overlaps</span></span>
+      </a>
+      <a class="rellink" href="../srt-subtitle-fixer/">
+        <b><span class="ja">SRT / VTT 字幕タイミング一括シフト＆診断</span><span class="en">SRT / VTT subtitle timing shift &amp; diagnostics</span></b>
+        <span><span class="ja">時刻を一括シフトし、fps差・文字数・重なりを診断して変換</span><span class="en">shift every timestamp, check fps drift and overlaps, convert SRT⇄VTT</span></span>
+      </a>
+      <a class="rellink" href="../zip-inspector/">
+        <b><span class="ja">ZIPの文字化け・中身チェッカー</span><span class="en">ZIP inspector</span></b>
+        <span><span class="ja">UTF-8フラグのない名前・ゴミ・鍵・CRC破損を検査</span><span class="en">names without the UTF-8 flag, junk, keys and CRC damage</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces and counts</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E9%9F%B3%E5%A3%B0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%EF%BC%88.wav%20%2F%20.mp3%20%2F%20.m4a%20%2F%20.flac%20%2F%20.ogg%20%2F%20.opus%EF%BC%89%E3%82%92%E9%96%8B%E3%81%8F%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%82%B3%E3%83%B3%E3%83%86%E3%83%8A%E3%83%BB%E3%82%B3%E3%83%BC%E3%83%87%E3%83%83%E3%82%AF%E3%83%BB%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%AC%E3%83%BC%E3%83%88%E3%83%BB%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB%E3%83%BB%E3%83%93%E3%83%83%E3%83%88%E6%B7%B1%E5%BA%A6%EF%BC%8F%E3%83%93%E3%83%83%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88%E3%83%BB%E9%95%B7%E3%81%95%E3%83%BB%E3%82%BF%E3%82%B0%E3%83%BBWAV%E3%81%AE%E3%83%81%E3%83%A3%E3%83%B3%E3%82%AF%E6%A7%8B%E6%88%90%E3%82%92%E3%83%98%E3%83%83%E3%83%80%E3%83%BC%E3%81%8B%E3%82%89%E8%A1%A8%E7%A4%BA%E3%80%8216kHz%E3%83%A2%E3%83%8E%E3%83%A9%E3%83%AB16-bit%20PCM%20WAV%E3%81%8B%E3%81%A9%E3%81%86%E3%81%8B%E3%81%AE%E6%96%87%E5%AD%97%E8%B5%B7%E3%81%93%E3%81%97%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%84RIFF%E3%82%B5%E3%82%A4%E3%82%BA%E3%81%AE%E4%B8%8D%E4%B8%80%E8%87%B4%E3%82%82%E8%A8%BA%E6%96%AD%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Faudio-format-inspector%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* audio-format-inspector core — pure functions, no DOM, no network.
+   Reads container headers (WAV / MP3 / FLAC / Ogg / M4A) from the bytes it is given. */
+var AF_TWO32 = 4294967296;
+
+function afU16le(b, o) { return (b[o] | (b[o + 1] << 8)) >>> 0; }
+function afU32le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+function afI32le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)); }
+function afU16be(b, o) { return ((b[o] << 8) | b[o + 1]) >>> 0; }
+function afU24be(b, o) { return ((b[o] << 16) | (b[o + 1] << 8) | b[o + 2]) >>> 0; }
+function afU32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+function afI32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]); }
+
+function afAscii(b, o, len) {
+  var s = '';
+  for (var i = 0; i < len && o + i < b.length; i++) {
+    var c = b[o + i];
+    s += (c >= 32 && c < 127) ? String.fromCharCode(c) : '.';
+  }
+  return s;
+}
+
+function afFourcc(b, o) {
+  if (o < 0 || o + 4 > b.length) { return ''; }
+  return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+}
+
+function afHex(b, o, len) {
+  var s = '';
+  for (var i = 0; i < len && o + i < b.length; i++) {
+    var h = b[o + i].toString(16);
+    s += h.length < 2 ? '0' + h : h;
+  }
+  return s;
+}
+
+function afUtf8(b, start, end) {
+  var out = '', i = start;
+  if (end > b.length) { end = b.length; }
+  while (i < end) {
+    var c = b[i++];
+    if (c < 0x80) {
+      out += String.fromCharCode(c);
+    } else if (c >= 0xC0 && c < 0xE0 && i < end) {
+      out += String.fromCharCode(((c & 0x1F) << 6) | (b[i++] & 0x3F));
+    } else if (c >= 0xE0 && c < 0xF0 && i + 1 < end) {
+      var c2 = b[i++], c3 = b[i++];
+      out += String.fromCharCode(((c & 0x0F) << 12) | ((c2 & 0x3F) << 6) | (c3 & 0x3F));
+    } else if (c >= 0xF0 && c < 0xF8 && i + 2 < end) {
+      var a = b[i++], d = b[i++], e = b[i++];
+      var cp = (((c & 0x07) << 18) | ((a & 0x3F) << 12) | ((d & 0x3F) << 6) | (e & 0x3F)) - 0x10000;
+      out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+    } else {
+      out += '?';
+    }
+  }
+  return out;
+}
+
+function afUtf16(b, start, end, bigEndian) {
+  var out = '';
+  for (var i = start; i + 1 < end; i += 2) {
+    var c = bigEndian ? ((b[i] << 8) | b[i + 1]) : (b[i] | (b[i + 1] << 8));
+    out += String.fromCharCode(c);
+  }
+  return out;
+}
+
+/* ID3v2 text frame / generic encoded string: 0 = Latin-1, 1 = UTF-16 with BOM, 2 = UTF-16BE, 3 = UTF-8 */
+function afDecodeEncoded(b, start, end, enc) {
+  if (end > b.length) { end = b.length; }
+  var s = '';
+  if (enc === 1) {
+    if (start + 1 < end && b[start] === 0xFF && b[start + 1] === 0xFE) {
+      s = afUtf16(b, start + 2, end, false);
+    } else if (start + 1 < end && b[start] === 0xFE && b[start + 1] === 0xFF) {
+      s = afUtf16(b, start + 2, end, true);
+    } else {
+      s = afUtf16(b, start, end, false);
+    }
+  } else if (enc === 2) {
+    s = afUtf16(b, start, end, true);
+  } else if (enc === 3) {
+    s = afUtf8(b, start, end);
+  } else {
+    for (var i = start; i < end; i++) { s += String.fromCharCode(b[i]); }
+  }
+  return s.replace(/\u0000+$/g, '').replace(/\u0000/g, ' ').replace(/\s+$/, '').replace(/^\s+/, '');
+}
+
+function afFmtInt(n) {
+  var x = Math.round(Number(n) || 0);
+  var neg = x < 0;
+  var s = String(Math.abs(x));
+  var out = '';
+  while (s.length > 3) {
+    out = ',' + s.slice(-3) + out;
+    s = s.slice(0, -3);
+  }
+  return (neg ? '-' : '') + s + out;
+}
+
+function afFmtHz(hz) {
+  if (!hz) { return '—'; }
+  var khz = hz / 1000;
+  var k = (Math.round(khz * 100) / 100).toString();
+  return afFmtInt(hz) + ' Hz (' + k + ' kHz)';
+}
+
+function afFmtBytes(n) {
+  var x = Number(n) || 0;
+  if (x < 1024) { return afFmtInt(x) + ' B'; }
+  if (x < 1024 * 1024) { return (x / 1024).toFixed(1) + ' KB'; }
+  if (x < 1024 * 1024 * 1024) { return (x / (1024 * 1024)).toFixed(1) + ' MB'; }
+  return (x / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+function afFmtDuration(sec) {
+  if (sec === null || sec === undefined || !isFinite(sec)) { return '—'; }
+  var s = Math.max(0, Number(sec));
+  var h = Math.floor(s / 3600);
+  s -= h * 3600;
+  var m = Math.floor(s / 60);
+  s -= m * 60;
+  var whole = Math.floor(s);
+  var tenth = Math.floor((s - whole) * 10 + 0.00001);
+  var ss = (whole < 10 ? '0' : '') + whole + '.' + tenth;
+  if (h > 0) { return h + ':' + (m < 10 ? '0' : '') + m + ':' + ss; }
+  return m + ':' + ss;
+}
+
+function afFmtBitrate(kbps) {
+  if (!kbps || !isFinite(kbps)) { return '—'; }
+  var r = Math.round(kbps * 10) / 10;
+  return (r % 1 === 0 ? String(r) : r.toFixed(1)) + ' kbps';
+}
+
+function afChannelText(ch, ja) {
+  if (!ch) { return '—'; }
+  if (ja) {
+    if (ch === 1) { return 'モノラル (1ch)'; }
+    if (ch === 2) { return 'ステレオ (2ch)'; }
+    return ch + 'ch';
+  }
+  if (ch === 1) { return 'Mono (1ch)'; }
+  if (ch === 2) { return 'Stereo (2ch)'; }
+  return ch + 'ch';
+}
+
+function afPush(res, level, code, ja, en) {
+  res.findings.push({ level: level, code: code, ja: ja, en: en });
+}
+
+/* ------------------------------------------------------------------ sniff */
+
+function afSniff(head) {
+  if (!head || head.length < 4) { return null; }
+  var c0 = afFourcc(head, 0);
+  if ((c0 === 'RIFF' || c0 === 'RF64') && afFourcc(head, 8) === 'WAVE') { return 'wav'; }
+  if (c0 === 'fLaC') { return 'flac'; }
+  if (c0 === 'OggS') { return 'ogg'; }
+  if (afFourcc(head, 4) === 'ftyp') { return 'mp4'; }
+  if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) { return 'mp3'; }
+  if (head[0] === 0xFF && (head[1] & 0xE0) === 0xE0 && afMp3Header(head, 0)) { return 'mp3'; }
+  return null;
+}
+
+/* -------------------------------------------------------------------- WAV */
+
+function afWavCodecName(tag) {
+  if (tag === 1) { return 'PCM'; }
+  if (tag === 3) { return 'IEEE float'; }
+  if (tag === 6) { return 'A-law'; }
+  if (tag === 7) { return 'μ-law'; }
+  if (tag === 2) { return 'MS ADPCM'; }
+  if (tag === 0x11) { return 'IMA ADPCM'; }
+  if (tag === 0x55) { return 'MP3-in-WAV'; }
+  if (tag === 0x50) { return 'MPEG'; }
+  if (tag === 0xFFFE) { return 'Extensible'; }
+  return 'format 0x' + ('000' + tag.toString(16)).slice(-4);
+}
+
+function afParseWav(head, fileSize) {
+  var res = afBlank();
+  res.format = 'WAV';
+  res.container = 'WAV (RIFF)';
+  var rf64 = afFourcc(head, 0) === 'RF64';
+  if (rf64) {
+    res.container = 'WAV (RF64)';
+    afPush(res, 'warn', 'rf64', 'RF64（4GB超のWAV）です。サイズは先頭の宣言値をもとにしています。', 'RF64 (WAV over 4GB). Sizes follow the declared header values.');
+  }
+  var riffSize = afU32le(head, 4);
+  res.extra = { riffSize: riffSize };
+  var pos = 12, fmt = null, dataChunks = [], chunks = [], tags = [], truncatedScan = false;
+  var dv = head;
+  while (pos + 8 <= head.length) {
+    var id = afFourcc(head, pos);
+    var size = afU32le(head, pos + 4);
+    var body = pos + 8;
+    chunks.push({ id: id, size: size, offset: body });
+    if (id === 'fmt ' && size >= 16 && body + 16 <= head.length) {
+      var tag = afU16le(dv, body);
+      var validBits = 0;
+      if (tag === 0xFFFE && size >= 40 && body + 26 <= head.length) {
+        validBits = afU16le(dv, body + 18);
+        tag = afU16le(dv, body + 24);
+      }
+      fmt = {
+        tag: tag, formatTagRaw: afU16le(dv, body), channels: afU16le(dv, body + 2),
+        sampleRate: afU32le(dv, body + 4), byteRate: afU32le(dv, body + 8),
+        blockAlign: afU16le(dv, body + 12), bits: afU16le(dv, body + 14), validBits: validBits
+      };
+    } else if (id === 'data') {
+      dataChunks.push({ offset: body, size: size });
+    } else if (id === 'LIST' && body + 4 <= head.length && afFourcc(head, body) === 'INFO') {
+      var p = body + 4, end = Math.min(body + size, head.length);
+      while (p + 8 <= end) {
+        var sid = afFourcc(head, p), ssz = afU32le(head, p + 4);
+        var val = afDecodeEncoded(head, p + 8, Math.min(p + 8 + ssz, head.length), 3);
+        if (sid.trim()) { tags.push({ k: sid.trim(), v: val }); }
+        p += 8 + ssz + (ssz % 2);
+      }
+    }
+    var adv = 8 + size + (size % 2);
+    if (adv <= 8) { break; }
+    var next = pos + adv;
+    if (next + 8 > head.length) { truncatedScan = true; break; }
+    if (next + 4 <= head.length && size > 0) {
+      var nextId = head[next];
+      if (nextId < 32 || nextId > 126) { break; }
+    }
+    pos = next;
+  }
+  res.chunks = chunks;
+  res.tags = tags;
+  afAddTagFindings(res, 'LIST/INFO');
+  if (!fmt) {
+    afPush(res, 'error', 'wav-no-fmt', 'fmtチャンクが見つかりません（WAVヘッダーを読めませんでした）。', 'No fmt chunk was found — the WAV header could not be read.');
+  } else {
+    res.sampleRate = fmt.sampleRate;
+    res.channels = fmt.channels;
+    res.bitDepth = fmt.validBits && fmt.validBits < fmt.bits ? fmt.validBits : fmt.bits;
+    res.extra.formatTag = fmt.formatTagRaw;
+    res.extra.byteRate = fmt.byteRate;
+    res.extra.blockAlign = fmt.blockAlign;
+    res.extra.bitsContainer = fmt.bits;
+    var fname = afWavCodecName(fmt.tag);
+    res.codec = fmt.tag === 1 ? 'PCM' : (fmt.tag === 3 ? 'IEEE float' : fname);
+    res.codecDetail = fname + (fmt.tag === 1 || fmt.tag === 3 ? ' ' + fmt.bits + '-bit' : '') + (fmt.tag === 0xFFFE ? ' (WAVE_FORMAT_EXTENSIBLE)' : '');
+    res.lossless = fmt.tag === 1 || fmt.tag === 3 || fmt.tag === 0xFFFE;
+    if (fmt.formatTagRaw === 0xFFFE) {
+      afPush(res, 'info', 'extensible', 'WAVE_FORMAT_EXTENSIBLE（拡張fmt）。実体は ' + fname + ' ' + fmt.bits + '-bit です。', 'WAVE_FORMAT_EXTENSIBLE — the actual format is ' + fname + ' ' + fmt.bits + '-bit.');
+    }
+    if (fmt.tag !== 1 && fmt.tag !== 3 && fmt.tag !== 0xFFFE) {
+      afPush(res, 'warn', 'non-pcm', 'PCM以外の形式です（' + fname + '）。取り込み側で対応していないことがあります。', 'Not linear PCM (' + fname + '). Some importers may not accept it.');
+    }
+    if (fmt.tag === 3) {
+      afPush(res, 'info', 'float-pcm', '32-bit浮動小数点PCMです（編集用）。共有や文字起こしの前には整数PCMへ変換するのが無難です。', '32-bit float PCM (editing format). Convert to integer PCM before sharing or transcribing.');
+    }
+    if (fmt.tag === 1 && fmt.bits === 8) {
+      afPush(res, 'warn', 'bit-depth-8', '8-bit PCMです。量子化ノイズが多く、文字起こしや配信には向きません。', '8-bit PCM — noisy and not recommended for transcription or delivery.');
+    }
+    if (fmt.bits === 24 && fmt.tag === 1) {
+      afPush(res, 'info', 'bit-depth-24', '24-bit PCMです。収録・編集向けの高解像度フォーマットです。', '24-bit PCM — a high-resolution format for recording and editing.');
+    }
+    if (fmt.bits === 32 && fmt.tag === 1) {
+      afPush(res, 'info', 'bit-depth-32', '32-bit整数PCMです。', '32-bit integer PCM.');
+    }
+    if (fmt.sampleRate && fmt.sampleRate < 16000) {
+      afPush(res, 'warn', 'sample-rate-low', 'サンプルレートが ' + afFmtInt(fmt.sampleRate) + ' Hz と低めです（電話音声・通話録音クラス）。文字起こしの精度に影響することがあります。', 'The sample rate is low (' + afFmtInt(fmt.sampleRate) + ' Hz — telephone quality) and may affect transcription accuracy.');
+    }
+    if (fmt.channels > 2) {
+      afPush(res, 'warn', 'multichannel', fmt.channels + 'ch（2ch超）です。文字起こしや配信にはモノラル／ステレオへのダウンミックスを検討してください。', 'More than two channels (' + fmt.channels + 'ch). Consider downmixing for transcription or delivery.');
+    }
+    var blockAlign = fmt.blockAlign || (fmt.channels * Math.max(1, Math.floor(fmt.bits / 8)));
+    res.bitrateKbps = fmt.sampleRate && blockAlign ? fmt.sampleRate * blockAlign * 8 / 1000 : (fmt.byteRate ? fmt.byteRate * 8 / 1000 : null);
+    res.bitrateMode = null;
+    if (dataChunks.length === 0) {
+      if (truncatedScan) {
+        afPush(res, 'info', 'wav-data-not-scanned', '先頭の' + afFmtBytes(head.length) + 'にdataチャンクが見つかりませんでした（大きなチャンクが先にあるか、ヘッダーのみ読み込んだため）。', 'No data chunk was found within the first ' + afFmtBytes(head.length) + ' (a large chunk may come first, or only the header was read).');
+      } else {
+        afPush(res, 'error', 'wav-no-data', 'dataチャンク（音声本体）が見つかりません。', 'No data chunk (the audio itself) was found.');
+      }
+    } else {
+      var d = dataChunks[0];
+      if (d.size === 0) {
+        afPush(res, 'error', 'zero-data', 'dataチャンクのサイズが0です。録音が中断されたWAVの可能性があります。', 'The data chunk is 0 bytes — the recording may have been interrupted.');
+      }
+      if (dataChunks.length > 1) {
+        afPush(res, 'warn', 'multiple-data', 'dataチャンクが' + dataChunks.length + '個あります。先頭のものだけを計算しています。', dataChunks.length + ' data chunks found — only the first is counted.');
+      }
+      var dataEnd = d.offset + d.size;
+      if (dataEnd > fileSize) {
+        afPush(res, 'error', 'truncated-data', 'dataチャンクの宣言サイズ（' + afFmtBytes(d.size) + '）に対してファイルが ' + afFmtBytes(dataEnd - fileSize) + ' 足りません。途中で切れています。', 'The file is ' + afFmtBytes(dataEnd - fileSize) + ' short of the declared data size (' + afFmtBytes(d.size) + '). It looks truncated.');
+      } else {
+        res.totalSamples = Math.floor(d.size / blockAlign);
+        res.durationSec = res.totalSamples / fmt.sampleRate;
+        var trailing = fileSize - dataEnd;
+        if (trailing > 0) {
+          afPush(res, 'info', 'trailing-data', 'dataチャンクの後ろに ' + afFmtInt(trailing) + ' バイトの余分なデータがあります（切り出しの余りか、dataの後に置かれたチャンク）。', afFmtInt(trailing) + ' extra bytes follow the data chunk (cut-off leftovers or chunks placed after data).');
+        }
+      }
+      res.extra.dataSize = d.size;
+      res.extra.dataOffset = d.offset;
+    }
+    var declared = riffSize + 8;
+    if (!rf64 && riffSize > 0) {
+      var diff = fileSize - declared;
+      if (diff > 0) {
+        afPush(res, 'warn', 'riff-size-mismatch', 'RIFFヘッダーの宣言サイズより、ファイルが ' + afFmtInt(diff) + ' バイト大きいです（末尾にデータが付いているか、サイズを更新せずに編集された可能性）。', 'The file is ' + afFmtInt(diff) + ' bytes larger than the RIFF header declares (extra data at the end, or the size was not updated after editing).');
+        res.extra.riffDeclared = declared;
+        res.extra.riffDiff = diff;
+      } else if (diff < 0) {
+        afPush(res, 'warn', 'riff-size-mismatch', 'RIFFヘッダーの宣言サイズより、ファイルが ' + afFmtInt(-diff) + ' バイト小さいです（途中で切れている可能性）。', 'The file is ' + afFmtInt(-diff) + ' bytes smaller than the RIFF header declares (it may be truncated).');
+        res.extra.riffDeclared = declared;
+        res.extra.riffDiff = diff;
+      }
+    }
+  }
+  return afFinalize(res, fileSize);
+}
+
+/* -------------------------------------------------------------------- MP3 */
+
+function afMp3Header(b, o) {
+  if (o < 0 || o + 4 > b.length) { return null; }
+  if (b[o] !== 0xFF || (b[o + 1] & 0xE0) !== 0xE0) { return null; }
+  var verBits = (b[o + 1] >> 3) & 3;
+  var layerBits = (b[o + 1] >> 1) & 3;
+  if (verBits === 1 || layerBits === 0) { return null; }
+  var brIdx = (b[o + 2] >> 4) & 15;
+  var srIdx = (b[o + 2] >> 2) & 3;
+  if (brIdx === 0 || brIdx === 15 || srIdx === 3) { return null; }
+  var pad = (b[o + 2] >> 1) & 1;
+  var mode = (b[o + 3] >> 6) & 3;
+  var ver = verBits === 3 ? 1 : (verBits === 2 ? 2 : 25);
+  var layer = layerBits === 3 ? 1 : (layerBits === 2 ? 2 : 3);
+  var brTable;
+  if (ver === 1) {
+    brTable = layer === 1 ? [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448]
+      : layer === 2 ? [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384]
+        : [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  } else {
+    brTable = layer === 1 ? [0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256]
+      : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  }
+  var srTable = ver === 1 ? [44100, 48000, 32000] : (ver === 2 ? [22050, 24000, 16000] : [11025, 12000, 8000]);
+  var bitrate = brTable[brIdx];
+  var sampleRate = srTable[srIdx];
+  var samplesPerFrame = layer === 1 ? 384 : (layer === 2 ? 1152 : (ver === 1 ? 1152 : 576));
+  var frameLength = layer === 1 ? (Math.floor(12 * bitrate * 1000 / sampleRate) + pad) * 4
+    : Math.floor((samplesPerFrame / 8) * bitrate * 1000 / sampleRate) + pad;
+  if (frameLength < 4) { return null; }
+  var channels = mode === 3 ? 1 : 2;
+  return {
+    offset: o, version: ver, layer: layer, bitrate: bitrate, sampleRate: sampleRate, padding: pad,
+    channelMode: mode, modeName: ['Stereo', 'Joint stereo', 'Dual channel', 'Mono'][mode],
+    channels: channels, samplesPerFrame: samplesPerFrame, frameLength: frameLength
+  };
+}
+
+function afMp3FindFrame(b, from) {
+  var limit = Math.min(b.length - 4, from + 65536);
+  for (var i = from; i <= limit; i++) {
+    if (b[i] === 0xFF && (b[i + 1] & 0xE0) === 0xE0) {
+      var h = afMp3Header(b, i);
+      if (h) { return h; }
+    }
+  }
+  return null;
+}
+
+function afMp3Scan(b, first, maxFrames) {
+  var frames = 0, bytes = 0, samples = 0, brSet = {}, off = first.offset, minBr = 1e9, maxBr = 0;
+  for (var i = 0; i < maxFrames; i++) {
+    var h = (i === 0) ? first : afMp3Header(b, off);
+    if (!h) { break; }
+    if (i > 0 && h.frameLength < 4) { break; }
+    frames++;
+    bytes += h.frameLength;
+    samples += h.samplesPerFrame;
+    brSet[h.bitrate] = true;
+    if (h.bitrate < minBr) { minBr = h.bitrate; }
+    if (h.bitrate > maxBr) { maxBr = h.bitrate; }
+    off += h.frameLength;
+    if (off + 4 > b.length) { break; }
+  }
+  return { frames: frames, bytes: bytes, samples: samples, minBr: minBr, maxBr: maxBr };
+}
+
+function afParseMp3(head, tail, fileSize) {
+  var res = afBlank();
+  res.format = 'MP3';
+  res.container = 'MP3 (MPEG audio)';
+  res.lossless = false;
+  var pos = 0;
+  var id3v2 = null;
+  var tags = [];
+  if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33 && head.length >= 10) {
+    var maj = head[3], minor = head[4];
+    var size = ((head[6] & 0x7F) << 21) | ((head[7] & 0x7F) << 14) | ((head[8] & 0x7F) << 7) | (head[9] & 0x7F);
+    id3v2 = { version: maj + (minor ? '.' + minor : ''), size: size + 10, tagSize: size };
+    pos = 10 + size;
+    if (maj >= 2 && maj <= 4) {
+      var p = 10, end = Math.min(10 + size, head.length);
+      while (p + 10 <= end) {
+        var fid = afFourcc(head, p);
+        if (fid.charCodeAt(0) === 0) { break; }
+        var fsz = maj === 4 ? (((head[p + 4] & 0x7F) << 21) | ((head[p + 5] & 0x7F) << 14) | ((head[p + 6] & 0x7F) << 7) | (head[p + 7] & 0x7F))
+          : ((head[p + 4] << 24) | (head[p + 5] << 16) | (head[p + 6] << 8) | head[p + 7]);
+        if (fsz <= 0 || p + 10 + fsz > end + 10) { break; }
+        if (fid === 'TIT2' || fid === 'TPE1' || fid === 'TALB' || fid === 'TCON' || fid === 'TDRC' || fid === 'TYER') {
+          var enc = head[p + 10];
+          var text = afDecodeEncoded(head, p + 11, Math.min(p + 10 + fsz, head.length), enc);
+          if (text) { tags.push({ k: fid, v: text }); }
+        }
+        p += 10 + fsz;
+        if (p > end) { break; }
+      }
+    }
+    afPush(res, 'info', 'id3v2', 'ID3v2.' + id3v2.version + 'タグが付いています（' + afFmtBytes(id3v2.size) + '）。', 'ID3v2.' + id3v2.version + ' tag present (' + afFmtBytes(id3v2.size) + ').');
+  }
+  var id3v1 = false;
+  if (tail && tail.length >= 128 && tail[tail.length - 128] === 0x54 && tail[tail.length - 127] === 0x41 && tail[tail.length - 126] === 0x47) {
+    id3v1 = true;
+    var t1 = afDecodeEncoded(tail, tail.length - 128 + 3, tail.length - 128 + 33, 0);
+    if (t1) { tags.push({ k: 'ID3v1 title', v: t1 }); }
+    afPush(res, 'info', 'id3v1', '末尾にID3v1タグ（128バイト）があります。', 'An ID3v1 tag (128 bytes) sits at the end of the file.');
+  }
+  res.tags = tags;
+  afAddTagFindings(res, 'ID3');
+  var h = afMp3FindFrame(head, pos);
+  if (!h) {
+    afPush(res, 'error', 'mp3-no-frame', 'MP3のフレームヘッダーが見つかりませんでした。', 'No MP3 frame header was found.');
+    return afFinalize(res, fileSize);
+  }
+  var verName = h.version === 1 ? 'MPEG-1' : (h.version === 2 ? 'MPEG-2' : 'MPEG-2.5');
+  var layerName = h.layer === 1 ? 'Layer I' : (h.layer === 2 ? 'Layer II' : 'Layer III');
+  res.codec = 'MP3';
+  res.codecDetail = verName + ' ' + layerName + ' · ' + h.bitrate + ' kbps · ' + h.modeName;
+  res.sampleRate = h.sampleRate;
+  res.channels = h.channels;
+  res.bitDepth = null;
+  res.extra.mpeg = verName + ' ' + layerName;
+  res.extra.mode = h.modeName;
+  res.extra.firstFrameBitrate = h.bitrate;
+  if (h.version !== 1) {
+    afPush(res, 'warn', 'mpeg2', verName + ' ' + layerName + 'です（低いサンプルレート向けのMPEG-1以外のMP3）。', verName + ' ' + layerName + ' (an MP3 variant for lower sample rates).');
+  }
+  /* Xing / Info / VBRI */
+  var side = h.version === 1 ? (h.channels === 1 ? 17 : 32) : (h.channels === 1 ? 9 : 17);
+  var xo = h.offset + 4 + side;
+  var xing = null, vbri = null;
+  if (xo + 8 <= head.length) {
+    var xf = afFourcc(head, xo);
+    if (xf === 'Xing' || xf === 'Info') {
+      var flags = afU32be(head, xo + 4);
+      var xp = xo + 8;
+      var xframes = null, xbytes = null, delay = 0, padding = 0;
+      if (flags & 1) { if (xp + 4 <= head.length) { xframes = afU32be(head, xp); } xp += 4; }
+      if (flags & 2) { if (xp + 4 <= head.length) { xbytes = afU32be(head, xp); } xp += 4; }
+      if (flags & 4) { xp += 100; }
+      if (flags & 8) { xp += 4; }
+      if (xp + 24 <= head.length) {
+        var enc = afAscii(head, xp, 4);
+        if (enc === 'LAME' || enc === 'Lavf' || enc === 'Lavc' || enc === 'GOGO') {
+          var b1 = head[xp + 21], b2 = head[xp + 22], b3 = head[xp + 23];
+          if (b1 !== undefined && b2 !== undefined && b3 !== undefined) {
+            delay = (b1 << 4) | (b2 >> 4);
+            padding = ((b2 & 0x0F) << 8) | b3;
+          }
+        }
+      }
+      xing = { tag: xf, frames: xframes, bytes: xbytes, delay: delay, padding: padding };
+    }
+  }
+  if (!xing && h.offset + 4 + 32 + 26 <= head.length && afFourcc(head, h.offset + 4 + 32) === 'VBRI') {
+    var vp = h.offset + 4 + 32;
+    vbri = { bytes: afU32be(head, vp + 10), frames: afU32be(head, vp + 14) };
+  }
+  var audioBytes = Math.max(0, fileSize - (id3v2 ? id3v2.size : 0) - (id3v1 ? 128 : 0));
+  res.extra.audioBytes = audioBytes;
+  var scanned = afMp3Scan(head, h, 64);
+  res.extra.scannedFrames = scanned.frames;
+  var isVbr = false;
+  if (xing && xing.frames && xing.frames > 0) {
+    var xSamples = xing.frames * h.samplesPerFrame - xing.delay - xing.padding;
+    if (xSamples < 0) { xSamples = xing.frames * h.samplesPerFrame; }
+    res.totalSamples = xSamples;
+    res.durationSec = xSamples / h.sampleRate;
+    res.durationEstimated = false;
+    isVbr = xing.tag === 'Xing';
+    res.extra.xing = xing.tag;
+    if (xing.delay || xing.padding) { res.extra.gapless = (xing.delay + xing.padding); }
+    if (isVbr) {
+      res.bitrateKbps = xing.bytes ? xing.bytes * 8 / res.durationSec / 1000 : audioBytes * 8 / res.durationSec / 1000;
+    } else {
+      res.bitrateKbps = h.bitrate;
+    }
+  } else if (vbri && vbri.frames > 0) {
+    res.durationSec = vbri.frames * h.samplesPerFrame / h.sampleRate;
+    res.totalSamples = vbri.frames * h.samplesPerFrame;
+    res.durationEstimated = false;
+    isVbr = true;
+    res.extra.xing = 'VBRI';
+    res.bitrateKbps = audioBytes * 8 / res.durationSec / 1000;
+  } else if (scanned.frames >= 3 && scanned.samples > 0) {
+    var scanDur = scanned.samples / h.sampleRate;
+    isVbr = scanned.maxBr !== scanned.minBr;
+    if (isVbr) {
+      res.durationSec = audioBytes * scanDur / scanned.bytes;
+      res.totalSamples = Math.round(res.durationSec * h.sampleRate);
+      res.durationEstimated = true;
+      res.bitrateKbps = audioBytes * 8 / res.durationSec / 1000;
+      afPush(res, 'info', 'duration-estimated', 'VBRのMP3です（VBRヘッダーなし）。長さは先頭' + scanned.frames + 'フレームからの推定値です。', 'VBR MP3 without a VBR header — the duration is estimated from the first ' + scanned.frames + ' frames.');
+    } else {
+      res.durationSec = audioBytes * 8 / (h.bitrate * 1000);
+      res.totalSamples = Math.round(res.durationSec * h.sampleRate);
+      res.durationEstimated = false;
+      res.bitrateKbps = h.bitrate;
+    }
+  } else {
+    res.durationSec = audioBytes * 8 / (h.bitrate * 1000);
+    res.totalSamples = Math.round(res.durationSec * h.sampleRate);
+    res.durationEstimated = true;
+    res.bitrateKbps = h.bitrate;
+  }
+  res.bitrateMode = isVbr ? 'VBR' : 'CBR';
+  res.codecDetail = verName + ' ' + layerName + ' · ' + (isVbr ? 'VBR (avg ' + afFmtBitrate(res.bitrateKbps) + ')' : h.bitrate + ' kbps') + ' · ' + h.modeName;
+  if (res.bitrateMode === 'CBR') {
+    afPush(res, 'info', 'cbr', 'CBR（固定ビットレート）' + afFmtBitrate(res.bitrateKbps) + ' のMP3です。', 'CBR MP3 at ' + afFmtBitrate(res.bitrateKbps) + '.');
+  } else {
+    afPush(res, 'info', 'vbr', 'VBR（可変ビットレート）のMP3です。平均 ' + afFmtBitrate(res.bitrateKbps) + '。', 'VBR MP3, averaging ' + afFmtBitrate(res.bitrateKbps) + '.');
+  }
+  return afFinalize(res, fileSize);
+}
+
+/* ------------------------------------------------------------------- FLAC */
+
+function afParseVorbisComments(b, start, end) {
+  var tags = [];
+  if (start + 4 > end) { return tags; }
+  var vlen = afU32le(b, start);
+  var p = start + 4 + vlen;
+  if (p + 4 > end) { return tags; }
+  var count = afU32le(b, p);
+  p += 4;
+  if (count > 200) { count = 200; }
+  for (var i = 0; i < count; i++) {
+    if (p + 4 > end) { break; }
+    var len = afU32le(b, p);
+    p += 4;
+    if (p + len > end) { break; }
+    var s = afUtf8(b, p, p + len);
+    var eq = s.indexOf('=');
+    if (eq > 0) { tags.push({ k: s.slice(0, eq), v: s.slice(eq + 1) }); }
+    p += len;
+  }
+  return tags;
+}
+
+function afParseFlac(head, fileSize) {
+  var res = afBlank();
+  res.format = 'FLAC';
+  res.container = 'FLAC';
+  res.codec = 'FLAC';
+  res.lossless = true;
+  var pos = 4, blocks = [], tags = [], stream = null, pictures = 0;
+  while (pos + 4 <= head.length) {
+    var b0 = head[pos];
+    var last = (b0 & 0x80) !== 0;
+    var type = b0 & 0x7F;
+    var size = (head[pos + 1] << 16) | (head[pos + 2] << 8) | head[pos + 3];
+    var body = pos + 4;
+    blocks.push({ type: type, size: size });
+    if (type === 0 && size >= 34 && body + 34 <= head.length) {
+      var b = head;
+      var sr = (b[body + 10] << 12) | (b[body + 11] << 4) | (b[body + 12] >> 4);
+      var ch = ((b[body + 12] >> 1) & 7) + 1;
+      var bps = (((b[body + 12] & 1) << 4) | (b[body + 13] >> 4)) + 1;
+      var tsHi = b[body + 13] & 0x0F;
+      var tsLo = afU32be(b, body + 14);
+      var total = tsHi * AF_TWO32 + tsLo;
+      stream = {
+        minBlock: afU16be(b, body), maxBlock: afU16be(b, body + 2),
+        sampleRate: sr, channels: ch, bits: bps, totalSamples: total,
+        md5: afHex(b, body + 18, 16)
+      };
+    } else if (type === 4) {
+      tags = afParseVorbisComments(head, body, Math.min(body + size, head.length));
+    } else if (type === 6) {
+      pictures++;
+    }
+    pos = body + size;
+    if (last) { break; }
+    if (pos + 4 > head.length) { break; }
+  }
+  res.extra.blocks = blocks;
+  res.tags = tags;
+  afAddTagFindings(res, 'Vorbis comment');
+  if (!stream) {
+    afPush(res, 'error', 'flac-no-streaminfo', 'STREAMINFOブロックが見つかりませんでした。', 'No STREAMINFO block was found.');
+    return afFinalize(res, fileSize);
+  }
+  res.sampleRate = stream.sampleRate;
+  res.channels = stream.channels;
+  res.bitDepth = stream.bits;
+  res.totalSamples = stream.totalSamples;
+  res.durationSec = stream.totalSamples > 0 ? stream.totalSamples / stream.sampleRate : null;
+  res.bitrateKbps = res.durationSec ? fileSize * 8 / res.durationSec / 1000 : null;
+  res.extra.minBlock = stream.minBlock;
+  res.extra.maxBlock = stream.maxBlock;
+  res.extra.md5 = stream.md5;
+  res.extra.pictures = pictures;
+  res.codecDetail = 'FLAC (lossless) ' + stream.bits + '-bit';
+  if (stream.md5 === '00000000000000000000000000000000') {
+    afPush(res, 'warn', 'flac-md5-missing', 'STREAMINFOのMD5が空です（エンコーダーによっては正常）。', 'The STREAMINFO MD5 is all zeros (normal for some encoders).');
+  }
+  if (!(stream.totalSamples > 0)) {
+    afPush(res, 'warn', 'flac-total-samples-zero', '総サンプル数が0のため、長さを計算できませんでした。', 'Total samples is 0, so the duration could not be computed.');
+  }
+  if (pictures > 0) {
+    afPush(res, 'info', 'flac-picture', 'PICTUREブロックが' + pictures + '個あります（ジャケット画像が埋め込まれていますが、ヘッダー解析では読みません）。', pictures + ' PICTURE block(s) — embedded cover art, not decoded here.');
+  }
+  return afFinalize(res, fileSize);
+}
+
+/* -------------------------------------------------------------------- Ogg */
+
+function afOggLastGranule(tail) {
+  if (!tail || tail.length < 28) { return null; }
+  for (var i = tail.length - 27; i >= 0; i--) {
+    if (tail[i] === 0x4F && tail[i + 1] === 0x67 && tail[i + 2] === 0x67 && tail[i + 3] === 0x53) {
+      var lo = afU32le(tail, i + 6);
+      var hi = afU32le(tail, i + 10);
+      var val = hi * AF_TWO32 + lo;
+      return val;
+    }
+  }
+  return null;
+}
+
+function afParseOgg(head, tail, fileSize) {
+  var res = afBlank();
+  res.format = 'Ogg';
+  res.container = 'Ogg';
+  res.lossless = false;
+  if (head.length < 28 || afFourcc(head, 0) !== 'OggS') {
+    afPush(res, 'error', 'ogg-bad', 'Oggのページヘッダーを読めませんでした。', 'The Ogg page header could not be read.');
+    return afFinalize(res, fileSize);
+  }
+  var segCount = head[26];
+  var payload = 27 + segCount;
+  var payloadLen = 0;
+  for (var i = 0; i < segCount && 27 + i < head.length; i++) { payloadLen += head[27 + i]; }
+  var magic = afFourcc(head, payload);
+  var tags = [];
+  var codec = null, channels = 0, sampleRate = 0, preSkip = 0, inputRate = 0, nominalBitrate = 0, pageDur = null;
+  if (magic === 'Opus') { /* 'Opus' from OpusHead */
+    codec = 'Opus';
+    channels = head[payload + 9];
+    preSkip = afU16le(head, payload + 10);
+    inputRate = afU32le(head, payload + 12);
+    res.codec = 'Opus';
+    res.codecDetail = 'Opus (lossy) · 48 kHz output';
+    res.sampleRate = 48000;
+    res.extra.inputRate = inputRate;
+    res.extra.preSkip = preSkip;
+  } else if (head[payload] === 1 && afFourcc(head, payload + 1) === 'vorb') {
+    codec = 'Vorbis';
+    channels = head[payload + 11];
+    sampleRate = afU32le(head, payload + 12);
+    var bmax = afI32le(head, payload + 16);
+    nominalBitrate = afI32le(head, payload + 20);
+    var bmin = afI32le(head, payload + 24);
+    res.codec = 'Vorbis';
+    res.codecDetail = 'Vorbis (lossy)';
+    res.sampleRate = sampleRate;
+    res.extra.vorbisMax = bmax;
+    res.extra.vorbisNominal = nominalBitrate;
+    res.extra.vorbisMin = bmin;
+  } else {
+    afPush(res, 'error', 'ogg-unknown-codec', 'Oggコンテナですが、Opus / Vorbis のIDヘッダーを認識できませんでした。', 'An Ogg container, but the identification header was neither Opus nor Vorbis.');
+    return afFinalize(res, fileSize);
+  }
+  res.channels = channels;
+  res.bitDepth = null;
+  /* comment header is on the second page */
+  var p2 = 27 + segCount + payloadLen;
+  if (p2 + 28 <= head.length && afFourcc(head, p2) === 'OggS') {
+    var sc2 = head[p2 + 26];
+    var pay2 = p2 + 27 + sc2;
+    if (afFourcc(head, pay2) === 'Opus') {
+      var olen = afU32le(head, pay2 + 8);
+      var op = pay2 + 12 + olen;
+      if (op + 4 <= head.length) {
+        var oc = afU32le(head, op);
+        op += 4;
+        for (var oi = 0; oi < oc && oi < 200 && op + 4 <= head.length; oi++) {
+          var ol = afU32le(head, op); op += 4;
+          if (op + ol > head.length) { break; }
+          var os = afUtf8(head, op, op + ol);
+          var oeq = os.indexOf('=');
+          if (oeq > 0) { tags.push({ k: os.slice(0, oeq), v: os.slice(oeq + 1) }); }
+          op += ol;
+        }
+      }
+    } else if (head[pay2] === 3 && afFourcc(head, pay2 + 1) === 'vorb') {
+      tags = afParseVorbisComments(head, pay2 + 7, Math.min(p2 + 27 + sc2 + 65000, head.length));
+    }
+  }
+  res.tags = tags;
+  afAddTagFindings(res, codec === 'Opus' ? 'OpusTags' : 'Vorbis comment');
+  var granule = afOggLastGranule(tail && tail.length ? tail : head);
+  if (granule !== null && granule > 0) {
+    if (codec === 'Opus') {
+      res.durationSec = Math.max(0, granule - preSkip) / 48000;
+    } else {
+      res.durationSec = granule / sampleRate;
+    }
+    res.totalSamples = granule;
+    res.durationEstimated = false;
+    if (codec === 'Vorbis' && nominalBitrate > 0) {
+      res.bitrateKbps = nominalBitrate / 1000;
+    } else {
+      res.bitrateKbps = fileSize * 8 / res.durationSec / 1000;
+    }
+  } else {
+    afPush(res, 'warn', 'ogg-no-granule', '最終ページの位置情報（granule）を読めず、長さを計算できませんでした。', 'The last page granule could not be read, so the duration is unknown.');
+  }
+  if (codec === 'Opus') {
+    afPush(res, 'info', 'opus', 'Opusです（内部は48kHz固定。元のサンプルレート ' + afFmtInt(inputRate) + ' Hz は参考値）。', 'Opus — internally 48 kHz; the original input rate (' + afFmtInt(inputRate) + ' Hz) is informational.');
+  } else {
+    afPush(res, 'info', 'vorbis', 'Vorbis（Ogg）です。サンプルレート ' + afFmtHz(sampleRate) + '。', 'Vorbis in Ogg at ' + afFmtHz(sampleRate) + '.');
+  }
+  return afFinalize(res, fileSize);
+}
+
+/* -------------------------------------------------------------- MP4 / M4A */
+
+function afMp4Boxes(b, start, end) {
+  var out = [], p = start;
+  var guard = 0;
+  while (p + 8 <= end && guard++ < 4096) {
+    var size = afU32be(b, p);
+    var type = afFourcc(b, p + 4);
+    var hdr = 8;
+    if (size === 1) {
+      if (p + 16 > end) { break; }
+      var hi = afU32be(b, p + 8);
+      var lo = afU32be(b, p + 12);
+      size = hi * AF_TWO32 + lo;
+      hdr = 16;
+    } else if (size === 0) {
+      size = end - p;
+    }
+    if (size < hdr) { break; }
+    var boxEnd = Math.min(p + size, end);
+    out.push({ type: type, start: p, body: p + hdr, end: boxEnd, size: size });
+    if (size === 0) { break; }
+    p = p + size;
+  }
+  return out;
+}
+
+function afEsdsDesc(b, p, end, out) {
+  var guard = 0;
+  while (p < end && guard++ < 32) {
+    var tag = b[p++];
+    var len = 0, x = 0, g2 = 0;
+    do {
+      if (p >= end) { return; }
+      x = b[p++];
+      len = (len << 7) | (x & 0x7F);
+    } while ((x & 0x80) && g2++ < 4);
+    var bodyEnd = Math.min(p + len, end);
+    if (tag === 0x03) {
+      if (p + 3 > bodyEnd) { return; }
+      p += 2;
+      var flags = b[p++];
+      if (flags & 0x80) { p += 2; }
+      if (flags & 0x40) { var urlLen = b[p]; p += 1 + urlLen; }
+      if (flags & 0x20) { p += 2; }
+      afEsdsDesc(b, p, bodyEnd, out);
+    } else if (tag === 0x04) {
+      if (p + 13 > bodyEnd) { return; }
+      out.objectType = b[p];
+      out.maxBitrate = afU32be(b, p + 5);
+      out.avgBitrate = afU32be(b, p + 9);
+      afEsdsDesc(b, p + 13, bodyEnd, out);
+    } else if (tag === 0x05) {
+      if (p + 2 <= bodyEnd) {
+        var b0 = b[p], b1 = b[p + 1];
+        out.aot = b0 >> 3;
+        out.samplingFreqIndex = ((b0 & 7) << 1) | (b1 >> 7);
+        out.channelConfig = (b1 >> 3) & 15;
+      }
+    }
+    p = bodyEnd;
+  }
+}
+
+function afAacProfile(aot) {
+  if (aot === 2) { return 'AAC-LC'; }
+  if (aot === 5) { return 'HE-AAC'; }
+  if (aot === 29) { return 'HE-AAC v2'; }
+  if (aot === 1) { return 'AAC Main'; }
+  if (aot === 3) { return 'AAC SSR'; }
+  if (aot === 4) { return 'AAC LTP'; }
+  return aot ? ('AAC (AOT ' + aot + ')') : 'AAC';
+}
+
+function afParseMp4(head, tail, fileSize) {
+  var res = afBlank();
+  res.format = 'M4A';
+  res.container = 'MP4 / M4A';
+  var brand = afFourcc(head, 8);
+  res.extra.brand = brand;
+  var moov = null;
+  var top = afMp4Boxes(head, 0, head.length);
+  for (var i = 0; i < top.length; i++) {
+    if (top[i].type === 'moov') {
+      if (top[i].start + top[i].size <= head.length) {
+        moov = head.subarray(top[i].body, top[i].start + top[i].size);
+      }
+      break;
+    }
+  }
+  if (!moov && tail && tail.length >= 8) {
+    for (var j = tail.length - 8; j >= 4; j--) {
+      if (tail[j] === 0x6D && tail[j + 1] === 0x6F && tail[j + 2] === 0x6F && tail[j + 3] === 0x76) {
+        var ms = afU32be(tail, j - 4);
+        if (ms >= 8 && j - 4 + ms <= tail.length) {
+          moov = tail.slice(j + 4, j - 4 + ms);
+          break;
+        }
+      }
+    }
+  }
+  if (!moov) {
+    afPush(res, 'error', 'mp4-no-moov', 'moov（メタデータ）ボックスを先頭' + afFmtBytes(head.length) + 'にも末尾にも見つけられませんでした。', 'The moov (metadata) box was found neither at the start (' + afFmtBytes(head.length) + ') nor at the end.');
+    return afFinalize(res, fileSize);
+  }
+  var mvhd = null, audio = null;
+  var moovChildren = afMp4Boxes(moov, 0, moov.length);
+  for (var c = 0; c < moovChildren.length; c++) {
+    var box = moovChildren[c];
+    if (box.type === 'mvhd') {
+      var ver = moov[box.body];
+      var ts = ver === 1 ? afU32be(moov, box.body + 20) : afU32be(moov, box.body + 12);
+      var du = ver === 1 ? (afU32be(moov, box.body + 24) * AF_TWO32 + afU32be(moov, box.body + 28)) : afU32be(moov, box.body + 16);
+      mvhd = { timescale: ts, duration: du };
+    } else if (box.type === 'trak') {
+      var tr = afMp4ParseTrak(moov, box.body, box.end);
+      if (tr && tr.handler === 'soun') { audio = tr; }
+    }
+  }
+  var dur = null;
+  if (mvhd && mvhd.timescale && mvhd.duration > 0) {
+    dur = mvhd.duration / mvhd.timescale;
+  } else if (audio && audio.timescale && audio.duration !== null && audio.duration > 0) {
+    dur = audio.duration / audio.timescale;
+  }
+  res.durationSec = dur;
+  res.durationEstimated = false;
+  if (!audio) {
+    afPush(res, 'error', 'mp4-no-audio', '音声トラック（soun）が見つかりませんでした。', 'No audio track (soun) was found.');
+    return afFinalize(res, fileSize);
+  }
+  res.sampleRate = audio.sampleRate || (audio.ascRate || null);
+  res.channels = audio.channels || null;
+  res.bitDepth = audio.bitDepth || null;
+  res.extra.mdhdTimescale = audio.timescale;
+  res.extra.mdhdDuration = audio.duration;
+  if (audio.format === 'alac') {
+    res.codec = 'ALAC';
+    res.codecDetail = 'ALAC (lossless) ' + (audio.bitDepth || 16) + '-bit';
+    res.lossless = true;
+    res.bitrateKbps = audio.avgBitrate ? audio.avgBitrate / 1000 : (dur ? fileSize * 8 / dur / 1000 : null);
+  } else if (audio.format === 'Opus') {
+    res.codec = 'Opus';
+    res.codecDetail = 'Opus (lossy)';
+    res.lossless = false;
+    res.bitrateKbps = dur ? fileSize * 8 / dur / 1000 : null;
+  } else if (audio.format === 'fLaC') {
+    res.codec = 'FLAC';
+    res.codecDetail = 'FLAC (lossless)';
+    res.lossless = true;
+    res.bitrateKbps = dur ? fileSize * 8 / dur / 1000 : null;
+  } else if (audio.format === 'mp4a') {
+    var prof = afAacProfile(audio.aot);
+    res.codec = 'AAC';
+    res.codecDetail = prof + ' (lossy)' + (audio.channels ? ' · ' + audio.channels + 'ch' : '');
+    res.lossless = false;
+    res.extra.aot = audio.aot || null;
+    res.extra.objectType = audio.objectType || null;
+    if (audio.objectType === 0x67 || audio.objectType === 0x69) {
+      res.codec = 'MP3'; res.codecDetail = 'MP3 in MP4'; res.lossless = false;
+    }
+    res.bitrateKbps = audio.avgBitrate > 0 ? audio.avgBitrate / 1000 : (dur ? fileSize * 8 / dur / 1000 : null);
+    if (!(res.bitrateKbps > 0)) { res.bitrateKbps = dur ? fileSize * 8 / dur / 1000 : null; }
+  } else if (audio.format === 'drms' || audio.format === 'enca') {
+    res.codec = 'Encrypted'; res.codecDetail = 'Encrypted / protected audio (' + audio.format + ')';
+    afPush(res, 'warn', 'mp4-protected', '暗号化された音声トラックです（' + audio.format + '）。そのままでは取り込めないことがあります。', 'The audio track is encrypted (' + audio.format + ') and may not import elsewhere.');
+  } else {
+    res.codec = audio.format || '?';
+    res.codecDetail = audio.format + ' (MP4 audio sample entry)';
+    res.lossless = null;
+    res.bitrateKbps = dur ? fileSize * 8 / dur / 1000 : null;
+  }
+  if (res.durationSec && res.channels && res.sampleRate && !res.bitrateKbps) {
+    res.bitrateKbps = fileSize * 8 / res.durationSec / 1000;
+  }
+  if (!res.durationSec) {
+    afPush(res, 'warn', 'mp4-duration-zero', 'トラックの duration が0のため、長さを計算できませんでした。', 'The track duration is 0, so the length could not be computed.');
+  }
+  res.extra.moovAtEnd = top.length > 0 && !top.some(function (x) { return x.type === 'moov'; });
+  return afFinalize(res, fileSize);
+}
+
+function afMp4ParseTrak(moov, start, end) {
+  var out = { handler: '', timescale: 0, duration: null, format: '', channels: 0, sampleRate: 0, bitDepth: 0, avgBitrate: 0, aot: 0, objectType: 0 };
+  var kids = afMp4Boxes(moov, start, end);
+  for (var i = 0; i < kids.length; i++) {
+    if (kids[i].type !== 'mdia') { continue; }
+    var mdiaKids = afMp4Boxes(moov, kids[i].body, kids[i].end);
+    for (var j = 0; j < mdiaKids.length; j++) {
+      var mb = mdiaKids[j];
+      if (mb.type === 'mdhd') {
+        var ver = moov[mb.body];
+        out.timescale = ver === 1 ? afU32be(moov, mb.body + 20) : afU32be(moov, mb.body + 12);
+        out.duration = ver === 1 ? (afU32be(moov, mb.body + 24) * AF_TWO32 + afU32be(moov, mb.body + 28)) : afU32be(moov, mb.body + 16);
+      } else if (mb.type === 'hdlr') {
+        out.handler = afFourcc(moov, mb.body + 8);
+      } else if (mb.type === 'minf') {
+        var minfKids = afMp4Boxes(moov, mb.body, mb.end);
+        for (var k = 0; k < minfKids.length; k++) {
+          if (minfKids[k].type !== 'stbl') { continue; }
+          var stblKids = afMp4Boxes(moov, minfKids[k].body, minfKids[k].end);
+          for (var m = 0; m < stblKids.length; m++) {
+            if (stblKids[m].type !== 'stsd') { continue; }
+            var s = stblKids[m];
+            if (s.body + 8 > s.end) { continue; }
+            var count = afU32be(moov, s.body + 4);
+            var e = s.body + 8;
+            for (var n = 0; n < count && e + 36 <= s.end; n++) {
+              var esize = afU32be(moov, e);
+              var fmt = afFourcc(moov, e + 4);
+              if (fmt === 'mp4a' || fmt === 'alac' || fmt === 'Opus' || fmt === 'fLaC' || fmt === 'drms' || fmt === 'enca' || fmt === 'ac-3' || fmt === 'ec-3') {
+                out.format = fmt;
+                out.channels = afU16be(moov, e + 24);
+                out.bitDepth = afU16be(moov, e + 26);
+                out.sampleRate = Math.round(afU32be(moov, e + 32) / 65536);
+                var childStart = e + 36;
+                if (fmt === 'mp4a' && e + 28 <= s.end) {
+                  /* QuickTime v1/v2 sound sample description has extra fields */
+                  var sver = afU16be(moov, e + 16);
+                  if (sver === 1) { childStart = e + 36 + 16; }
+                  else if (sver === 2) { childStart = e + 36 + 36; }
+                }
+                var entryEnd = Math.min(e + esize, s.end);
+                var chKids = afMp4Boxes(moov, childStart, entryEnd);
+                for (var q = 0; q < chKids.length; q++) {
+                  var cb = chKids[q];
+                  if (cb.type === 'esds') {
+                    var o = {};
+                    afEsdsDesc(moov, cb.body + 4, cb.end, o);
+                    out.objectType = o.objectType || 0;
+                    out.aot = o.aot || 0;
+                    out.avgBitrate = o.avgBitrate || 0;
+                    if (o.channelConfig) { out.channels = o.channelConfig; }
+                    if (o.samplingFreqIndex !== undefined) {
+                      var rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+                      if (rates[o.samplingFreqIndex]) { out.ascRate = rates[o.samplingFreqIndex]; }
+                    }
+                  } else if (cb.type === 'alac' && cb.body + 28 <= cb.end) {
+                    out.bitDepth = moov[cb.body + 9] || out.bitDepth;
+                    out.channels = moov[cb.body + 13] || out.channels;
+                    out.avgBitrate = afU32be(moov, cb.body + 20) || out.avgBitrate;
+                    out.sampleRate = afU32be(moov, cb.body + 24) || out.sampleRate;
+                  }
+                }
+              }
+              e += esize;
+              if (esize < 8) { break; }
+            }
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- analyze */
+
+function afBlank() {
+  return {
+    ok: true, format: '?', container: '', codec: '', codecDetail: '', lossless: null,
+    sampleRate: 0, channels: 0, bitDepth: null, bitrateKbps: null, bitrateMode: null,
+    durationSec: null, durationEstimated: false, totalSamples: null, fileSize: 0,
+    perMinuteBytes: null, tags: [], chunks: [], extra: {}, findings: [], rows: [], counts: {}
+  };
+}
+
+function afAddTagFindings(res, kind) {
+  if (res.tags && res.tags.length > 0) {
+    var first = res.tags[0];
+    afPush(res, 'info', 'tags', kind + 'に' + res.tags.length + '件のタグがあります（例: ' + first.k + ' = ' + String(first.v).slice(0, 60) + '）。', res.tags.length + ' ' + kind + ' tag(s) found (e.g. ' + first.k + ' = ' + String(first.v).slice(0, 60) + ').');
+  }
+}
+
+function afTranscriptionCheck(res) {
+  var reasonsJa = [], reasonsEn = [];
+  var hasError = false;
+  if (res.findings) {
+    for (var i = 0; i < res.findings.length; i++) {
+      if (res.findings[i].level === 'error') { hasError = true; break; }
+    }
+  }
+  if (hasError) {
+    return { ready: false, broken: true, ja: 'エラーあり', en: 'errors found' };
+  }
+  if (res.format !== 'WAV' || res.codec !== 'PCM') {
+    return { ready: false, ja: res.format + '・' + (res.codec || '—'), en: res.format + ' · ' + (res.codec || '—') };
+  }
+  if (res.sampleRate !== 16000) { reasonsJa.push(afFmtInt(res.sampleRate) + ' Hz'); reasonsEn.push(afFmtInt(res.sampleRate) + ' Hz'); }
+  if (res.channels !== 1) { reasonsJa.push(afChannelText(res.channels, true)); reasonsEn.push(afChannelText(res.channels, false)); }
+  if (res.bitDepth !== 16) { reasonsJa.push(res.bitDepth + '-bit'); reasonsEn.push(res.bitDepth + '-bit'); }
+  if (reasonsJa.length === 0) { return { ready: true, ja: '', en: '' }; }
+  return { ready: false, ja: reasonsJa.join('・'), en: reasonsEn.join(' · ') };
+}
+
+function afFinalize(res, fileSize) {
+  res.fileSize = fileSize;
+  if (res.durationSec && res.durationSec > 0 && fileSize > 0) {
+    res.perMinuteBytes = fileSize / res.durationSec * 60;
+  } else if (res.bitrateKbps) {
+    res.perMinuteBytes = res.bitrateKbps * 1000 / 8 * 60;
+  }
+  if (res.channels > 2) {
+    /* parser already pushed for WAV; add for other formats */
+    if (res.format !== 'WAV') {
+      afPush(res, 'warn', 'multichannel', res.channels + 'ch（2ch超）です。文字起こしや配信にはモノラル／ステレオへのダウンミックスを検討してください。', 'More than two channels (' + res.channels + 'ch). Consider downmixing for transcription or delivery.');
+    }
+  }
+  if (res.sampleRate && res.sampleRate < 16000 && res.format !== 'WAV' && res.format !== 'Ogg') {
+    afPush(res, 'warn', 'sample-rate-low', 'サンプルレートが ' + afFmtInt(res.sampleRate) + ' Hz と低めです。文字起こしの精度に影響することがあります。', 'The sample rate is low (' + afFmtInt(res.sampleRate) + ' Hz) and may affect transcription accuracy.');
+  }
+  if (res.ok) {
+    if (res.lossless === true) {
+      afPush(res, 'ok', 'lossless', '可逆圧縮（ロスレス）です。デコードすると元のPCMに戻せます。', 'Lossless — decodes back to the original PCM.');
+    } else if (res.lossless === false) {
+      afPush(res, 'info', 'lossy', '非可逆圧縮です。再エンコードを重ねると劣化が積み重なります（編集は元ファイルから）。', 'Lossy compression — re-encoding again and again stacks quality loss (edit from the original).');
+    }
+    var tr = afTranscriptionCheck(res);
+    res.transcriptionReady = tr.ready;
+    if (tr.ready) {
+      afPush(res, 'ok', 'transcription-ready', '16kHz・モノラル・16-bit PCM WAV — 文字起こし向けの形です（KoeNoteは再エンコードせずそのまま渡せます）。', '16 kHz mono 16-bit PCM WAV — ready for transcription (KoeNote passes it through without re-encoding).');
+    } else if (!tr.broken) {
+      afPush(res, 'info', 'transcription-tip', '文字起こし向けの目安は 16kHz・モノラル・16-bit PCM WAV。このファイルは ' + tr.ja + '。KoeNoteが取り込み時に16kHzモノラルへ揃えます。', 'The transcription-ready shape is 16 kHz mono 16-bit PCM WAV; this file is ' + tr.en + '. KoeNote normalises it to 16 kHz mono on import.');
+    }
+    if (res.lossless === false && res.bitrateKbps && res.bitrateKbps < (res.channels === 1 ? 64 : 96)) {
+      afPush(res, 'warn', 'bitrate-low', 'ビットレートが ' + afFmtBitrate(res.bitrateKbps) + ' と低めです。声の明瞭さや文字起こしの精度に響くことがあります。', 'The bitrate is low (' + afFmtBitrate(res.bitrateKbps) + '), which can hurt speech clarity and transcription accuracy.');
+    }
+    if (fileSize > 50 * 1024 * 1024) {
+      afPush(res, 'info', 'big-file', '50MBを超える大きなファイルです。文字起こしに回すなら16kHz・モノラル・16-bit PCM（約1.8MB/分）に整えると大幅に軽くなります。', 'Over 50 MB. For transcription, 16 kHz mono 16-bit PCM (about 1.8 MB per minute) is much lighter.');
+    }
+    if (res.durationSec === null || res.durationSec === undefined) {
+      afPush(res, 'warn', 'duration-unknown', '長さを計算できませんでした。', 'The duration could not be computed.');
+    }
+  }
+  /* detail rows */
+  var rows = [];
+  function row(lja, len, vja, ven) { rows.push({ lja: lja, len: len, vja: vja, ven: ven === undefined ? vja : ven }); }
+  if (res.ok) {
+    row('コンテナ', 'Container', res.container);
+    row('コーデック', 'Codec', res.codecDetail || res.codec, res.codecDetail || res.codec);
+    row('サンプルレート', 'Sample rate', afFmtHz(res.sampleRate));
+    row('チャンネル', 'Channels', afChannelText(res.channels, true), afChannelText(res.channels, false));
+    if (res.bitDepth && res.lossless !== false) { row('ビット深度', 'Bit depth', res.bitDepth + ' bit'); }
+    var brModeJa = res.bitrateMode === 'VBR' ? '（VBR・平均）' : (res.bitrateMode === 'CBR' ? '（CBR）' : '');
+    var brModeEn = res.bitrateMode === 'VBR' ? ' (VBR average)' : (res.bitrateMode === 'CBR' ? ' (CBR)' : '');
+    row('ビットレート', 'Bitrate', afFmtBitrate(res.bitrateKbps) + brModeJa, afFmtBitrate(res.bitrateKbps) + brModeEn);
+    var estJa = res.durationEstimated ? '（推定）' : '';
+    var estEn = res.durationEstimated ? ' (estimated)' : '';
+    row('長さ', 'Duration', afFmtDuration(res.durationSec) + estJa, afFmtDuration(res.durationSec) + estEn);
+    if (res.totalSamples !== null && res.totalSamples !== undefined) {
+      row('総サンプル数', 'Total samples', afFmtInt(res.totalSamples) + ' フレーム', afFmtInt(res.totalSamples) + ' frames');
+    }
+    row('ファイルサイズ', 'File size', afFmtBytes(fileSize) + '（' + afFmtInt(fileSize) + ' B）', afFmtBytes(fileSize) + ' (' + afFmtInt(fileSize) + ' B)');
+    if (res.perMinuteBytes) {
+      row('1分あたりのデータ量', 'Data per minute', afFmtBytes(res.perMinuteBytes) + '/分', afFmtBytes(res.perMinuteBytes) + '/min');
+    }
+    if (res.lossless === true) { row('可逆性', 'Compression', '可逆（ロスレス）', 'Lossless'); }
+    else if (res.lossless === false) { row('可逆性', 'Compression', '非可逆（非ロスレス）', 'Lossy'); }
+    var tr = afTranscriptionCheck(res);
+    if (tr.broken) { row('文字起こし向け', 'Transcription-ready', '判定できません（エラーあり。ファイルが壊れている可能性）', 'Cannot tell (errors found — the file may be damaged)'); }
+    else if (tr.ready) { row('文字起こし向け', 'Transcription-ready', 'はい（16kHz・モノラル・16-bit PCM WAV）', 'Yes (16 kHz mono 16-bit PCM WAV)'); }
+    else { row('文字起こし向け', 'Transcription-ready', 'いいえ（' + tr.ja + '。KoeNoteが取り込み時に揃えます）', 'No (' + tr.en + '; KoeNote normalises on import)'); }
+    row('タグ', 'Tags', res.tags.length ? res.tags.length + '件' : 'なし', res.tags.length ? res.tags.length + ' found' : 'None');
+    if (res.extra && res.extra.formatTag !== undefined && res.format === 'WAV') {
+      row('WAV形式タグ', 'WAV format tag', '0x' + ('000' + res.extra.formatTag.toString(16)).slice(-4) + '（' + afWavCodecName(res.extra.formatTag) + '）', '0x' + ('000' + res.extra.formatTag.toString(16)).slice(-4) + ' (' + afWavCodecName(res.extra.formatTag) + ')');
+      if (res.extra.byteRate) { row('バイト/秒（宣言）', 'Byte rate (declared)', afFmtInt(res.extra.byteRate) + ' B/s'); }
+      if (res.extra.dataSize !== undefined) { row('dataチャンク', 'data chunk', afFmtInt(res.extra.dataSize) + ' B（オフセット ' + afFmtInt(res.extra.dataOffset) + '）', afFmtInt(res.extra.dataSize) + ' B (offset ' + afFmtInt(res.extra.dataOffset) + ')'); }
+      if (res.extra.riffDeclared !== undefined) { row('RIFF宣言サイズ', 'RIFF declared size', afFmtInt(res.extra.riffDeclared) + ' B（差 ' + (res.extra.riffDiff > 0 ? '+' : '') + afFmtInt(res.extra.riffDiff) + ' B）', afFmtInt(res.extra.riffDeclared) + ' B (diff ' + (res.extra.riffDiff > 0 ? '+' : '') + afFmtInt(res.extra.riffDiff) + ' B)'); }
+    }
+    if (res.format === 'MP3' && res.extra) {
+      row('MPEG', 'MPEG', res.extra.mpeg || '—');
+      row('チャンネルモード', 'Channel mode', res.extra.mode || '—');
+      if (res.extra.xing) { row('VBRヘッダー', 'VBR header', res.extra.xing); }
+    }
+    if (res.format === 'FLAC' && res.extra) {
+      if (res.extra.md5) { row('ストリームMD5', 'Stream MD5', res.extra.md5); }
+      if (res.extra.blocks) { row('メタデータブロック', 'Metadata blocks', res.extra.blocks.length + '個'); }
+    }
+    if (res.format === 'Ogg' && res.codec === 'Opus' && res.extra) {
+      row('入力サンプルレート', 'Input sample rate', afFmtHz(res.extra.inputRate));
+      row('プリスキップ', 'Pre-skip', afFmtInt(res.extra.preSkip) + ' samples');
+    }
+    if (res.format === 'M4A' && res.extra) {
+      if (res.extra.brand) { row('ブランド', 'Brand', res.extra.brand); }
+      if (res.extra.moovAtEnd) { row('moovの位置', 'moov position', '末尾（ストリーミング再生には非向き）', 'End of file (not ideal for streaming)'); }
+    }
+  }
+  if (res.extraRows) { rows = rows.concat(res.extraRows); }
+  res.rows = rows;
+  var counts = { error: 0, warn: 0, info: 0, ok: 0 };
+  for (var i = 0; i < res.findings.length; i++) {
+    var lv = res.findings[i].level;
+    if (counts[lv] !== undefined) { counts[lv]++; }
+  }
+  res.counts = counts;
+  return res;
+}
+
+function afAnalyze(head, fileSize, tail) {
+  if (!head || head.length === 0 || fileSize <= 0) {
+    var bad = afBlank();
+    bad.ok = false;
+    afPush(bad, 'error', 'empty', 'ファイルが空です。', 'The file is empty.');
+    return afFinalize(bad, fileSize || 0);
+  }
+  if (tail === undefined || tail === null) { tail = head; }
+  var kind = afSniff(head);
+  if (kind === 'wav') { return afParseWav(head, fileSize); }
+  if (kind === 'mp3') { return afParseMp3(head, tail, fileSize); }
+  if (kind === 'flac') { return afParseFlac(head, fileSize); }
+  if (kind === 'ogg') { return afParseOgg(head, tail, fileSize); }
+  if (kind === 'mp4') { return afParseMp4(head, tail, fileSize); }
+  var other = afBlank();
+  other.ok = false;
+  other.format = '?';
+  other.container = '不明';
+  afPush(other, 'error', 'not-audio', '音声ファイルとして読めませんでした（対応: WAV / MP3 / M4A / FLAC / OGG・Opus）。', 'Could not read this as an audio file (supported: WAV / MP3 / M4A / FLAC / OGG / Opus).');
+  return afFinalize(other, fileSize);
+}
+
+/* ------------------------------------------------------------- sample WAV */
+
+function afMakeSampleWav(kind) {
+  var messy = kind === 'messy';
+  var sr = messy ? 22050 : 16000;
+  var ch = messy ? 2 : 1;
+  var bits = messy ? 24 : 16;
+  var frames = messy ? 26460 : 24000; /* 1.2 s and 1.5 s */
+  var bps = bits / 8;
+  var dataSize = frames * ch * bps;
+  var listLen = 0;
+  if (messy) {
+    /* INFO subchunks: INAM + ISFT, each null-terminated and 2-byte aligned */
+    var inamLen = 20; /* 18 bytes of UTF-8 + NUL, padded to 20 */
+    var isftLen = 14; /* "PocketKit WAV" 13 bytes + NUL */
+    listLen = 8 + 4 + (8 + inamLen) + (8 + isftLen);
+  }
+  var trailing = messy ? 12 : 0;
+  var fmtStart = 12;
+  var listStart = 36;
+  var dataStart = listStart + listLen;
+  var dataBody = dataStart + 8;
+  var total = dataBody + dataSize + trailing;
+  var u8 = new Uint8Array(total);
+  function w16(o, v) { u8[o] = v & 255; u8[o + 1] = (v >> 8) & 255; }
+  function w32(o, v) { u8[o] = v & 255; u8[o + 1] = (v >> 8) & 255; u8[o + 2] = (v >> 16) & 255; u8[o + 3] = (v >>> 24) & 255; }
+  function wstr(o, s) { for (var i = 0; i < s.length; i++) { u8[o + i] = s.charCodeAt(i); } }
+  wstr(0, 'RIFF');
+  w32(4, messy ? (total - 8 - 20) : (total - 8));
+  wstr(8, 'WAVE');
+  /* fmt chunk */
+  wstr(fmtStart, 'fmt ');
+  w32(fmtStart + 4, 16);
+  w16(fmtStart + 8, 1);
+  w16(fmtStart + 10, ch);
+  w32(fmtStart + 12, sr);
+  w32(fmtStart + 16, sr * ch * bps);
+  w16(fmtStart + 20, ch * bps);
+  w16(fmtStart + 22, bits);
+  if (messy) {
+    var p = listStart;
+    wstr(p, 'LIST'); w32(p + 4, listLen - 8); wstr(p + 8, 'INFO');
+    p += 12;
+    wstr(p, 'INAM'); w32(p + 4, 20);
+    /* "サンプル録音" in UTF-8: E3 82 B5 E3 83 B3 E3 83 97 E3 83 AB E9 8C B2 E9 9F B3 */
+    var inam = [0xE3, 0x82, 0xB5, 0xE3, 0x83, 0xB3, 0xE3, 0x83, 0x97, 0xE3, 0x83, 0xAB, 0xE9, 0x8C, 0xB2, 0xE9, 0x9F, 0xB3];
+    /* 18 UTF-8 bytes + NUL = 19 -> pad to 20; header size 20 */
+    u8.set(inam, p + 8); u8[p + 8 + inam.length] = 0;
+    p += 8 + 20;
+    wstr(p, 'ISFT'); w32(p + 4, 14);
+    wstr(p + 8, 'PocketKit WAV');
+    u8[p + 8 + 13] = 0;
+  }
+  wstr(dataStart, 'data');
+  w32(dataStart + 4, dataSize);
+  var o = dataBody;
+  for (var i = 0; i < frames; i++) {
+    var v = Math.sin(2 * Math.PI * 440 * i / sr) * 0.3;
+    if (bits === 16) {
+      var s = Math.round(v * 32767);
+      u8[o++] = s & 255; u8[o++] = (s >> 8) & 255;
+    } else {
+      var s24 = Math.round(v * 8388607);
+      if (s24 < 0) { s24 += 16777216; }
+      for (var c = 0; c < ch; c++) {
+        u8[o++] = s24 & 255; u8[o++] = (s24 >> 8) & 255; u8[o++] = (s24 >> 16) & 255;
+      }
+    }
+  }
+  if (messy) {
+    for (var t = 0; t < trailing; t++) { u8[o + t] = 0xAA; }
+  }
+  return u8;
+}
+
+/* ---------------------------------------------------------------- reports */
+
+function afLevelText(level, lang) {
+  if (lang === 'en') {
+    return level === 'error' ? 'ERROR' : level === 'warn' ? 'CHECK' : level === 'ok' ? 'OK' : 'INFO';
+  }
+  return level === 'error' ? 'エラー' : level === 'warn' ? '要確認' : level === 'ok' ? 'OK' : '情報';
+}
+
+function afReportText(res, lang, fileName) {
+  var en = lang === 'en';
+  var L = [];
+  L.push(en ? 'PocketKit Audio File Spec Inspector — report' : 'PocketKit 音声ファイル仕様チェッカー — レポート');
+  L.push((en ? 'File: ' : 'ファイル: ') + (fileName || '(none)') + ' (' + afFmtInt(res.fileSize) + ' B)');
+  L.push('================================================');
+  if (!res.ok) {
+    for (var i = 0; i < res.findings.length; i++) { L.push('[' + afLevelText(res.findings[i].level, lang) + '] ' + (en ? res.findings[i].en : res.findings[i].ja)); }
+    return L.join('\n') + '\n';
+  }
+  for (var r = 0; r < res.rows.length; r++) {
+    var rw = res.rows[r];
+    L.push((en ? rw.len : rw.lja) + ': ' + (en ? rw.ven : rw.vja));
+  }
+  L.push('------------------------------------------------');
+  L.push((en ? 'Findings' : '診断結果') + ' — ' + (en
+    ? ('error ' + res.counts.error + ' / check ' + res.counts.warn + ' / info ' + res.counts.info + ' / ok ' + res.counts.ok)
+    : ('エラー ' + res.counts.error + ' / 要確認 ' + res.counts.warn + ' / 情報 ' + res.counts.info + ' / OK ' + res.counts.ok)));
+  for (var f = 0; f < res.findings.length; f++) {
+    var fd = res.findings[f];
+    L.push('[' + afLevelText(fd.level, lang) + '] ' + (en ? fd.en : fd.ja));
+  }
+  if (res.chunks && res.chunks.length) {
+    L.push('------------------------------------------------');
+    L.push(en ? 'WAV chunks:' : 'WAVチャンク:');
+    for (var c = 0; c < res.chunks.length; c++) {
+      var ck = res.chunks[c];
+      L.push('  ' + ck.id + '  ' + afFmtInt(ck.size) + ' B  @' + afFmtInt(ck.offset));
+    }
+  }
+  if (res.tags && res.tags.length) {
+    L.push('------------------------------------------------');
+    L.push(en ? 'Tags:' : 'タグ:');
+    for (var t = 0; t < res.tags.length; t++) { L.push('  ' + res.tags[t].k + ' = ' + res.tags[t].v); }
+  }
+  L.push('------------------------------------------------');
+  L.push(en ? 'Note: read from the file\'s own header declarations. Nothing was uploaded or decoded.'
+    : '※ファイルのヘッダー宣言値から作成したレポートです。ファイルは送信されず、音声のデコードもしていません。');
+  return L.join('\n') + '\n';
+}
+
+function afReportJson(res, fileName) {
+  var out = {
+    file: fileName || null,
+    format: res.format,
+    container: res.container,
+    codec: res.codecDetail || res.codec,
+    lossless: res.lossless,
+    sampleRate: res.sampleRate,
+    channels: res.channels,
+    bitDepth: res.bitDepth,
+    bitrateKbps: res.bitrateKbps === null ? null : Math.round(res.bitrateKbps * 10) / 10,
+    bitrateMode: res.bitrateMode,
+    durationSec: res.durationSec === null ? null : Math.round(res.durationSec * 1000) / 1000,
+    durationEstimated: res.durationEstimated,
+    totalSamples: res.totalSamples,
+    fileSize: res.fileSize,
+    perMinuteBytes: res.perMinuteBytes === null ? null : Math.round(res.perMinuteBytes),
+    transcriptionReady: !!res.transcriptionReady,
+    tags: res.tags || [],
+    chunks: res.chunks || [],
+    counts: res.counts,
+    findings: res.findings.map(function (f) {
+      return { level: f.level, code: f.code, ja: f.ja, en: f.en };
+    })
+  };
+  return JSON.stringify(out, null, 2);
+}
+/*==CORE-END==*/
+(function () {
+  var fileEl = document.getElementById('file');
+  var dropEl = document.getElementById('drop');
+  var sampleCleanEl = document.getElementById('sampleClean');
+  var sampleMessyEl = document.getElementById('sampleMessy');
+  var clearEl = document.getElementById('clear');
+  var statsEl = document.getElementById('stats');
+  var srcEl = document.getElementById('srcinfo');
+  var findingsEl = document.getElementById('findings');
+  var detailsEl = document.getElementById('details');
+  var chunksWrapEl = document.getElementById('chunksWrap');
+  var chunksBodyEl = document.getElementById('chunksBody');
+  var tagsWrapEl = document.getElementById('tagsWrap');
+  var tagsEl = document.getElementById('tags');
+  var outFormatEl = document.getElementById('outFormat');
+  var outnameEl = document.getElementById('outname');
+  var outEl = document.getElementById('out');
+  var downloadEl = document.getElementById('download');
+  var copyOutEl = document.getElementById('copyOut');
+  var statusEl = document.getElementById('status');
+
+  var HEAD_BYTES = 262144;
+  var TAIL_BYTES = 1048576;
+  var state = { res: null, fileName: '', mode: 'empty' };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function levelLabel(level) {
+    if (lang() === 'en') {
+      return level === 'error' ? 'ERROR' : level === 'warn' ? 'CHECK' : level === 'ok' ? 'OK' : 'INFO';
+    }
+    return level === 'error' ? 'エラー' : level === 'warn' ? '要確認' : level === 'ok' ? 'OK' : '情報';
+  }
+
+  function chunkNote(id) {
+    var en = lang() === 'en';
+    var map = {
+      'fmt ': ['フォーマット定義', 'Format header'],
+      'data': ['音声データ', 'Audio data'],
+      'LIST': ['メタデータ（INFO）', 'Metadata (INFO)'],
+      'fact': ['サンプル数', 'Sample count'],
+      'cue ': ['キュー点', 'Cue points'],
+      'bext': ['放送用メタデータ', 'Broadcast metadata'],
+      'JUNK': ['詰め物', 'Padding'],
+      'FLLR': ['詰め物', 'Padding'],
+      'PAD ': ['詰め物', 'Padding'],
+      'id3 ': ['ID3タグ', 'ID3 tag'],
+      'ID3 ': ['ID3タグ', 'ID3 tag'],
+      'smpl': ['サンプルループ', 'Sampler loop'],
+      'inst': ['インストゥルメント', 'Instrument'],
+      'iXML': ['制作メタデータ', 'Production metadata']
+    };
+    var hit = map[id];
+    if (!hit) { return en ? 'Other chunk' : 'その他のチャンク'; }
+    return en ? hit[1] : hit[0];
+  }
+
+  function renderTiles(res) {
+    var en = lang() === 'en';
+    if (!res) {
+      var empties = [];
+      for (var i = 0; i < 8; i++) { empties.push(tile('—', en ? ['format', 'codec', 'sample rate', 'channels', 'bit depth', 'duration', 'file size', 'to check'][i] : ['形式', 'コーデック', 'サンプルレート', 'チャンネル', 'ビット深度', '長さ', 'ファイルサイズ', '要確認'][i])); }
+      statsEl.innerHTML = empties.join('');
+      return;
+    }
+    if (!res.ok) {
+      statsEl.innerHTML = [
+        tile('—', en ? 'format' : '形式'), tile('—', en ? 'codec' : 'コーデック'),
+        tile('—', en ? 'sample rate' : 'サンプルレート'), tile('—', en ? 'channels' : 'チャンネル'),
+        tile('—', en ? 'bit depth' : 'ビット深度'), tile('—', en ? 'duration' : '長さ'),
+        tile(afFmtBytes(res.fileSize), en ? 'file size' : 'ファイルサイズ'),
+        tile(String(res.counts.error + res.counts.warn) + (en ? '' : '件'), en ? 'to check' : '要確認')
+      ].join('');
+      return;
+    }
+    var check = res.counts.error + res.counts.warn;
+    var hasDepth = !!res.bitDepth && res.lossless !== false;
+    var quality = hasDepth ? (res.bitDepth + '-bit') : (res.bitrateKbps ? afFmtBitrate(res.bitrateKbps) : '—');
+    var dur = afFmtDuration(res.durationSec) + (res.durationEstimated ? (en ? ' est.' : ' 推定') : '');
+    statsEl.innerHTML = [
+      tile(esc(res.format), en ? 'format' : '形式'),
+      tile(esc(res.codec || '—'), en ? 'codec' : 'コーデック'),
+      tile(res.sampleRate ? afFmtInt(res.sampleRate) + ' Hz' : '—', en ? 'sample rate' : 'サンプルレート'),
+      tile(res.channels ? afChannelText(res.channels, !en) : '—', en ? 'channels' : 'チャンネル'),
+      tile(quality, en ? (hasDepth ? 'bit depth' : 'bitrate') : (hasDepth ? 'ビット深度' : 'ビットレート')),
+      tile(dur, en ? 'duration' : '長さ'),
+      tile(afFmtBytes(res.fileSize), en ? 'file size' : 'ファイルサイズ'),
+      tile(check === 0 ? (en ? 'None' : 'なし') : String(check) + (en ? '' : '件'), en ? 'to check' : '要確認')
+    ].join('');
+  }
+
+  function renderSource() {
+    var res = state.res;
+    if (!res) {
+      srcEl.innerHTML = jp('音声ファイルが読み込まれていません。', 'No audio file loaded.');
+      return;
+    }
+    var name = state.fileName ? '「' + esc(state.fileName) + '」' : '';
+    var nameEn = state.fileName ? '"' + esc(state.fileName) + '" ' : '';
+    var size = afFmtBytes(res.fileSize) + '（' + afFmtInt(res.fileSize) + ' B）';
+    var sizeEn = afFmtBytes(res.fileSize) + ' (' + afFmtInt(res.fileSize) + ' B)';
+    if (state.mode === 'sample-clean') {
+      srcEl.innerHTML = jp('サンプルWAV（16kHz・モノラル・16-bit PCM）' + name + 'を読み込みました — ' + size + '。',
+        'Built-in sample WAV (16 kHz mono 16-bit PCM) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else if (state.mode === 'sample-messy') {
+      srcEl.innerHTML = jp('サンプルWAV（崩れた例: 22.05kHz・ステレオ・24-bit＋RIFFサイズ不一致＋末尾12バイト）' + name + 'を読み込みました — ' + size + '。',
+        'Built-in sample WAV (broken: 22.05 kHz stereo 24-bit + RIFF size mismatch + 12 trailing bytes) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else {
+      var partial = res.fileSize > HEAD_BYTES;
+      var noteJa = partial ? '（大きなファイルなので先頭' + afFmtBytes(HEAD_BYTES) + 'と末尾' + afFmtBytes(TAIL_BYTES) + 'を読みました）' : '';
+      var noteEn = partial ? ' (large file: read the first ' + afFmtBytes(HEAD_BYTES) + ' and the last ' + afFmtBytes(TAIL_BYTES) + ')' : '';
+      srcEl.innerHTML = jp(name + 'を読み込みました — ' + size + noteJa + '。',
+        nameEn + 'loaded — ' + sizeEn + noteEn + '.');
+    }
+  }
+
+  function renderFindings(res) {
+    if (!res) { findingsEl.innerHTML = ''; return; }
+    var en = lang() === 'en';
+    findingsEl.innerHTML = res.findings.map(function (f) {
+      return '<li class="fd fd-' + f.level + '"><span class="fbadge">' + levelLabel(f.level) + '</span>' +
+        '<span class="fdtext">' + esc(en ? f.en : f.ja) + '</span></li>';
+    }).join('');
+  }
+
+  function renderDetails(res) {
+    if (!res || !res.rows || !res.rows.length) { detailsEl.innerHTML = ''; return; }
+    detailsEl.innerHTML = res.rows.map(function (r) {
+      return '<div><dt><span class="ja">' + esc(r.lja) + '</span><span class="en">' + esc(r.len) + '</span></dt>' +
+        '<dd><span class="ja">' + esc(r.vja) + '</span><span class="en">' + esc(r.ven) + '</span></dd></div>';
+    }).join('');
+  }
+
+  function renderChunks(res) {
+    if (!res || res.format !== 'WAV' || !res.chunks || !res.chunks.length) {
+      chunksWrapEl.hidden = true;
+      chunksBodyEl.innerHTML = '';
+      return;
+    }
+    chunksWrapEl.hidden = false;
+    chunksBodyEl.innerHTML = res.chunks.map(function (c) {
+      return '<tr><td class="cid">' + afFmtInt(c.offset) + '</td><td class="cid">' + esc(c.id) + '</td>' +
+        '<td class="cid">' + afFmtInt(c.size) + ' B</td><td>' + esc(chunkNote(c.id)) + '</td></tr>';
+    }).join('');
+  }
+
+  function renderTags(res) {
+    if (!res || !res.tags || !res.tags.length) {
+      tagsWrapEl.hidden = true;
+      tagsEl.innerHTML = '';
+      return;
+    }
+    tagsWrapEl.hidden = false;
+    tagsEl.innerHTML = res.tags.map(function (t) {
+      return '<li><b>' + esc(t.k) + '</b><span>' + esc(t.v) + '</span></li>';
+    }).join('');
+  }
+
+  function currentReport() {
+    var res = state.res;
+    if (!res) { return ''; }
+    if (outFormatEl.value === 'json') { return afReportJson(res, state.fileName); }
+    return afReportText(res, lang(), state.fileName);
+  }
+
+  function renderOutput() {
+    var res = state.res;
+    outEl.value = currentReport();
+    downloadEl.disabled = !res;
+    copyOutEl.disabled = !res;
+  }
+
+  function applyResult(res, fileName, mode) {
+    state.res = res;
+    state.fileName = fileName || '';
+    state.mode = mode;
+    render();
+  }
+
+  function defaultStatus() {
+    var res = state.res;
+    if (!res) {
+      statusEl.innerHTML = jp('音声ファイルが読み込まれていません。', 'No audio file loaded.');
+      return;
+    }
+    if (!res.ok) {
+      statusEl.innerHTML = jp('このファイルは音声として読めませんでした（対応: WAV / MP3 / M4A / FLAC / OGG・Opus）。',
+        'This file could not be read as audio (supported: WAV / MP3 / M4A / FLAC / OGG / Opus).');
+      return;
+    }
+    var check = res.counts.error + res.counts.warn;
+    statusEl.innerHTML = jp(
+      res.format + ' ・ エラー' + res.counts.error + '件・要確認' + res.counts.warn + '件・情報' + res.counts.info + '件・OK' + res.counts.ok + '件。すべてこのタブの中だけで処理しています。',
+      res.format + ' · ' + res.counts.error + ' errors · ' + res.counts.warn + ' to check · ' + res.counts.info + ' info · ' + res.counts.ok + ' ok. All processed inside this tab.'
+    );
+  }
+
+  function render() {
+    renderTiles(state.res);
+    renderSource();
+    renderFindings(state.res);
+    renderDetails(state.res);
+    renderChunks(state.res);
+    renderTags(state.res);
+    renderOutput();
+    defaultStatus();
+  }
+
+  function applyOptionTexts() {
+    var en = lang() === 'en';
+    var opts = outFormatEl.options;
+    if (opts && opts.length >= 2) {
+      opts[0].textContent = en ? 'Text (.txt)' : 'テキスト（.txt）';
+      opts[1].textContent = en ? 'JSON (.json)' : 'JSON（.json）';
+    }
+  }
+
+  function handleFile(file) {
+    if (!file) { return; }
+    if (file.size <= HEAD_BYTES) {
+      file.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        applyResult(afAnalyze(bytes, file.size, bytes), file.name, 'file');
+      }, function () {
+        statusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+      });
+      return;
+    }
+    Promise.all([
+      file.slice(0, HEAD_BYTES).arrayBuffer(),
+      file.slice(Math.max(0, file.size - TAIL_BYTES)).arrayBuffer()
+    ]).then(function (parts) {
+      var head = new Uint8Array(parts[0]);
+      var tail = new Uint8Array(parts[1]);
+      applyResult(afAnalyze(head, file.size, tail), file.name, 'file');
+    }, function () {
+      statusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    });
+  }
+
+  function loadSample(kind) {
+    var bytes = afMakeSampleWav(kind === 'messy' ? 'messy' : 'clean');
+    var fileName = kind === 'messy' ? 'sample-messy.wav' : 'sample-clean.wav';
+    fileEl.value = '';
+    applyResult(afAnalyze(bytes, bytes.length, bytes), fileName, kind === 'messy' ? 'sample-messy' : 'sample-clean');
+  }
+
+  fileEl.addEventListener('change', function () {
+    if (fileEl.files && fileEl.files.length) { handleFile(fileEl.files[0]); }
+  });
+  dropEl.addEventListener('dragover', function (e) { e.preventDefault(); dropEl.classList.add('over'); });
+  dropEl.addEventListener('dragleave', function () { dropEl.classList.remove('over'); });
+  dropEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropEl.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { handleFile(e.dataTransfer.files[0]); }
+  });
+
+  sampleCleanEl.addEventListener('click', function () { loadSample('clean'); });
+  sampleMessyEl.addEventListener('click', function () { loadSample('messy'); });
+  clearEl.addEventListener('click', function () {
+    fileEl.value = '';
+    state.res = null;
+    state.fileName = '';
+    state.mode = 'empty';
+    render();
+    statusEl.innerHTML = jp('空にしました。', 'Cleared.');
+  });
+
+  outFormatEl.addEventListener('change', function () { renderOutput(); });
+
+  copyOutEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    copyText(text, function () {
+      statusEl.innerHTML = jp('レポートをコピーしました（' + afFmtInt(text.length) + '文字）。',
+        'Copied the report (' + afFmtInt(text.length) + ' characters).');
+    });
+  });
+
+  downloadEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    var isJson = outFormatEl.value === 'json';
+    var ext = isJson ? 'json' : 'txt';
+    var name = String(outnameEl.value || 'audio-report').replace(/[\\/:*?"<>|]+/g, '_').replace(/^\s+|\s+$/g, '');
+    if (!name) { name = 'audio-report'; }
+    if (!/\.(txt|json)$/i.test(name)) { name += '.' + ext; }
+    var blob = new Blob([text], { type: isJson ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    statusEl.innerHTML = jp('「' + esc(name) + '」としてダウンロードしました。', 'Downloaded as "' + esc(name) + '".');
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var b = 0; b < langButtons.length; b++) {
+    langButtons[b].addEventListener('click', function () { applyOptionTexts(); render(); });
+  }
+
+  applyOptionTexts();
+  loadSample('clean');
+  render();
+})();
+</script>
+</body>
+</html>
