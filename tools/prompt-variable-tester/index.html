@@ -1,0 +1,2236 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="プロンプトのテンプレートに書かれた {{name}}・{{name:既定値}}・{topic}・[target] を自動で抽出して入力フォームを生成し、リアルタイムに展開結果と文字数・推定トークン数を表示。CSV（ヘッダー行の変数名で対応付け）や改行リストから全パターンを一括展開し、Markdown・JSONL・テキストでダウンロードできる無料ブラウザツール。入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/prompt-variable-tester/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="プロンプトのテンプレートに書かれた {{name}}・{{name:既定値}}・{topic}・[target] を自動で抽出して入力フォームを生成し、リアルタイムに展開結果と文字数・推定トークン数を表示。CSV（ヘッダー行の変数名で対応付け）や改行リストから全パターンを一括展開し、Markdown・JSONL・テキストでダウンロードできる無料ブラウザツール。入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/prompt-variable-tester/og.png">
+<meta name="twitter:image:alt" content="プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="プロンプトのテンプレートに書かれた {{name}}・{{name:既定値}}・{topic}・[target] を自動で抽出して入力フォームを生成し、リアルタイムに展開結果と文字数・推定トークン数を表示。CSV（ヘッダー行の変数名で対応付け）や改行リストから全パターンを一括展開し、Markdown・JSONL・テキストでダウンロードできる無料ブラウザツール。入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/prompt-variable-tester/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/prompt-variable-tester/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #b45309; font-weight: 700; }
+  .finding-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fd { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; background: #fbfbfd; }
+  .fd .fbadge { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-top: 1px; }
+  .fd .fdtext { min-width: 0; overflow-wrap: anywhere; }
+  .fd-error { background: #fff4f2; border-color: #f0c9c2; }
+  .fd-error .fbadge { background: #b42318; color: #fff; }
+  .fd-warn { background: #fffbef; border-color: #efdcae; }
+  .fd-warn .fbadge { background: #b45309; color: #fff; }
+  .fd-ok { background: #f1faf4; border-color: #c5e6d3; }
+  .fd-ok .fbadge { background: #0f6b36; color: #fff; }
+  .fd-info { background: #f5f8ff; border-color: #d4deef; }
+  .fd-info .fbadge { background: #3c4453; color: #fff; }
+  .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 10px 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .details { grid-template-columns: 1fr; } }
+  .details > div { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 7px 0; min-width: 0; }
+  .details dt { flex: 0 0 42%; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .details dd { flex: 1 1 auto; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 16px; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+  .chk input { margin-top: 3px; flex: none; }
+  .varform { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+  .varitem { display: flex; flex-direction: column; gap: 5px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fbfbfd; min-width: 0; }
+  .varhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .varname { font-family: var(--mono); font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .varsyn { font-family: var(--mono); font-size: 10px; font-weight: 700; color: #7c2d12; background: #ffedd5; border: 1px solid #fed7aa; border-radius: 999px; padding: 1px 6px; }
+  .varinput { width: 100%; }
+  .varhint { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .varchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .varchip { font-size: 11.5px; font-family: var(--mono); background: #fff7ed; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; overflow-wrap: anywhere; }
+  #input, #out, #batch, #batchOut { font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div { min-width: 0; }
+  .status { min-height: 1.4em; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/prompt-variable-tester/#webapp",
+   "name": "プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開",
+   "alternateName": "Prompt Variable Extractor & Batch Expander — read {{name}}, {topic} and [target], preview and expand in bulk",
+   "url": "https://linkguard-tools.github.io/tools/prompt-variable-tester/",
+   "description": "プロンプトのテンプレートに書かれた {{name}}・{{name:既定値}}・{topic}・[target] を自動で抽出して入力フォームを生成し、リアルタイムに展開結果と文字数・推定トークン数を表示。CSV（ヘッダー行の変数名で対応付け）や改行リストから全パターンを一括展開し、Markdown・JSONL・テキストでダウンロードできる無料ブラウザツール。100%ブラウザの中で完結し、入力はどこにも送信されません。 Extract {{name}}, {{name:default}}, {topic} and [target] variables from a prompt template, fill them from a generated form and preview the result live with character and rough token counts. Expand every pattern from a CSV (columns matched by variable name) or a line list in bulk and download Markdown, JSONL or plain text. Runs entirely in the browser; nothing is uploaded.",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/prompt-variable-tester/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "プロンプト変数抽出＆一括展開ツール — {{変数}}・{topic}・[target]を読み取り、CSVで一括展開",
+     "item": "https://linkguard-tools.github.io/tools/prompt-variable-tester/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="Prompt Variable Extractor &amp; Batch Expander — read {{name}}, {topic} and [target], preview and expand in bulk (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ プロンプトの棚 ／ アップロード0</span><span class="en">Free browser tool · prompt shelf · no uploads</span></p>
+    <h1><span class="ja">プロンプトの穴を、<br><span class="thin">まとめて埋める。</span></span>
+        <span class="en">Fill every blank,<br><span class="thin">then expand in bulk.</span></span></h1>
+    <p class="lead"><span class="ja"><code>{{name}}</code>・<code>{{name:既定値}}</code>・<code>{topic}</code>・<code>[target]</code> で書かれたプロンプトを貼るだけで、書式を読んで変数を拾い、<b>入力フォームを並べ、打つ端から置換した完成文を出します</b>。文字数・行数・推定トークンもその場で数え、CSVや改行リストを渡せば全パターンを一括展開して <b>Markdown・JSONL・テキスト</b>で書き出せます。入力はどこにも送信しません。</span>
+        <span class="en">Paste a prompt written with <code>{{name}}</code>, <code>{{name:default}}</code>, <code>{topic}</code> or <code>[target]</code> and this page <b>reads the syntax, picks up the variables, lays out a field for each one and shows the finished text as you type</b>. Characters, lines and a rough token count are counted on the spot, and a CSV or line list expands every pattern at once to <b>Markdown, JSONL or plain text</b>. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. プロンプトのテンプレートを貼る</span><span class="en">1. Paste a prompt template</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="input"><span class="ja">{{name}}・{...}・[...] を含むプロンプトのテンプレート</span><span class="en">Prompt template with {{name}}, {...} or [...]</span></label>
+          <textarea id="input" spellcheck="false" aria-label="Prompt template" style="min-height:190px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <label class="lbl" for="file" style="margin:0"><span class="ja">ファイルを読む（.txt / .md）</span><span class="en">Read a file (.txt / .md)</span></label>
+            <input type="file" id="file" accept=".txt,.md,.markdown,.text,.prompt,text/plain,text/markdown" aria-label="Template file" style="max-width:100%">
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sampleMustache"><span class="ja">サンプル（{{変数}}）</span><span class="en">Sample ({{variables}})</span></button>
+            <button type="button" class="btn btn-ghost" id="sampleMixed"><span class="ja">サンプル（{変数}・[変数]混在）</span><span class="en">Sample (mixed {…} and […])</span></button>
+            <button type="button" class="btn btn-ghost" id="sampleBatch"><span class="ja">サンプル（一括展開CSVつき）</span><span class="en">Sample (with a batch CSV)</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このツールでできること</span><span class="en">What this tool does</span></p>
+          <ul class="checklist">
+            <li><span class="ja"><code>{{name}}</code>・<code>{{name:既定値}}</code>・<code>{topic}</code>・<code>[target]</code> を自動で見つけて、変数を1つの入力フォームに</span><span class="en">Finds <code>{{name}}</code>, <code>{{name:default}}</code>, <code>{topic}</code> and <code>[target]</code> and turns them into one form</span></li>
+            <li><span class="ja">書式ごとに検出をオン／オフできる（<code>{{}}</code> / <code>{}</code> / <code>[]</code>）</span><span class="en">Switch detection per syntax (<code>{{}}</code> / <code>{}</code> / <code>[]</code>)</span></li>
+            <li><span class="ja">値を入れるとリアルタイムに展開結果を更新し、文字数・行数・推定トークン数を表示</span><span class="en">Live preview updates as you type, with characters, lines and a rough token count</span></li>
+            <li><span class="ja">未入力の変数はプレースホルダのまま残すか、空文字にするかを選べる</span><span class="en">Leave unfilled variables as placeholders or replace them with nothing</span></li>
+            <li><span class="ja">CSV（1行目の変数名で列を対応付け）や改行リストから、全パターンを一括展開</span><span class="en">Expand every pattern from a CSV (first row matched by variable name) or a line list</span></li>
+            <li><span class="ja">ヘッダーなしのCSV・タブ区切りは値の順に割り当て、空欄はフォームの値・既定値で補完</span><span class="en">Headerless CSV or TSV fills variables in order; blanks fall back to the form and defaults</span></li>
+            <li><span class="ja">一括展開の結果を Markdown・JSONL・テキストでコピー＆ダウンロード</span><span class="en">Copy or download the batch result as Markdown, JSONL or plain text</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 見つけた変数に入力する</span><span class="en">2. Fill the variables found</span></p>
+      <div class="grid2">
+        <div>
+          <p class="lbl"><span class="ja">検出する書式</span><span class="en">Syntaxes to detect</span></p>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="synMustache" checked> <span class="ja">{{name}}（既定値つき {{name:値}}）</span><span class="en">{{name}} (with {{name:value}})</span></label>
+            <label class="chk"><input type="checkbox" id="synBrace" checked> <span class="ja">{topic}（単一の中カッコ）</span><span class="en">{topic} (single braces)</span></label>
+            <label class="chk"><input type="checkbox" id="synBracket" checked> <span class="ja">[target]（角カッコ）</span><span class="en">[target] (square brackets)</span></label>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="emptyMode"><span class="ja">未入力の変数の扱い</span><span class="en">What to do with unfilled variables</span></label>
+          <select id="emptyMode">
+            <option value="keep">未入力はプレースホルダのまま</option>
+            <option value="blank">未入力は空文字にする</option>
+          </select>
+        </div>
+      </div>
+      <div class="varform" id="varform"></div>
+      <p class="hint" id="srcinfo"></p>
+
+      <p class="subhead" style="margin-top:22px"><span class="ja">展開サマリー</span><span class="en">Summary</span></p>
+      <div class="kv" id="stats"></div>
+
+      <p class="subhead" style="margin-top:20px"><span class="ja">診断（変数・書式・既定値）</span><span class="en">Diagnostics (variables, syntax, defaults)</span></p>
+      <ul class="finding-list" id="findings"></ul>
+      <p class="subhead" style="margin-top:20px"><span class="ja">詳細</span><span class="en">Details</span></p>
+      <dl class="details" id="details"></dl>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 展開プレビュー（1件）</span><span class="en">3. Expanded preview (single)</span></p>
+      <textarea id="out" readonly spellcheck="false" aria-label="Expanded prompt" style="min-height:190px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-primary" id="copyOut" disabled><span class="ja">完成文をコピー</span><span class="en">Copy the prompt</span></button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">4. 一括展開（CSV / 改行リスト）</span><span class="en">4. Batch expansion (CSV / line list)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="batch"><span class="ja">パターンを貼る（1行目に変数名のヘッダーを置くと列名で対応付け）</span><span class="en">Paste patterns (put variable names in the first row to match by column name)</span></label>
+          <textarea id="batch" spellcheck="false" aria-label="Batch patterns" style="min-height:150px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <label class="lbl" for="batchFile" style="margin:0"><span class="ja">ファイルを読む（.csv / .tsv / .txt）</span><span class="en">Read a file (.csv / .tsv / .txt)</span></label>
+            <input type="file" id="batchFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" aria-label="Batch file" style="max-width:100%">
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="delimiter"><span class="ja">区切り文字</span><span class="en">Delimiter</span></label>
+          <select id="delimiter">
+            <option value="auto">自動判定</option>
+            <option value="comma">カンマ (,) — カンマ区切り</option>
+            <option value="tab">タブ — タブ区切り</option>
+            <option value="semicolon">セミコロン (;) — セミコロン区切り</option>
+          </select>
+          <label class="lbl" for="headerMode" style="margin-top:12px"><span class="ja">1行目の扱い</span><span class="en">First row</span></label>
+          <select id="headerMode">
+            <option value="auto">自動判定（1行目が変数名ならヘッダー）</option>
+            <option value="header">1行目をヘッダーとして変数名で対応付け</option>
+            <option value="none">ヘッダーなし（値の順に割り当て）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin:14px 0 10px">
+        <label class="lbl" for="outFormat" style="margin:0"><span class="ja">書き出し形式</span><span class="en">Export format</span></label>
+        <select id="outFormat" style="width:auto;flex:0 1 auto">
+          <option value="md">Markdown（.md）</option>
+          <option value="jsonl">JSONL（.jsonl・1行1件）</option>
+          <option value="txt">テキスト（.txt）</option>
+        </select>
+        <label class="lbl" for="outname" style="margin:0"><span class="ja">ファイル名</span><span class="en">File name</span></label>
+        <input type="text" id="outname" value="expanded-prompts" aria-label="Output file name" style="flex:1 1 160px;min-width:0;width:auto">
+        <button type="button" class="btn btn-primary" id="download" disabled><span class="ja">ダウンロード</span><span class="en">Download</span></button>
+        <button type="button" class="btn btn-ghost" id="copyBatch" disabled><span class="ja">コピー</span><span class="en">Copy</span></button>
+      </div>
+      <textarea id="batchOut" readonly spellcheck="false" aria-label="Batch output" style="min-height:220px"></textarea>
+      <p class="hint" id="batchinfo"></p>
+      <ul class="finding-list" id="batchFindings" style="margin-top:12px"></ul>
+      <p class="status" id="batchStatus" role="status"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #b45309;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7c2d12}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#b45309;color:#fff7ed}.pkup-solid:hover{background:#92400e}.pkup-line{border:1px solid #f5c88a;color:#7c2d12;background:#fffdf8}.pkup-line:hover{border-color:#b45309}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#7c2d12;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">上位版 ・ 買い切り ・ ソースコード同梱</span><span class="en">Paid edition · buy once · source code included</span></p>
+  <p class="pkup-title"><span class="ja">展開したプロンプトの、検索できる棚 — PromptShelf v0.2.0。</span><span class="en">A searchable shelf for every prompt — PromptShelf v0.2.0.</span></p>
+  <p class="pkup-desc"><span class="ja"><b>PromptShelf v0.2.0</b> は、ChatGPT・Claude・Cursor・Geminiのために書いたプロンプトを<b>手元のSQLite 1ファイル</b>にまとめ、タイトル・本文・メモ・タグを全文検索。保存したプロンプトの <code>{{変数}}</code> を入力フォームとライブプレビューに変えて<b>1押しでコピー</b>し、保存ごとの版履歴を差分で見て1クリックで戻せます。25本をまとめて受け取る<b>全25商品ぜんぶ入りパック v1.5.0</b>もあります。</span><span class="en"><b>PromptShelf v0.2.0</b> keeps the prompts you write for ChatGPT, Claude, Cursor and Gemini in <b>one local SQLite file</b>, with full-text search over titles, bodies, notes and tags. It turns a saved prompt's <code>{{variables}}</code> into a form with a live preview and one-press copy, and shows every saved version as a line-by-line diff you can restore in one click. There is also the <b>All-Access Bundle v1.5.0</b> with all 25 tools.</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.booth.pm/items/9361947?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=promptshelf" target="_blank" rel="noopener noreferrer"><span class="ja">PromptShelf v0.2.0 — BOOTH ¥2,480</span><span class="en">PromptShelf v0.2.0 — BOOTH ¥2,480</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/prompt-shelf?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=promptshelf" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $19 → $14.25（POCKET25）</span><span class="en">Gumroad $19 → $14.25 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.5.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.5.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼った文字はこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the text you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">このツールは、テンプレートを左から順に読み、<code>{{name}}</code>（<code>{{name:既定値}}</code> 対応）→ <code>{topic}</code> → <code>[target]</code> の順に変数を拾います。同じ名前の変数は書式が違っても1つの入力欄にまとめます。<code>[文字](URL)</code> のMarkdownリンク、<code>[x]</code> のチェック、<code>[1]</code> のような数字、JSON風の <code>{ }</code> は変数として扱いません。推定トークンは、かな・漢字・全角文字を1文字＝1トークン、それ以外を4文字＝1トークンとして切り上げた概算で、実際のトークナイザの値とは一致しません。一括展開は、1行目が変数名のヘッダーなら列名で対応付け、そうでなければ1列目から変数の順に値を割り当てます。空欄はフォームの値・既定値で補い、それも無ければプレースホルダのまま残します。CSVの引用符（<code>"</code>）とセル内の改行・カンマは1つの値として扱います。</span><span class="en">This tool reads the template from left to right and picks up variables in the order <code>{{name}}</code> (with <code>{{name:default}}</code>) → <code>{topic}</code> → <code>[target]</code>. A variable with the same name shares one field whatever the syntax. Markdown links <code>[text](url)</code>, checkboxes <code>[x]</code>, numbers like <code>[1]</code> and JSON-like <code>{ }</code> are not treated as variables. The token estimate is a rough guide: kana, CJK and full-width characters count as one token each and everything else as four characters per token, rounded up — it will not match a real tokenizer. In batch mode, a first row that names the variables is matched by column name; otherwise values fill the variables in order. Blank cells fall back to the form value and the default, and then stay as placeholders. Quotes (<code>"</code>) and line breaks or commas inside them stay in one CSV value.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%81%AE%20%7B%7Bname%7D%7D%E3%83%BB%7B%7Bname%3A%E6%97%A2%E5%AE%9A%E5%80%A4%7D%7D%E3%83%BB%7Btopic%7D%E3%83%BB%5Btarget%5D%20%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E6%8A%BD%E5%87%BA%E3%81%97%E3%81%A6%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%81%AB%E3%81%97%E3%80%81%E6%89%93%E3%81%A4%E7%AB%AF%E3%81%8B%E3%82%89%E5%AE%8C%E6%88%90%E6%96%87%E3%81%B8%E3%80%82%E6%96%87%E5%AD%97%E6%95%B0%E3%81%A8%E6%8E%A8%E5%AE%9A%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E6%95%B0%E3%81%88%E3%80%81CSV%E3%82%84%E6%94%B9%E8%A1%8C%E3%83%AA%E3%82%B9%E3%83%88%E3%81%8B%E3%82%89%E5%85%A8%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%92%E4%B8%80%E6%8B%AC%E5%B1%95%E9%96%8B%E3%81%97%E3%81%A6%20Markdown%E3%83%BBJSONL%E3%83%BB%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%9B%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-variable-tester%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Paste%20a%20prompt%20with%20%7B%7Bname%7D%7D%2C%20%7B%7Bname%3Adefault%7D%7D%2C%20%7Btopic%7D%20or%20%5Btarget%5D%20and%20get%20a%20form%2C%20a%20live%20preview%20and%20counts.%20Expand%20a%20whole%20CSV%20or%20line%20list%20in%20bulk%20and%20export%20Markdown%2C%20JSONL%20or%20plain%20text.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-variable-tester%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you pasted.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">貼ったプロンプトも選んだファイルもこのタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads what you paste or pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。置換も集計もすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. Substitution and counting are all local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">有料版</span><span class="en">Paid editions</span></p>
+    <h2><span class="ja">プロンプトを、毎回ゼロから書き直さない。</span><span class="en">Stop rewriting the same prompt from zero.</span></h2>
+    <p>
+      <span class="ja">書き溜めたプロンプトを検索・変数・版履歴で使い回すなら <b>PromptShelf v0.2.0（BOOTH ¥2,480 / Gumroad $19・POCKET25で$14.25）</b>。25商品をまとめて受け取る <b>全25商品ぜんぶ入りパック v1.5.0</b>（¥4,980 / $39・POCKET25で$29.25）もあります。どれもデータはあなたのPCの中だけで動きます。</span>
+      <span class="en">Keep your prompt library searchable with variables and version history in <b>PromptShelf v0.2.0 (BOOTH ¥2,480 / Gumroad $19, $14.25 with POCKET25)</b>. There is also the <b>All-Access Bundle v1.5.0</b> with all 25 tools (¥4,980 / $39, or $29.25 with POCKET25). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.booth.pm/items/9361947?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=promptshelf" target="_blank" rel="noopener noreferrer"><span class="ja">PromptShelf v0.2.0 を見る（BOOTH ¥2,480）</span><span class="en">See PromptShelf v0.2.0 · BOOTH ¥2,480</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/prompt-shelf?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=promptshelf" target="_blank" rel="noopener noreferrer"><span class="ja">PromptShelf（Gumroad $19 → $14.25）</span><span class="en">PromptShelf Gumroad · $19 → $14.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.5.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.5.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=prompt-variable-tester&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツールです。</span><span class="en">This tool is a free browser tool by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../prompt-tester/">
+        <b><span class="ja">プロンプト変数チェッカー</span><span class="en">Prompt variable tester</span></b>
+        <span><span class="ja">{{変数}} をフォームにして、置換プレビュー・文字数・トークン概算</span><span class="en">turn {{variables}} into a form; substitution, counts and token estimates</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白・全角英数字の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces, full-width letters and counts</span></span>
+      </a>
+      <a class="rellink" href="../markdown-table-fixer/">
+        <b><span class="ja">Markdown表整形＆CSV/TSV変換</span><span class="en">Markdown table fixer</span></b>
+        <span><span class="ja">崩れたMarkdown表・CSV・TSVを貼るだけで、列揃え・エスケープ診断・変換</span><span class="en">paste a broken table, CSV or TSV; pad columns, fix alignment and escaping</span></span>
+      </a>
+      <a class="rellink" href="../notion-markdown/">
+        <b><span class="ja">Markdownプレビュー</span><span class="en">Markdown preview</span></b>
+        <span><span class="ja">見出し・表・コードの描画と、Notionブロック数の概算</span><span class="en">render headings, tables and code; estimate the Notion block count</span></span>
+      </a>
+      <a class="rellink" href="../chat-exporter/">
+        <b><span class="ja">ChatGPT・Claude エクスポート→Markdown</span><span class="en">Chat export → Markdown</span></b>
+        <span><span class="ja">エクスポートJSONを開いて会話を一覧し、YAMLフロントマター付きMarkdownへ</span><span class="en">open an export JSON, list the threads and convert to Markdown with front matter</span></span>
+      </a>
+      <a class="rellink" href="../ai-chat-preview/">
+        <b><span class="ja">ChatGPT / Claude 会話プレビュー＆検索</span><span class="en">ChatGPT &amp; Claude chat preview &amp; search</span></b>
+        <span><span class="ja">会話タイトル・日時・モデル・文字数を一覧し、プレビューとキーワード検索</span><span class="en">list chats with date, model and counts; preview, copy and search</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%81%AE%20%7B%7Bname%7D%7D%E3%83%BB%7B%7Bname%3A%E6%97%A2%E5%AE%9A%E5%80%A4%7D%7D%E3%83%BB%7Btopic%7D%E3%83%BB%5Btarget%5D%20%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E6%8A%BD%E5%87%BA%E3%81%97%E3%81%A6%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%81%AB%E3%81%97%E3%80%81%E6%89%93%E3%81%A4%E7%AB%AF%E3%81%8B%E3%82%89%E5%AE%8C%E6%88%90%E6%96%87%E3%81%B8%E3%80%82%E6%96%87%E5%AD%97%E6%95%B0%E3%81%A8%E6%8E%A8%E5%AE%9A%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E6%95%B0%E3%81%88%E3%80%81CSV%E3%82%84%E6%94%B9%E8%A1%8C%E3%83%AA%E3%82%B9%E3%83%88%E3%81%8B%E3%82%89%E5%85%A8%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%92%E4%B8%80%E6%8B%AC%E5%B1%95%E9%96%8B%E3%81%97%E3%81%A6%20Markdown%E3%83%BBJSONL%E3%83%BB%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E6%9B%B8%E3%81%8D%E5%87%BA%E3%81%9B%E3%81%BE%E3%81%99%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fprompt-variable-tester%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* prompt-variable-tester core — pure functions, no DOM, no network.
+   Reads a prompt template with {{name}}, {{name:default}}, {topic} and
+   [target] placeholders, builds a variable list, renders the filled prompt,
+   estimates characters and tokens, and expands a batch of patterns from a
+   CSV or a newline list into Markdown, JSONL or plain text. Nothing leaves
+   the page. */
+
+var PVT_TOOL = 'prompt-variable-tester';
+var PVT_MAX_NAME = 40;
+var PVT_MAX_DEFAULT = 200;
+var PVT_MAX_VARIABLES = 60;
+var PVT_SYNTAXES = ['mustache', 'brace', 'bracket'];
+
+/* ------------------------------------------------------------------ util */
+
+function pvtFmtInt(n) {
+  var s = String(Math.round(Math.abs(n)));
+  var out = '';
+  while (s.length > 3) {
+    out = ',' + s.slice(s.length - 3) + out;
+    s = s.slice(0, s.length - 3);
+  }
+  return (n < 0 ? '-' : '') + s + out;
+}
+
+function pvtTrim(s) {
+  return String(s == null ? '' : s).replace(/^[ \t\u3000]+/, '').replace(/[ \t\u3000]+$/, '');
+}
+
+function pvtLen(s) {
+  var text = String(s == null ? '' : s);
+  var n = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < text.length) {
+      var d = text.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) { i++; }
+    }
+    n++;
+  }
+  return n;
+}
+
+function pvtOwn(obj, key) {
+  return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+/* ------------------------------------------------------------- names */
+
+function pvtIsLetterCode(cp) {
+  if (cp >= 65 && cp <= 90) { return true; }
+  if (cp >= 97 && cp <= 122) { return true; }
+  if (cp === 95) { return true; }
+  if (cp >= 0x00C0 && cp <= 0x024F) { return true; }
+  if (cp >= 0x0370 && cp <= 0x052F) { return true; }
+  if (cp >= 0x3040 && cp <= 0x30FF) { return true; }
+  if (cp >= 0x3400 && cp <= 0x4DBF) { return true; }
+  if (cp >= 0x4E00 && cp <= 0x9FFF) { return true; }
+  if (cp >= 0xAC00 && cp <= 0xD7AF) { return true; }
+  if (cp >= 0xFF21 && cp <= 0xFF3A) { return true; }
+  if (cp >= 0xFF41 && cp <= 0xFF5A) { return true; }
+  return false;
+}
+
+function pvtIsNameChar(ch) {
+  var cp = ch.charCodeAt(0);
+  if (pvtIsLetterCode(cp)) { return true; }
+  if (cp >= 48 && cp <= 57) { return true; }
+  if (cp === 46 || cp === 45 || cp === 32 || cp === 95) { return true; }
+  return false;
+}
+
+function pvtNormalizeName(value) {
+  var s = String(value == null ? '' : value).replace(/[ \t\u3000]+/g, ' ');
+  return pvtTrim(s);
+}
+
+function pvtNameOk(name) {
+  if (!name || pvtLen(name) > PVT_MAX_NAME) { return false; }
+  if (!pvtIsLetterCode(name.charCodeAt(0))) { return false; }
+  for (var i = 0; i < name.length; i++) {
+    if (!pvtIsNameChar(name.charAt(i))) { return false; }
+  }
+  return true;
+}
+
+/* -------------------------------------------------------------- scanning
+   One pass, left to right. Mustache {{name}} / {{name:default}} is parsed
+   first; a single {name} and [target] follow. A Markdown link [text](url),
+   a checkbox [x], a number [1] and JSON-like { } are left as text. */
+
+function pvtScan(text, opts) {
+  opts = opts || {};
+  var syn = opts.syntaxes || {};
+  var useM = syn.mustache !== false;
+  var useB = syn.brace !== false;
+  var useK = syn.bracket !== false;
+  var s = String(text == null ? '' : text);
+  var tokens = [];
+  var errors = [];
+  var skipped = 0;
+  var n = s.length;
+  var i = 0;
+  var textStart = 0;
+
+  function pushText(end) {
+    if (end > textStart) { tokens.push({ t: 'text', s: s.slice(textStart, end) }); }
+  }
+
+  while (i < n) {
+    var ch = s.charAt(i);
+    if (ch === '{') {
+      if (s.charAt(i + 1) === '{') {
+        if (useM) {
+          var close = s.indexOf('}}', i + 2);
+          var nl = s.indexOf('\n', i + 2);
+          if (close < 0) {
+            errors.push({ kind: 'unclosed', syntax: 'mustache', at: i });
+            i += 2;
+            continue;
+          }
+          if (nl >= 0 && nl < close) {
+            errors.push({ kind: 'multiline', syntax: 'mustache', at: i });
+            i += 2;
+            continue;
+          }
+          var inner = s.slice(i + 2, close);
+          if (inner.indexOf('\r') >= 0) {
+            errors.push({ kind: 'multiline', syntax: 'mustache', at: i });
+            i += 2;
+            continue;
+          }
+          var colon = inner.indexOf(':');
+          var nameRaw = colon >= 0 ? inner.slice(0, colon) : inner;
+          var defRaw = colon >= 0 ? inner.slice(colon + 1) : null;
+          var name = pvtNormalizeName(nameRaw);
+          var hasDef = defRaw !== null;
+          var def = hasDef ? pvtTrim(defRaw) : null;
+          if (pvtNameOk(name) && (!hasDef || pvtLen(def) <= PVT_MAX_DEFAULT)) {
+            pushText(i);
+            tokens.push({
+              t: 'var', syntax: 'mustache', name: name,
+              hasDefault: hasDef && def !== '', 'default': (hasDef && def !== '') ? def : null,
+              raw: s.slice(i, close + 2), start: i
+            });
+            i = close + 2;
+            textStart = i;
+            continue;
+          }
+          skipped++;
+          i += 2;
+          continue;
+        }
+        i += 2;
+        continue;
+      }
+      if (useB) {
+        var bclose = s.indexOf('}', i + 1);
+        var bnl = s.indexOf('\n', i + 1);
+        if (bclose >= 0 && (bnl < 0 || bclose < bnl)) {
+          var binner = s.slice(i + 1, bclose);
+          if (binner.indexOf('{') < 0 && binner.indexOf(':') < 0 && binner.indexOf('\r') < 0) {
+            var bname = pvtNormalizeName(binner);
+            if (pvtNameOk(bname)) {
+              pushText(i);
+              tokens.push({
+                t: 'var', syntax: 'brace', name: bname,
+                hasDefault: false, 'default': null,
+                raw: s.slice(i, bclose + 1), start: i
+              });
+              i = bclose + 1;
+              textStart = i;
+              continue;
+            }
+          }
+        }
+      }
+      i++;
+      continue;
+    }
+    if (ch === '[' && useK) {
+      var kclose = s.indexOf(']', i + 1);
+      var knl = s.indexOf('\n', i + 1);
+      if (kclose >= 0 && (knl < 0 || kclose < knl)) {
+        var kinner = s.slice(i + 1, kclose);
+        var next = s.charAt(kclose + 1);
+        var kname = pvtNormalizeName(kinner);
+        if (next !== '(' && kinner.indexOf('[') < 0 && kinner.indexOf(':') < 0 &&
+            kinner.indexOf('\r') < 0 && kinner !== 'x' && kinner !== 'X' && pvtNameOk(kname)) {
+          pushText(i);
+          tokens.push({
+            t: 'var', syntax: 'bracket', name: kname,
+            hasDefault: false, 'default': null,
+            raw: s.slice(i, kclose + 1), start: i
+          });
+          i = kclose + 1;
+          textStart = i;
+          continue;
+        }
+      }
+      i++;
+      continue;
+    }
+    i++;
+  }
+  pushText(n);
+
+  var vars = [];
+  var byName = {};
+  var counts = { mustache: 0, brace: 0, bracket: 0 };
+  var occurrences = 0;
+  for (var k = 0; k < tokens.length; k++) {
+    var tk = tokens[k];
+    if (tk.t !== 'var') { continue; }
+    occurrences++;
+    counts[tk.syntax]++;
+    var v = byName[tk.name];
+    if (!v) {
+      v = {
+        name: tk.name, count: 0, mustache: 0, brace: 0, bracket: 0,
+        hasDefault: false, 'default': null, conflict: false, firstAt: tk.start
+      };
+      byName[tk.name] = v;
+      vars.push(v);
+    }
+    v.count++;
+    v[tk.syntax]++;
+    if (tk.hasDefault) {
+      if (!v.hasDefault) {
+        v.hasDefault = true;
+        v['default'] = tk['default'];
+      } else if (v['default'] !== tk['default']) {
+        v.conflict = true;
+      }
+    }
+  }
+
+  return {
+    tokens: tokens, vars: vars, counts: counts,
+    occurrences: occurrences, errors: errors, skipped: skipped,
+    chars: pvtLen(s), lines: pvtCountLines(s)
+  };
+}
+
+function pvtCountLines(text) {
+  var s = String(text == null ? '' : text);
+  if (s === '') { return 0; }
+  var p = s.split('\n');
+  if (p.length > 1 && p[p.length - 1] === '') { p.pop(); }
+  return p.length;
+}
+
+/* -------------------------------------------------------------- rendering */
+
+function pvtRender(scan, values, opts) {
+  opts = opts || {};
+  var emptyMode = opts.emptyMode === 'blank' ? 'blank' : 'keep';
+  var out = '';
+  var resolved = 0;
+  var unresolved = 0;
+  var missing = [];
+  var missingMap = {};
+  var tokens = scan && scan.tokens ? scan.tokens : [];
+  for (var i = 0; i < tokens.length; i++) {
+    var tk = tokens[i];
+    if (tk.t === 'text') { out += tk.s; continue; }
+    var val = pvtOwn(values, tk.name) ? String(values[tk.name] == null ? '' : values[tk.name]) : '';
+    if (val === '' && tk.hasDefault) { val = tk['default']; }
+    if (val === '') {
+      if (emptyMode === 'blank') {
+        continue;
+      }
+      out += tk.raw;
+      unresolved++;
+      if (!missingMap[tk.name]) {
+        missingMap[tk.name] = true;
+        missing.push(tk.name);
+      }
+      continue;
+    }
+    resolved++;
+    out += val;
+  }
+  return {
+    text: out, resolved: resolved, unresolved: unresolved, missing: missing,
+    chars: pvtLen(out), lines: pvtCountLines(out), tokens: pvtTokenEstimate(out)
+  };
+}
+
+/* --------------------------------------------------------- token estimate
+   A rough guide for planning, not a tokenizer: kana / CJK / full-width
+   characters count as one token each and all other characters as a quarter
+   (four per token), rounded up. */
+
+function pvtIsWideCode(cp) {
+  if (cp >= 0x1100 && (
+    cp <= 0x115F || cp === 0x2329 || cp === 0x232A ||
+    (cp >= 0x2E80 && cp <= 0x303E) || (cp >= 0x3041 && cp <= 0x33FF) ||
+    (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x4E00 && cp <= 0x9FFF) ||
+    (cp >= 0xA000 && cp <= 0xA4CF) || (cp >= 0xA960 && cp <= 0xA97F) ||
+    (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+    (cp >= 0xFE10 && cp <= 0xFE19) || (cp >= 0xFE30 && cp <= 0xFE6F) ||
+    (cp >= 0xFF00 && cp <= 0xFF60) || (cp >= 0xFFE0 && cp <= 0xFFE6) ||
+    (cp >= 0x1F300 && cp <= 0x1F9FF) || (cp >= 0x1FA70 && cp <= 0x1FAFF) ||
+    (cp >= 0x20000 && cp <= 0x3FFFD))) { return true; }
+  return false;
+}
+
+function pvtTokenEstimate(text) {
+  var s = String(text == null ? '' : text);
+  var wide = 0;
+  var other = 0;
+  for (var i = 0; i < s.length; i++) {
+    var cp = s.charCodeAt(i);
+    if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < s.length) {
+      var lo = s.charCodeAt(i + 1);
+      if (lo >= 0xDC00 && lo <= 0xDFFF) {
+        cp = (cp - 0xD800) * 0x400 + lo - 0xDC00 + 0x10000;
+        i++;
+      }
+    }
+    if (pvtIsWideCode(cp)) { wide++; } else { other++; }
+  }
+  return wide + Math.ceil(other / 4);
+}
+
+/* ------------------------------------------------------------------ CSV */
+
+function pvtDetectDelim(text) {
+  var s = String(text == null ? '' : text);
+  var tabs = 0, commas = 0, semis = 0, inQ = false;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '"') { inQ = !inQ; continue; }
+    if (inQ) { continue; }
+    if (ch === '\t') { tabs++; } else if (ch === ',') { commas++; } else if (ch === ';') { semis++; }
+  }
+  if (tabs > 0 && tabs >= commas && tabs >= semis) { return '\t'; }
+  if (semis > commas) { return ';'; }
+  return ',';
+}
+
+function pvtParseCSV(text, delim) {
+  var s = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  var rows = [], row = [], cur = '', inQ = false, i = 0;
+  var quoted = 0, multiline = 0, fieldQuoted = false, fieldNewline = false;
+  var n = s.length;
+
+  function endField() {
+    row.push(cur);
+    cur = '';
+    if (fieldQuoted) { quoted++; }
+    if (fieldNewline) { multiline++; }
+    fieldQuoted = false;
+    fieldNewline = false;
+  }
+
+  while (i < n) {
+    var ch = s.charAt(i);
+    if (inQ) {
+      if (ch === '"') {
+        if (s.charAt(i + 1) === '"') { cur += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      if (ch === '\n') { fieldNewline = true; cur += ch; i++; continue; }
+      cur += ch; i++; continue;
+    }
+    if (ch === '"' && cur === '') { inQ = true; fieldQuoted = true; i++; continue; }
+    if (delim && ch === delim) { endField(); i++; continue; }
+    if (ch === '\n') { endField(); rows.push(row); row = []; i++; continue; }
+    cur += ch; i++;
+  }
+  if (cur !== '' || row.length > 0 || (n > 0 && s.charAt(n - 1) === delim)) { endField(); rows.push(row); }
+
+  var clean = [];
+  for (var r = 0; r < rows.length; r++) {
+    var blank = true;
+    for (var c = 0; c < rows[r].length; c++) {
+      if (pvtTrim(rows[r][c]) !== '') { blank = false; break; }
+    }
+    if (blank && rows[r].length <= 1) { continue; }
+    clean.push(rows[r]);
+  }
+  return { rows: clean, quoted: quoted, multiline: multiline };
+}
+
+/* ------------------------------------------------------------- analysis */
+
+function pvtFinding(level, code, ja, en) {
+  return { level: level, code: code, ja: ja, en: en };
+}
+
+function pvtSyntaxLabel(counts, lang) {
+  var parts = [];
+  if (counts.mustache) { parts.push('{{}} ' + counts.mustache); }
+  if (counts.brace) { parts.push('{} ' + counts.brace); }
+  if (counts.bracket) { parts.push('[] ' + counts.bracket); }
+  if (!parts.length) { return lang === 'en' ? 'none' : 'なし'; }
+  return parts.join(lang === 'en' ? ' · ' : '・');
+}
+
+function pvtAnalyzeTemplate(text, opts) {
+  opts = opts || {};
+  var lang = opts.lang === 'en' ? 'en' : 'ja';
+  var scan = pvtScan(text, opts);
+  var findings = [];
+  var raw = String(text == null ? '' : text);
+  var blank = raw.replace(/\s+/g, '') === '';
+
+  if (blank) {
+    findings.push(pvtFinding('error', 'empty',
+      '入力が空です。プロンプトのテンプレートを貼り付けてください。',
+      'The input is empty. Paste a prompt template.'));
+  } else if (scan.vars.length === 0) {
+    findings.push(pvtFinding('warn', 'no-variables',
+      '変数が見つかりませんでした。{{name}}・{topic}・[target] のいずれかの書式で書くと、ここに入力フォームが並びます。',
+      'No variables were found. Write {{name}}, {topic} or [target] and a field will appear here.'));
+  } else {
+    findings.push(pvtFinding('info', 'syntax-summary',
+      '変数を ' + scan.vars.length + ' 個（' + pvtSyntaxLabel(scan.counts, 'ja') + '）検出しました。',
+      'Found ' + scan.vars.length + ' variable(s) (' + pvtSyntaxLabel(scan.counts, 'en') + ').'));
+  }
+
+  var defaults = 0, repeated = 0, conflicted = [];
+  for (var i = 0; i < scan.vars.length; i++) {
+    if (scan.vars[i].hasDefault) { defaults++; }
+    if (scan.vars[i].count > 1) { repeated += scan.vars[i].count - 1; }
+    if (scan.vars[i].conflict) { conflicted.push(scan.vars[i].name); }
+  }
+  if (defaults > 0) {
+    findings.push(pvtFinding('info', 'defaults',
+      '既定値つきの変数が ' + defaults + ' 個あります（入力が空のときは既定値を使います）。',
+      defaults + ' variable(s) have a default (used when the field is empty).'));
+  }
+  if (repeated > 0) {
+    findings.push(pvtFinding('info', 'repeat',
+      '同じ変数が ' + repeated + ' 回くり返し使われています（' + scan.vars.length + ' 種類 / ' + scan.occurrences + ' 回出現）。',
+      'Some variables appear more than once (' + scan.vars.length + ' distinct, ' + scan.occurrences + ' total occurrences).'));
+  }
+  if (scan.errors.length > 0) {
+    var unclosed = 0, multiline = 0;
+    for (i = 0; i < scan.errors.length; i++) {
+      if (scan.errors[i].kind === 'unclosed') { unclosed++; } else { multiline++; }
+    }
+    findings.push(pvtFinding('warn', 'unclosed',
+      '閉じられていない {{ が ' + (unclosed + multiline) + ' 箇所あります（複数行にまたがる {{ も変数として扱いません）。そのまま文字として残します。',
+      (unclosed + multiline) + ' {{ placeholder(s) are not closed or span a line break; they stay as plain text.'));
+  }
+  if (conflicted.length > 0) {
+    findings.push(pvtFinding('warn', 'default-conflict',
+      '同じ変数に違う既定値が書かれています: ' + conflicted.join('、') + '。最初の既定値を使います。',
+      'The same variable has different defaults: ' + conflicted.join(', ') + '. The first default is used.'));
+  }
+  if (scan.vars.length > 50) {
+    findings.push(pvtFinding('warn', 'too-many',
+      '変数が ' + scan.vars.length + ' 個あります。一覧とフォームが長くなるので、テンプレートを分けたほうが扱いやすくなります。',
+      'There are ' + scan.vars.length + ' variables. The form and list get long; splitting the template may be easier.'));
+  }
+  if (scan.skipped > 0) {
+    findings.push(pvtFinding('info', 'skipped',
+      '{{ }} の中身が変数名として使えない箇所が ' + scan.skipped + ' 個あったため、そのまま文字として残しました。',
+      scan.skipped + ' {{ }} block(s) did not contain a usable variable name and stay as plain text.'));
+  }
+
+  var errWarn = 0;
+  for (i = 0; i < findings.length; i++) {
+    if (findings[i].level === 'error' || findings[i].level === 'warn') { errWarn++; }
+  }
+  if (!blank && scan.vars.length > 0 && errWarn === 0) {
+    findings.push(pvtFinding('ok', 'ok',
+      'テンプレートに問題は見つかりませんでした。下のフォームに値を入れると展開結果が変わります。',
+      'No problems found in the template. Fill the fields below and the preview updates.'));
+  }
+
+  var counts = { error: 0, warn: 0, info: 0, ok: 0 };
+  for (i = 0; i < findings.length; i++) { counts[findings[i].level]++; }
+
+  return {
+    ok: counts.error === 0 && scan.vars.length > 0,
+    scan: scan, vars: scan.vars, findings: findings, counts: counts,
+    stats: {
+      vars: scan.vars.length,
+      occurrences: scan.occurrences,
+      defaults: defaults,
+      syntaxCounts: scan.counts,
+      chars: scan.chars,
+      lines: scan.lines
+    }
+  };
+}
+
+function pvtNormHeader(s) {
+  return String(s == null ? '' : s).replace(/[{}[\]]/g, '').replace(/[ \t\u3000]+/g, ' ').replace(/^ +| +$/g, '').toLowerCase();
+}
+
+function pvtAnalyzeBatch(scan, batchText, formValues, opts) {
+  opts = opts || {};
+  var lang = opts.lang === 'en' ? 'en' : 'ja';
+  var emptyMode = opts.emptyMode === 'blank' ? 'blank' : 'keep';
+  var raw = String(batchText == null ? '' : batchText);
+  var vars = scan && scan.vars ? scan.vars : [];
+  var findings = [];
+  var res = {
+    ok: false, empty: false, rows: [], findings: findings,
+    counts: { error: 0, warn: 0, info: 0, ok: 0 },
+    delim: ',', headerUsed: false, headerNames: [], colForVar: [],
+    unknownCols: [], extraCols: 0, missingRows: 0, missingNames: [], fallbackCount: 0,
+    stats: { rows: 0, mapped: 0, missingRows: 0 }
+  };
+
+  if (pvtTrim(raw) === '') {
+    res.empty = true;
+    return res;
+  }
+  if (vars.length === 0) {
+    findings.push(pvtFinding('warn', 'batch-no-vars',
+      'テンプレートに変数がないため、一括展開するものがありません。',
+      'The template has no variables, so there is nothing to expand.'));
+    res.counts.warn++;
+    return res;
+  }
+
+  var delim;
+  if (opts.delimiter === 'comma') { delim = ','; }
+  else if (opts.delimiter === 'tab') { delim = '\t'; }
+  else if (opts.delimiter === 'semicolon') { delim = ';'; }
+  else { delim = pvtDetectDelim(raw); }
+  res.delim = delim;
+
+  var parsed = pvtParseCSV(raw, delim);
+  var rows = parsed.rows;
+  res.quoted = parsed.quoted;
+  res.multiline = parsed.multiline;
+  if (rows.length === 0) {
+    findings.push(pvtFinding('warn', 'batch-no-rows',
+      '一括展開の入力に、値の入った行がありません。',
+      'The batch input has no rows with values.'));
+    res.counts.warn++;
+    return res;
+  }
+
+  var nameSet = {};
+  for (var i = 0; i < vars.length; i++) { nameSet[pvtNormHeader(vars[i].name)] = true; }
+
+  var first = rows[0];
+  var matchCount = 0;
+  for (i = 0; i < first.length; i++) {
+    if (pvtTrim(first[i]) !== '' && nameSet[pvtNormHeader(first[i])]) { matchCount++; }
+  }
+  var headerMode = opts.headerMode || 'auto';
+  var headerUsed;
+  if (headerMode === 'header') { headerUsed = true; }
+  else if (headerMode === 'none') { headerUsed = false; }
+  else {
+    headerUsed = matchCount >= 1 &&
+      (matchCount === first.length || matchCount >= 2 || first.length === 1);
+  }
+  res.headerUsed = headerUsed;
+
+  var colForVar = [];
+  var dataRows;
+  if (headerUsed) {
+    var headerNames = [];
+    for (i = 0; i < first.length; i++) { headerNames.push(pvtTrim(first[i])); }
+    res.headerNames = headerNames;
+    var headerMap = {};
+    for (i = 0; i < headerNames.length; i++) {
+      var hn = pvtNormHeader(headerNames[i]);
+      if (hn !== '' && !pvtOwn(headerMap, hn)) { headerMap[hn] = i; }
+    }
+    var matchedHeaders = {};
+    for (var v = 0; v < vars.length; v++) {
+      var key = pvtNormHeader(vars[v].name);
+      if (pvtOwn(headerMap, key)) {
+        colForVar.push(headerMap[key]);
+        matchedHeaders[headerMap[key]] = true;
+      } else {
+        colForVar.push(-1);
+      }
+    }
+    for (i = 0; i < headerNames.length; i++) {
+      if (headerNames[i] !== '' && !matchedHeaders[i] && !nameSet[pvtNormHeader(headerNames[i])]) {
+        res.unknownCols.push(headerNames[i]);
+      }
+    }
+    dataRows = rows.slice(1);
+    var mapped = 0;
+    for (v = 0; v < colForVar.length; v++) { if (colForVar[v] >= 0) { mapped++; } }
+    res.stats.mapped = mapped;
+    if (matchedHeaders && mapped > 0) {
+      findings.push(pvtFinding('info', 'batch-header',
+        '1行目をヘッダーとして、変数名で列を対応付けました（' + mapped + ' / ' + vars.length + ' 個の変数に一致）。',
+        'Read the first row as a header and matched columns by variable name (' + mapped + ' of ' + vars.length + ' variables).'));
+    } else {
+      findings.push(pvtFinding('warn', 'batch-header-none',
+        'ヘッダー行に変数名と一致する列がありませんでした。すべてフォームの値・既定値を使います。',
+        'No header cell matched a variable name. Every value falls back to the form and defaults.'));
+    }
+    if (res.unknownCols.length > 0) {
+      findings.push(pvtFinding('warn', 'batch-unknown-cols',
+        'ヘッダーの列「' + res.unknownCols.join('」「') + '」はどの変数にも一致しないため無視しました。',
+        'Header column(s) not matching any variable were ignored: ' + res.unknownCols.join(', ') + '.'));
+    }
+  } else {
+    for (v = 0; v < vars.length; v++) { colForVar.push(v); }
+    dataRows = rows;
+    var names = [];
+    for (v = 0; v < vars.length; v++) { names.push(vars[v].name); }
+    res.stats.mapped = vars.length;
+    findings.push(pvtFinding('info', 'batch-positional',
+      'ヘッダーなしとして、1行目の値から順に変数（' + names.join(' → ') + '）へ割り当てました。',
+      'Treated as headerless: values fill the variables in order (' + names.join(' → ') + ').'));
+  }
+  res.colForVar = colForVar;
+
+  if (dataRows.length === 0) {
+    findings.push(pvtFinding('warn', 'batch-no-rows',
+      'ヘッダー行の下に、値の入った行がありません。',
+      'There are no data rows under the header.'));
+    res.counts.warn++;
+    return res;
+  }
+
+  var missingMap = {};
+  var outRows = [];
+  var extraCols = 0;
+  var missingRows = 0;
+  var fallbackCount = 0;
+  var maxCol = 0;
+  for (v = 0; v < vars.length; v++) { if (colForVar[v] > maxCol) { maxCol = colForVar[v]; } }
+  if (headerUsed) { maxCol = Math.max(maxCol, res.headerNames.length - 1); }
+
+  for (var r = 0; r < dataRows.length; r++) {
+    var src = dataRows[r];
+    if (src.length > maxCol + 1) {
+      extraCols += src.length - (maxCol + 1);
+    }
+    var values = {};
+    for (v = 0; v < vars.length; v++) {
+      var nm = vars[v].name;
+      var ci = colForVar[v];
+      var val = '';
+      var fromForm = false;
+      if (ci >= 0 && ci < src.length) { val = pvtTrim(src[ci]); }
+      if (val === '') {
+        var fv = pvtOwn(formValues, nm) ? String(formValues[nm] == null ? '' : formValues[nm]) : '';
+        if (fv !== '') { val = fv; fromForm = true; }
+      }
+      if (val === '' && vars[v].hasDefault) { val = vars[v]['default']; }
+      if (fromForm) { fallbackCount++; }
+      values[nm] = val;
+    }
+    var rendered = pvtRender(scan, values, { emptyMode: emptyMode });
+    if (rendered.missing.length > 0) {
+      missingRows++;
+      for (var m = 0; m < rendered.missing.length; m++) { missingMap[rendered.missing[m]] = true; }
+    }
+    outRows.push({
+      index: r + 1,
+      values: values,
+      prompt: rendered.text,
+      chars: rendered.chars,
+      tokens: rendered.tokens,
+      missing: rendered.missing
+    });
+  }
+  res.rows = outRows;
+  res.extraCols = extraCols;
+  res.missingRows = missingRows;
+  res.fallbackCount = fallbackCount;
+  var missingNames = [];
+  for (v = 0; v < vars.length; v++) {
+    if (pvtOwn(missingMap, vars[v].name)) { missingNames.push(vars[v].name); }
+  }
+  res.missingNames = missingNames;
+
+  if (extraCols > 0) {
+    findings.push(pvtFinding('warn', 'batch-extra-cols',
+      '変数より列が多い行が ' + extraCols + ' 列分ありました。余分な列は使っていません。',
+      extraCols + ' extra cell(s) beyond the variables were ignored.'));
+  }
+  if (missingRows > 0) {
+    findings.push(pvtFinding('warn', 'batch-missing',
+      missingRows + ' 件で未入力の変数があります（' + missingNames.join('、') + '）。フォームの値も既定値もないため、プレースホルダのまま残しています。',
+      missingRows + ' pattern(s) have variables with no value (' + missingNames.join(', ') + '). With no form value or default, the placeholder stays as is.'));
+  }
+  if (fallbackCount > 0) {
+    findings.push(pvtFinding('info', 'batch-fallback',
+      '空欄だった ' + fallbackCount + ' 箇所を、フォームの値・既定値で補いました。',
+      'Filled ' + fallbackCount + ' blank cell(s) from the form values and defaults.'));
+  }
+  if (parsed.quoted > 0 || parsed.multiline > 0) {
+    findings.push(pvtFinding('info', 'batch-quoted',
+      '引用符で囲まれたセルを ' + parsed.quoted + ' 個読み取りました（セル内の改行・カンマも1つの値として扱います）。',
+      'Read ' + parsed.quoted + ' quoted cell(s); commas and line breaks inside quotes stay in one value.'));
+  }
+  var warnSoFar = 0;
+  for (i = 0; i < findings.length; i++) { if (findings[i].level === 'warn' || findings[i].level === 'error') { warnSoFar++; } }
+  if (warnSoFar === 0) {
+    findings.push(pvtFinding('ok', 'batch-ok',
+      '一括展開の準備ができました（' + outRows.length + ' 件）。',
+      'Ready: ' + outRows.length + ' pattern(s) expanded.'));
+  }
+
+  var counts = { error: 0, warn: 0, info: 0, ok: 0 };
+  for (i = 0; i < findings.length; i++) { counts[findings[i].level]++; }
+  res.counts = counts;
+  res.ok = outRows.length > 0 && counts.error === 0;
+  res.stats.rows = outRows.length;
+  res.stats.missingRows = missingRows;
+  return res;
+}
+
+/* ------------------------------------------------------------- exports */
+
+function pvtBuildBatch(res, fmt, lang) {
+  if (!res || !res.rows || !res.rows.length) { return ''; }
+  var en = lang === 'en';
+  var rows = res.rows;
+  var i;
+  if (fmt === 'jsonl') {
+    var lines = [];
+    for (i = 0; i < rows.length; i++) {
+      lines.push(JSON.stringify({
+        index: rows[i].index,
+        values: rows[i].values,
+        prompt: rows[i].prompt,
+        chars: rows[i].chars,
+        tokens: rows[i].tokens
+      }));
+    }
+    return lines.join('\n') + '\n';
+  }
+  if (fmt === 'txt') {
+    var parts = [];
+    for (i = 0; i < rows.length; i++) { parts.push(rows[i].prompt); }
+    return parts.join('\n\n---\n\n') + '\n';
+  }
+  var md = ['# ' + (en ? 'Expanded prompts' : 'プロンプト一括展開') + ' (' + rows.length + ')', ''];
+  for (i = 0; i < rows.length; i++) {
+    md.push('## ' + rows[i].index);
+    md.push('');
+    md.push(rows[i].prompt);
+    md.push('');
+  }
+  return md.join('\n').replace(/\n+$/, '\n');
+}
+
+/* -------------------------------------------------------------- labels */
+
+function pvtDelimLabel(delim, lang) {
+  var en = lang === 'en';
+  if (delim === '\t') { return en ? 'tab' : 'タブ'; }
+  if (delim === ';') { return en ? 'semicolon' : 'セミコロン'; }
+  return en ? 'comma' : 'カンマ';
+}
+
+function pvtVarChip(v, lang) {
+  var en = lang === 'en';
+  var syn = [];
+  if (v.mustache) { syn.push('{{}}'); }
+  if (v.brace) { syn.push('{}'); }
+  if (v.bracket) { syn.push('[]'); }
+  var bits = [];
+  if (v.hasDefault) { bits.push((en ? 'default: ' : '既定: ') + v['default']); }
+  bits.push(en ? ('x' + v.count) : (v.count + '回'));
+  if (en) { return v.name + ' (' + syn.join('/') + ', ' + bits.join(', ') + ')'; }
+  return v.name + '（' + syn.join('・') + '・' + bits.join('・') + '）';
+}
+
+function pvtSummaryRows(res, preview) {
+  if (!res || !res.scan) { return []; }
+  var s = res.stats;
+  var names = [];
+  for (var i = 0; i < res.vars.length; i++) { names.push(res.vars[i].name); }
+  var defaults = [];
+  for (i = 0; i < res.vars.length; i++) {
+    if (res.vars[i].hasDefault) { defaults.push(res.vars[i].name + '（' + res.vars[i]['default'] + '）'); }
+  }
+  var rows = [
+    { lja: '検出した書式', len: 'Syntax found', vja: pvtSyntaxLabel(s.syntaxCounts, 'ja'), ven: pvtSyntaxLabel(s.syntaxCounts, 'en') },
+    { lja: '変数', len: 'Variables', vja: s.vars + ' 個' + (names.length ? '（' + names.join('・') + '）' : ''), ven: s.vars + ' (' + names.join(', ') + ')' },
+    { lja: '出現回数', len: 'Occurrences', vja: s.occurrences + ' 回', ven: s.occurrences + ' total' },
+    { lja: '既定値つき', len: 'With a default', vja: defaults.length ? defaults.join('、') : 'なし', ven: defaults.length ? defaults.join(', ') : 'none' }
+  ];
+  if (preview) {
+    rows.push({ lja: '展開後の文字数', len: 'Expanded characters', vja: pvtFmtInt(preview.chars) + ' 文字', ven: pvtFmtInt(preview.chars) + ' chars' });
+    rows.push({ lja: '推定トークン（概算）', len: 'Estimated tokens (rough)', vja: pvtFmtInt(preview.tokens) + ' トークン', ven: pvtFmtInt(preview.tokens) + ' tokens' });
+    rows.push({ lja: '未入力の変数', len: 'Unfilled variables', vja: preview.missing.length ? preview.missing.join('、') : 'なし', ven: preview.missing.length ? preview.missing.join(', ') : 'none' });
+  }
+  return rows;
+}
+
+function pvtBatchSummary(res, lang) {
+  if (!res || res.empty) { return lang === 'en' ? 'No batch input yet.' : '一括展開の入力はまだありません。'; }
+  if (!res.rows || !res.rows.length) {
+    return lang === 'en' ? 'No patterns to expand.' : '展開できるパターンがありません。';
+  }
+  var en = lang === 'en';
+  var head = en
+    ? (res.headerUsed ? 'Header row used (column names matched to variables)' : 'No header (values fill variables in order)')
+    : (res.headerUsed ? '1行目をヘッダーとして変数名で対応付け' : 'ヘッダーなし（値を変数の順に割り当て）');
+  return head + ' ・ ' + (en ? 'delimiter: ' : '区切り: ') + pvtDelimLabel(res.delim, lang) +
+    ' ・ ' + (en ? pvtFmtInt(res.rows.length) + ' pattern(s)' : pvtFmtInt(res.rows.length) + ' 件') +
+    (res.missingRows ? (en ? ' ・ ' + res.missingRows + ' with unfilled variables' : ' ・ 未入力 ' + res.missingRows + ' 件') : '') +
+    (res.extraCols ? (en ? ' ・ extra cells ' + res.extraCols : ' ・ 余分な列 ' + res.extraCols) : '');
+}
+
+/* -------------------------------------------------------------- samples */
+
+function pvtSample(kind) {
+  if (kind === 'mixed') {
+    return {
+      name: 'sample-mixed-template.txt',
+      text: [
+        '商品「{product}」の一番の強みは「{feature}」です。',
+        '[target] に向けて、[format] で伝える紹介文を3案書いてください。',
+        '文体は {{tone:です・ます}}、文字数は {{length:300}} 文字まで。'
+      ].join('\n')
+    };
+  }
+  if (kind === 'batch') {
+    return {
+      name: 'sample-patterns.csv',
+      templateName: 'sample-mustache-template.md',
+      template: pvtSample('mustache').text,
+      text: [
+        'topic,audience,tone,role,length',
+        '在宅勤務の集中力,会社員,やさしく,プロの編集者,600',
+        '個人開発のマーケティング,開発者,率直,マーケティング担当,900',
+        'AIツールの選び方,初心者,カジュアル,ITライター,500'
+      ].join('\n')
+    };
+  }
+  return {
+    name: 'sample-mustache-template.md',
+    text: [
+      'あなたは{{role:プロの編集者}}です。',
+      '「{{topic}}」について、{{audience}}向けの記事を{{length:800}}文字で書いてください。',
+      'トーンは{{tone:やさしく}}。最後に要点を3つにまとめてください。'
+    ].join('\n')
+  };
+}
+/*==CORE-END==*/
+(function () {
+  var inputEl = document.getElementById('input');
+  var fileEl = document.getElementById('file');
+  var sampleMustacheEl = document.getElementById('sampleMustache');
+  var sampleMixedEl = document.getElementById('sampleMixed');
+  var sampleBatchEl = document.getElementById('sampleBatch');
+  var clearEl = document.getElementById('clear');
+  var synMustacheEl = document.getElementById('synMustache');
+  var synBraceEl = document.getElementById('synBrace');
+  var synBracketEl = document.getElementById('synBracket');
+  var emptyModeEl = document.getElementById('emptyMode');
+  var varformEl = document.getElementById('varform');
+  var statsEl = document.getElementById('stats');
+  var srcEl = document.getElementById('srcinfo');
+  var findingsEl = document.getElementById('findings');
+  var detailsEl = document.getElementById('details');
+  var outEl = document.getElementById('out');
+  var copyOutEl = document.getElementById('copyOut');
+  var statusEl = document.getElementById('status');
+  var batchEl = document.getElementById('batch');
+  var batchFileEl = document.getElementById('batchFile');
+  var delimiterEl = document.getElementById('delimiter');
+  var headerModeEl = document.getElementById('headerMode');
+  var outFormatEl = document.getElementById('outFormat');
+  var outnameEl = document.getElementById('outname');
+  var batchOutEl = document.getElementById('batchOut');
+  var downloadEl = document.getElementById('download');
+  var copyBatchEl = document.getElementById('copyBatch');
+  var batchinfoEl = document.getElementById('batchinfo');
+  var batchFindingsEl = document.getElementById('batchFindings');
+  var batchStatusEl = document.getElementById('batchStatus');
+
+  var state = {
+    res: null,
+    scan: null,
+    batchRes: null,
+    values: {},
+    mode: 'sample-mustache',
+    fileName: '',
+    batchMode: 'none',
+    batchFileName: ''
+  };
+
+  var EMPTYMODE_TEXTS = {
+    ja: ['未入力はプレースホルダのまま', '未入力は空文字にする'],
+    en: ['Leave empty fields as placeholders', 'Replace empty fields with blank']
+  };
+  var DELIM_TEXTS = {
+    ja: ['自動判定', 'カンマ (,)', 'タブ', 'セミコロン (;)'],
+    en: ['Auto-detect', 'Comma (,)', 'Tab', 'Semicolon (;)']
+  };
+  var HEADER_TEXTS = {
+    ja: ['自動判定（1行目が変数名ならヘッダー）', '1行目をヘッダーとして変数名で対応付け', 'ヘッダーなし（値の順に割り当て）'],
+    en: ['Auto (first row is a header if it names variables)', 'First row is a header (match by variable name)', 'No header (assign values in order)']
+  };
+  var FORMAT_TEXTS = {
+    ja: ['Markdown（.md）', 'JSONL（.jsonl・1行1件）', 'テキスト（.txt）'],
+    en: ['Markdown (.md)', 'JSONL (.jsonl, one per line)', 'Text (.txt)']
+  };
+  var EXT = { md: 'md', jsonl: 'jsonl', txt: 'txt' };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function templateOpts() {
+    return {
+      syntaxes: {
+        mustache: synMustacheEl.checked,
+        brace: synBraceEl.checked,
+        bracket: synBracketEl.checked
+      },
+      lang: lang(),
+      emptyMode: emptyModeEl.value
+    };
+  }
+
+  function batchOpts() {
+    return {
+      delimiter: delimiterEl.value,
+      headerMode: headerModeEl.value,
+      emptyMode: emptyModeEl.value,
+      lang: lang()
+    };
+  }
+
+  function collectValues() {
+    var inputs = varformEl.querySelectorAll('input.varinput');
+    for (var i = 0; i < inputs.length; i++) {
+      state.values[inputs[i].getAttribute('data-name')] = inputs[i].value;
+    }
+  }
+
+  function varPlaceholder(v) {
+    if (v.hasDefault) { return v['default']; }
+    return lang() === 'en' ? 'value for ' + v.name : v.name + ' の値を入力';
+  }
+
+  function rebuildForm(res) {
+    if (!res || !res.ok || !res.vars.length) {
+      var msg = inputEl.value.replace(/\s+/g, '') === ''
+        ? jp('テンプレートを貼ると、ここに変数の入力欄が並びます。', 'Paste a template and a field appears here for each variable.')
+        : jp('入力できる変数はありません。', 'There are no variables to fill in.');
+      varformEl.innerHTML = '<p class="hint" style="grid-column:1/-1;margin:0">' + msg + '</p>';
+      return;
+    }
+    var en = lang() === 'en';
+    var h = [];
+    for (var i = 0; i < res.vars.length; i++) {
+      var v = res.vars[i];
+      var syn = [];
+      if (v.mustache) { syn.push('{{}}'); }
+      if (v.brace) { syn.push('{}'); }
+      if (v.bracket) { syn.push('[]'); }
+      var badges = '';
+      for (var j = 0; j < syn.length; j++) { badges += '<span class="varsyn">' + syn[j] + '</span>'; }
+      var hintBits = [];
+      if (v.hasDefault) { hintBits.push((en ? 'default: ' : '既定値: ') + v['default']); }
+      hintBits.push(en ? ('x' + v.count) : (v.count + '回'));
+      var val = pvtOwn(state.values, v.name) ? state.values[v.name] : '';
+      h.push('<label class="varitem">' +
+        '<span class="varhead"><b class="varname">' + esc(v.name) + '</b>' + badges + '</span>' +
+        '<input type="text" class="varinput" data-name="' + esc(v.name) + '" value="' + esc(val) +
+        '" placeholder="' + esc(varPlaceholder(v)) + '" autocomplete="off" spellcheck="false" aria-label="' +
+        esc((en ? 'Value for ' : '「') + v.name + (en ? '' : '」の値')) + '">' +
+        '<span class="varhint">' + esc(hintBits.join(' ・ ')) + '</span>' +
+        '</label>');
+    }
+    varformEl.innerHTML = h.join('');
+  }
+
+  function levelLabel(level) {
+    var en = lang() === 'en';
+    if (en) {
+      return level === 'error' ? 'ERROR' : level === 'warn' ? 'CHECK' : level === 'ok' ? 'OK' : 'INFO';
+    }
+    return level === 'error' ? 'エラー' : level === 'warn' ? '要確認' : level === 'ok' ? 'OK' : '情報';
+  }
+
+  function findingsHtml(findings) {
+    var en = lang() === 'en';
+    return findings.map(function (f) {
+      return '<li class="fd fd-' + f.level + '"><span class="fbadge">' + levelLabel(f.level) + '</span>' +
+        '<span class="fdtext">' + esc(en ? f.en : f.ja) + '</span></li>';
+    }).join('');
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function renderTiles() {
+    var en = lang() === 'en';
+    var labels = en
+      ? ['Variables', 'Occurrences', 'Defaults', 'Characters', 'Est. tokens', 'Lines', 'Batch patterns', 'To check']
+      : ['変数', '出現', '既定値', '文字数', '推定トークン', '行数', '一括パターン', '要確認'];
+    var res = state.res;
+    if (!res || !res.ok) {
+      var empties = [];
+      for (var i = 0; i < 8; i++) { empties.push(tile('—', labels[i])); }
+      if (res && res.counts) {
+        var warn = res.counts.error + res.counts.warn;
+        if (warn > 0) { empties[7] = tile(String(warn) + (en ? '' : '件'), labels[7]); }
+      }
+      statsEl.innerHTML = empties.join('');
+      return;
+    }
+    var s = res.stats;
+    var preview = pvtRender(res.scan, state.values, { emptyMode: emptyModeEl.value });
+    var check = res.counts.error + res.counts.warn;
+    var batchN = state.batchRes && state.batchRes.rows ? state.batchRes.rows.length : 0;
+    statsEl.innerHTML = [
+      tile(pvtFmtInt(s.vars) + (en ? '' : '個'), labels[0]),
+      tile(pvtFmtInt(s.occurrences) + (en ? '' : '回'), labels[1]),
+      tile(pvtFmtInt(s.defaults) + (en ? '' : '個'), labels[2]),
+      tile(pvtFmtInt(preview.chars), labels[3]),
+      tile(pvtFmtInt(preview.tokens), labels[4]),
+      tile(pvtFmtInt(preview.lines) + (en ? '' : '行'), labels[5]),
+      tile(batchN ? pvtFmtInt(batchN) + (en ? '' : '件') : '—', labels[6]),
+      tile(check === 0 ? (en ? 'None' : 'なし') : (String(check) + (en ? '' : '件')), labels[7])
+    ].join('');
+  }
+
+  function renderSource() {
+    var en = lang() === 'en';
+    var text = inputEl.value;
+    if (!text || text.replace(/\s+/g, '') === '') {
+      srcEl.innerHTML = jp('入力が空です。テンプレートを貼り付けるか、サンプルを選んでください。',
+        'The input is empty. Paste a template or pick a sample.');
+      return;
+    }
+    var name = state.fileName ? '「' + esc(state.fileName) + '」' : '';
+    var nameEn = state.fileName ? '"' + esc(state.fileName) + '" ' : '';
+    var sizeJa = pvtFmtInt(pvtLen(text)) + ' 文字・' + pvtCountLines(text) + ' 行';
+    var sizeEn = pvtFmtInt(pvtLen(text)) + ' chars · ' + pvtCountLines(text) + ' lines';
+    if (state.mode === 'sample-mustache') {
+      srcEl.innerHTML = jp('サンプル（{{変数}}と既定値つきテンプレート）' + name + 'を読み込みました — ' + sizeJa + '。',
+        'Built-in sample ({{variables}} with defaults) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else if (state.mode === 'sample-mixed') {
+      srcEl.innerHTML = jp('サンプル（{{変数}}・{変数}・[変数]の混在テンプレート）' + name + 'を読み込みました — ' + sizeJa + '。',
+        'Built-in sample (mixed {{variables}}, {variables} and [variables]) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else if (state.mode === 'sample-batch') {
+      srcEl.innerHTML = jp('サンプル（一括展開用のテンプレート）' + name + 'を読み込みました — ' + sizeJa + '。下に3パターンのCSVが入っています。',
+        'Built-in sample (template for batch expansion) ' + nameEn + 'loaded — ' + sizeEn + '. A 3-pattern CSV is in the batch box below.');
+    } else if (state.mode === 'file') {
+      srcEl.innerHTML = jp(name + 'を読み込みました — ' + sizeJa + '（UTF-8 として読み取り）。',
+        nameEn + 'loaded — ' + sizeEn + ' (read as UTF-8).');
+    } else {
+      srcEl.innerHTML = jp('貼り付けたテンプレートを読み込みました — ' + sizeJa + '。',
+        'Read the pasted template — ' + sizeEn + '.');
+    }
+  }
+
+  function renderDetails() {
+    var res = state.res;
+    if (!res || !res.ok) { detailsEl.innerHTML = ''; return; }
+    var preview = pvtRender(res.scan, state.values, { emptyMode: emptyModeEl.value });
+    var rows = pvtSummaryRows(res, preview);
+    var chips = [];
+    var en = lang() === 'en';
+    for (var i = 0; i < res.vars.length; i++) {
+      chips.push('<span class="varchip">' + esc(pvtVarChip(res.vars[i], lang())) + '</span>');
+    }
+    var html = rows.map(function (r) {
+      return '<div><dt><span class="ja">' + esc(r.lja) + '</span><span class="en">' + esc(r.len) + '</span></dt>' +
+        '<dd><span class="ja">' + esc(r.vja) + '</span><span class="en">' + esc(r.ven) + '</span></dd></div>';
+    }).join('');
+    if (chips.length) {
+      html += '<div style="grid-column:1/-1"><dt><span class="ja">変数の一覧</span><span class="en">Variable list</span></dt>' +
+        '<dd class="varchips">' + chips.join('') + '</dd></div>';
+    }
+    detailsEl.innerHTML = html;
+  }
+
+  function defaultStatus() {
+    var res = state.res;
+    var en = lang() === 'en';
+    if (!res || !res.ok) {
+      if (res && res.counts && res.counts.error) {
+        statusEl.innerHTML = jp('入力が空です。テンプレートを貼り付けてください。',
+          'The input is empty. Paste a template.');
+      } else if (inputEl.value.replace(/\s+/g, '') !== '') {
+        statusEl.innerHTML = jp('変数は見つかりませんでした。{{name}}・{topic}・[target] の書式で書いてください。',
+          'No variables were found. Write {{name}}, {topic} or [target].');
+      } else {
+        statusEl.innerHTML = jp('入力が空です。テンプレートを貼り付けてください。',
+          'The input is empty. Paste a template.');
+      }
+      return;
+    }
+    var preview = pvtRender(res.scan, state.values, { emptyMode: emptyModeEl.value });
+    var s = res.stats;
+    if (en) {
+      statusEl.innerHTML = pvtFmtInt(s.vars) + ' variable(s) · ' + pvtFmtInt(preview.chars) +
+        ' chars · about ' + pvtFmtInt(preview.tokens) + ' tokens · ' + preview.unresolved +
+        ' unfilled. All processed inside this tab.';
+    } else {
+      statusEl.innerHTML = '変数' + pvtFmtInt(s.vars) + '個 ・ 展開後' + pvtFmtInt(preview.chars) +
+        '文字 ・ 推定' + pvtFmtInt(preview.tokens) + 'トークン ・ 未入力' + preview.unresolved +
+        '箇所。すべてこのタブの中だけで処理しています。';
+    }
+  }
+
+  function renderSingle() {
+    var res = state.res;
+    var hasText = inputEl.value.replace(/\s+/g, '') !== '';
+    var preview = null;
+    if (res && res.scan) {
+      preview = pvtRender(res.scan, state.values, { emptyMode: emptyModeEl.value });
+    }
+    outEl.value = (res && res.ok && preview) ? preview.text : (hasText && preview ? preview.text : '');
+    copyOutEl.disabled = !outEl.value;
+    renderTiles();
+    renderSource();
+    renderDetails();
+    defaultStatus();
+  }
+
+  function renderBatchFindings() {
+    var b = state.batchRes;
+    if (!b || !b.findings || !b.findings.length) { batchFindingsEl.innerHTML = ''; return; }
+    batchFindingsEl.innerHTML = findingsHtml(b.findings);
+  }
+
+  function batchStatusDefault() {
+    var b = state.batchRes;
+    var en = lang() === 'en';
+    if (!b || b.empty) {
+      batchStatusEl.innerHTML = jp('一括展開するパターン（CSV または改行リスト）を入れると、ここに結果が出ます。',
+        'Paste patterns (CSV or a line list) and the expanded prompts appear here.');
+      return;
+    }
+    if (!b.rows || !b.rows.length) {
+      batchStatusEl.innerHTML = jp('展開できるパターンがありません。1行目に変数名を並べるか、値を入れてください。',
+        'There are no patterns to expand. Add a header of variable names or values.');
+      return;
+    }
+    if (en) {
+      batchStatusEl.innerHTML = pvtFmtInt(b.rows.length) + ' pattern(s) expanded · ' +
+        (b.headerUsed ? 'header matched by name' : 'values in variable order') + ' · delimiter ' +
+        pvtDelimLabel(b.delim, 'en') + '. All processed inside this tab.';
+    } else {
+      batchStatusEl.innerHTML = pvtFmtInt(b.rows.length) + '件を展開しました ・ ' +
+        (b.headerUsed ? '1行目をヘッダーとして対応付け' : '値の順に割り当て') + ' ・ 区切りは' +
+        pvtDelimLabel(b.delim, 'ja') + '。すべてこのタブの中だけで処理しています。';
+    }
+  }
+
+  function runBatch() {
+    if (!state.scan) {
+      state.batchRes = null;
+      batchOutEl.value = '';
+      downloadEl.disabled = true;
+      copyBatchEl.disabled = true;
+      batchinfoEl.textContent = '';
+      batchFindingsEl.innerHTML = '';
+      batchStatusDefault();
+      return;
+    }
+    var b = pvtAnalyzeBatch(state.scan, batchEl.value, state.values, batchOpts());
+    state.batchRes = b;
+    var text = pvtBuildBatch(b, outFormatEl.value, lang());
+    batchOutEl.value = text;
+    downloadEl.disabled = !text;
+    copyBatchEl.disabled = !text;
+    batchinfoEl.textContent = pvtBatchSummary(b, lang());
+    renderBatchFindings();
+    batchStatusDefault();
+  }
+
+  function render() {
+    renderSingle();
+    runBatch();
+    renderTiles();
+  }
+
+  function compute() {
+    var res = pvtAnalyzeTemplate(inputEl.value, templateOpts());
+    state.res = res;
+    state.scan = res.scan;
+    findingsEl.innerHTML = findingsHtml(res.findings);
+    rebuildForm(res);
+    render();
+  }
+
+  function setOptions(sel, texts) {
+    if (!sel || !sel.options) { return; }
+    for (var i = 0; i < sel.options.length && i < texts.length; i++) {
+      sel.options[i].textContent = texts[i];
+    }
+  }
+
+  function applyOptionTexts() {
+    var l = lang();
+    setOptions(emptyModeEl, EMPTYMODE_TEXTS[l]);
+    setOptions(delimiterEl, DELIM_TEXTS[l]);
+    setOptions(headerModeEl, HEADER_TEXTS[l]);
+    setOptions(outFormatEl, FORMAT_TEXTS[l]);
+  }
+
+  function loadSample(kind) {
+    if (kind === 'batch') {
+      var s = pvtSample('batch');
+      inputEl.value = s.template;
+      state.mode = 'sample-batch';
+      state.fileName = s.templateName;
+      state.values = {};
+      batchEl.value = s.text;
+      state.batchMode = 'sample-batch';
+      state.batchFileName = s.name;
+      compute();
+      return;
+    }
+    var sm = pvtSample(kind);
+    inputEl.value = sm.text;
+    state.mode = 'sample-' + kind;
+    state.fileName = sm.name;
+    state.values = {};
+    compute();
+  }
+
+  inputEl.addEventListener('input', function () {
+    state.mode = 'paste';
+    state.fileName = '';
+    compute();
+  });
+
+  fileEl.addEventListener('change', function () {
+    if (!fileEl.files || !fileEl.files.length) { return; }
+    var f = fileEl.files[0];
+    var reader = new FileReader();
+    reader.onload = function () {
+      inputEl.value = String(reader.result || '');
+      state.mode = 'file';
+      state.fileName = f.name;
+      state.values = {};
+      fileEl.value = '';
+      compute();
+    };
+    reader.onerror = function () {
+      statusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  batchFileEl.addEventListener('change', function () {
+    if (!batchFileEl.files || !batchFileEl.files.length) { return; }
+    var f = batchFileEl.files[0];
+    var reader = new FileReader();
+    reader.onload = function () {
+      batchEl.value = String(reader.result || '');
+      state.batchMode = 'file';
+      state.batchFileName = f.name;
+      batchFileEl.value = '';
+      runBatch();
+      renderTiles();
+    };
+    reader.onerror = function () {
+      batchStatusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  var varformInput = function (e) {
+    var t = e.target;
+    if (!t || !t.className || String(t.className).indexOf('varinput') < 0) { return; }
+    state.values[t.getAttribute('data-name')] = t.value;
+    renderSingle();
+    runBatch();
+    renderTiles();
+  };
+  varformEl.addEventListener('input', varformInput);
+
+  sampleMustacheEl.addEventListener('click', function () { loadSample('mustache'); });
+  sampleMixedEl.addEventListener('click', function () { loadSample('mixed'); });
+  sampleBatchEl.addEventListener('click', function () { loadSample('batch'); });
+
+  clearEl.addEventListener('click', function () {
+    inputEl.value = '';
+    batchEl.value = '';
+    state.mode = 'empty';
+    state.fileName = '';
+    state.batchMode = 'none';
+    state.batchFileName = '';
+    state.values = {};
+    compute();
+    statusEl.innerHTML = jp('空にしました。', 'Cleared.');
+  });
+
+  synMustacheEl.addEventListener('change', function () { compute(); });
+  synBraceEl.addEventListener('change', function () { compute(); });
+  synBracketEl.addEventListener('change', function () { compute(); });
+  emptyModeEl.addEventListener('change', function () { render(); });
+
+  batchEl.addEventListener('input', function () {
+    state.batchMode = 'paste';
+    state.batchFileName = '';
+    runBatch();
+    renderTiles();
+  });
+  delimiterEl.addEventListener('change', function () { runBatch(); });
+  headerModeEl.addEventListener('change', function () { runBatch(); });
+
+  outFormatEl.addEventListener('change', function () {
+    var ext = EXT[outFormatEl.value] || 'md';
+    var n = String(outnameEl.value || '').replace(/^\s+|\s+$/g, '');
+    if (/\.(md|jsonl|txt)$/i.test(n)) {
+      outnameEl.value = n.replace(/\.(md|jsonl|txt)$/i, '.' + ext);
+    }
+    runBatch();
+  });
+
+  copyOutEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    var en = lang() === 'en';
+    copyText(text, function () {
+      statusEl.innerHTML = en
+        ? ('Copied the expanded prompt (' + pvtFmtInt(pvtLen(text)) + ' characters).')
+        : ('展開したプロンプトをコピーしました（' + pvtFmtInt(pvtLen(text)) + ' 文字）。');
+    });
+  });
+
+  copyBatchEl.addEventListener('click', function () {
+    var text = batchOutEl.value;
+    if (!text) { return; }
+    var en = lang() === 'en';
+    copyText(text, function () {
+      batchStatusEl.innerHTML = en
+        ? ('Copied the batch output (' + pvtFmtInt(pvtLen(text)) + ' characters).')
+        : ('一括展開の出力をコピーしました（' + pvtFmtInt(pvtLen(text)) + ' 文字）。');
+    });
+  });
+
+  downloadEl.addEventListener('click', function () {
+    var text = batchOutEl.value;
+    if (!text) { return; }
+    var fmt = outFormatEl.value;
+    var ext = EXT[fmt] || 'md';
+    var mime = {
+      md: 'text/markdown;charset=utf-8',
+      jsonl: 'application/x-ndjson;charset=utf-8',
+      txt: 'text/plain;charset=utf-8'
+    }[fmt] || 'text/plain;charset=utf-8';
+    var name = String(outnameEl.value || 'expanded-prompts').replace(/[\\/:*?"<>|]+/g, '_').replace(/^\s+|\s+$/g, '');
+    if (!name) { name = 'expanded-prompts'; }
+    if (!/\.(md|jsonl|txt)$/i.test(name)) { name += '.' + ext; }
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    outnameEl.value = name;
+    var en = lang() === 'en';
+    batchStatusEl.innerHTML = en
+      ? ('Downloaded as "' + esc(name) + '".')
+      : ('「' + esc(name) + '」としてダウンロードしました。');
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var b = 0; b < langButtons.length; b++) {
+    langButtons[b].addEventListener('click', function () {
+      collectValues();
+      applyOptionTexts();
+      findingsEl.innerHTML = findingsHtml(state.res ? state.res.findings : []);
+      rebuildForm(state.res);
+      render();
+    });
+  }
+
+  applyOptionTexts();
+  outFormatEl.value = 'md';
+  emptyModeEl.value = 'keep';
+  loadSample('mustache');
+})();
+</script>
+</body>
+</html>
