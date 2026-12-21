@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **32 free browser tools:** https://linkguard-tools.github.io/tools/
+- **33 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 32 free browser tools (nothing uploaded)
+## 33 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -44,6 +44,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [YouTube chapter checker & formatter](https://linkguard-tools.github.io/tools/youtube-chapter-checker/) | Paste YouTube description chapters (00:00 Intro …): check the official rules (start at 00:00, at least 3 chapters, ascending order, 10 s minimum each, no duplicates, consistent timestamp format), highlight problem lines, shift every timestamp by ± seconds, normalise full-width digits / padding / spacing to MM:SS or HH:MM:SS, check the last chapter against the video length, and copy or download the formatted description, chapters only or an SRT subtitle file — nothing uploaded |
 | [Video file spec inspector](https://linkguard-tools.github.io/tools/mp4-metadata-inspector/) | Open an MP4 / MOV / M4V / WebM file and read its header: container, video codec and profile (H.264 / HEVC / VP9 / AV1), resolution, frame rate, rotation, audio tracks (codec, sample rate, channels, bitrate), duration, overall bitrate and moov position (fast start), with a simple YouTube / X / TikTok / Reels compatibility check and a text or JSON report — nothing uploaded |
 | [Markdown table fixer & CSV/TSV converter](https://linkguard-tools.github.io/tools/markdown-table-fixer/) | Paste a broken Markdown table, CSV, TSV or an Excel copy (tab-separated): pad ragged columns, set alignment (:--- / :---: / ---:), escape pipes and line breaks inside cells as \| and <br>, and pad column widths counting full-width characters as two; copy or download clean Markdown, CSV (UTF-8 with BOM), TSV or an HTML table — nothing uploaded |
+| [Prompt variable extractor & batch expander](https://linkguard-tools.github.io/tools/prompt-variable-tester/) | Paste a prompt with {{name}}, {{name:default}}, {topic} or [target]: it builds a form, previews live with character and rough token counts, and expands a CSV (columns matched by variable name) or line list in bulk to Markdown, JSONL or plain text — nothing uploaded |
 
 ## 25 paid tools (bought once)
 
@@ -90,8 +91,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (25 paid tools and 32 free tools, both languages)
-- `tools/` — the 32 free browser tools and their index
+- `index.html` — the store page (25 paid tools and 33 free tools, both languages)
+- `tools/` — the 33 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
