@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **33 free browser tools:** https://linkguard-tools.github.io/tools/
+- **34 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 33 free browser tools (nothing uploaded)
+## 34 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -45,6 +45,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Video file spec inspector](https://linkguard-tools.github.io/tools/mp4-metadata-inspector/) | Open an MP4 / MOV / M4V / WebM file and read its header: container, video codec and profile (H.264 / HEVC / VP9 / AV1), resolution, frame rate, rotation, audio tracks (codec, sample rate, channels, bitrate), duration, overall bitrate and moov position (fast start), with a simple YouTube / X / TikTok / Reels compatibility check and a text or JSON report — nothing uploaded |
 | [Markdown table fixer & CSV/TSV converter](https://linkguard-tools.github.io/tools/markdown-table-fixer/) | Paste a broken Markdown table, CSV, TSV or an Excel copy (tab-separated): pad ragged columns, set alignment (:--- / :---: / ---:), escape pipes and line breaks inside cells as \| and <br>, and pad column widths counting full-width characters as two; copy or download clean Markdown, CSV (UTF-8 with BOM), TSV or an HTML table — nothing uploaded |
 | [Prompt variable extractor & batch expander](https://linkguard-tools.github.io/tools/prompt-variable-tester/) | Paste a prompt with {{name}}, {{name:default}}, {topic} or [target]: it builds a form, previews live with character and rough token counts, and expands a CSV (columns matched by variable name) or line list in bulk to Markdown, JSONL or plain text — nothing uploaded |
+| [JSON ⇔ CSV converter (auto-flatten)](https://linkguard-tools.github.io/tools/json-to-csv-converter/) | Paste JSON and flatten nested objects with dot paths into UTF-8 BOM CSV, TSV or JSONL; pick the array separator or expand object arrays, convert CSV/TSV back into a JSON array, and see the line and column of any syntax error — nothing uploaded |
 
 ## 25 paid tools (bought once)
 
@@ -91,8 +92,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (25 paid tools and 33 free tools, both languages)
-- `tools/` — the 33 free browser tools and their index
+- `index.html` — the store page (25 paid tools and 34 free tools, both languages)
+- `tools/` — the 34 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
