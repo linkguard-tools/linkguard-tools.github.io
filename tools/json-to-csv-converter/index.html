@@ -1,0 +1,2399 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="JSON配列やネストしたオブジェクトを貼るだけで、ドット区切りで自動フラット化し、UTF-8 BOM付きCSV・TSV・JSONLに変換。配列の結合区切りも選べ、Excelでそのまま開けます。逆向きのCSV／TSV→JSON配列変換、サンプル、構文エラーの行番号案内つき。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/json-to-csv-converter/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="JSON配列やネストしたオブジェクトを貼るだけで、ドット区切りで自動フラット化し、UTF-8 BOM付きCSV・TSV・JSONLに変換。配列の結合区切りも選べ、Excelでそのまま開けます。逆向きのCSV／TSV→JSON配列変換、サンプル、構文エラーの行番号案内つき。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/json-to-csv-converter/og.png">
+<meta name="twitter:image:alt" content="JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="JSON配列やネストしたオブジェクトを貼るだけで、ドット区切りで自動フラット化し、UTF-8 BOM付きCSV・TSV・JSONLに変換。配列の結合区切りも選べ、Excelでそのまま開けます。逆向きのCSV／TSV→JSON配列変換、サンプル、構文エラーの行番号案内つき。100%ブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/json-to-csv-converter/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/json-to-csv-converter/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 700; }
+  .finding-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fd { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; background: #fbfbfd; }
+  .fd .fbadge { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-top: 1px; }
+  .fd .fdtext { min-width: 0; overflow-wrap: anywhere; }
+  .fd-error { background: #fff4f2; border-color: #f0c9c2; }
+  .fd-error .fbadge { background: #b42318; color: #fff; }
+  .fd-warn { background: #fffbef; border-color: #efdcae; }
+  .fd-warn .fbadge { background: #b45309; color: #fff; }
+  .fd-ok { background: #f1faf4; border-color: #c5e6d3; }
+  .fd-ok .fbadge { background: #0f6b36; color: #fff; }
+  .fd-info { background: #f5f8ff; border-color: #d4deef; }
+  .fd-info .fbadge { background: #3c4453; color: #fff; }
+  .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 10px 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .details { grid-template-columns: 1fr; } }
+  .details > div { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 7px 0; min-width: 0; }
+  .details dt { flex: 0 0 42%; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .details dd { flex: 1 1 auto; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 16px; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+  .chk input { margin-top: 3px; flex: none; }
+  #input, #out, #csvInput, #csvOut { font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+  #sep { font-family: var(--mono); font-size: 13px; }
+  .related .rellink span.en { display: none; }
+  html[lang="en"] .related .rellink span.en { display: block; }
+  html[lang="en"] .related .rellink span.ja { display: none; }
+  .kv div { min-width: 0; }
+  .status { min-height: 1.4em; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/json-to-csv-converter/#webapp",
+   "name": "JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力",
+   "alternateName": "JSON ⇔ CSV Converter — auto-flatten nested JSON, UTF-8 BOM CSV/TSV and JSONL export, CSV/TSV back to JSON",
+   "url": "https://linkguard-tools.github.io/tools/json-to-csv-converter/",
+   "description": "JSON配列やネストしたオブジェクトを貼るだけで、ドット区切りで自動フラット化し、UTF-8 BOM付きCSV・TSV・JSONLへ変換する無料ブラウザツール。配列は結合の区切り文字を選択でき、オブジェクトの配列は添字で列に展開。逆向きのCSV／TSV→JSON配列変換、サンプル、構文エラーの行番号・文字位置案内にも対応。100%ブラウザの中で完結し、入力はどこにも送信されません。 Paste a JSON array or nested object and flatten it with dot paths into UTF-8 BOM CSV, TSV or JSONL; pick the separator for arrays or expand object arrays into indexed columns, convert CSV/TSV back into a JSON array, and see the line and column of any JSON syntax error. Runs entirely in the browser; nothing is uploaded.",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/json-to-csv-converter/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "JSON⇔CSV変換ツール — ネストを自動でフラット化、BOM付きCSV/TSV・JSONL出力",
+     "item": "https://linkguard-tools.github.io/tools/json-to-csv-converter/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="JSON ⇔ CSV Converter — auto-flatten nested JSON, UTF-8 BOM CSV/TSV and JSONL export, CSV/TSV back to JSON (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ JSON ⇔ CSV ／ アップロード0</span><span class="en">Free browser tool · JSON ⇔ CSV · no uploads</span></p>
+    <h1><span class="ja">JSONを、<br><span class="thin">そのまま表にする。</span></span>
+        <span class="en">Turn JSON into a table,<br><span class="thin">right in your browser.</span></span></h1>
+    <p class="lead"><span class="ja">JSON配列やネストしたオブジェクトを貼るだけで、<b>ドット区切りで自動フラット化</b>し、Excelでそのまま開ける <b>UTF-8 BOM付きCSV</b>・TSV・JSONL に変換します。配列は<b>結合の区切り文字を選べ</b>、オブジェクトの配列は添字で列に展開。逆向きの <b>CSV／TSV → JSON配列</b> も対応し、構文エラーは<b>行番号と文字位置</b>で案内します。入力はどこにも送信しません。</span>
+        <span class="en">Paste a JSON array or a nested object and this page <b>flattens it with dot paths</b> into <b>UTF-8 BOM CSV</b>, TSV or JSONL that opens straight in Excel. Pick the <b>separator for arrays</b>, or let object arrays expand into indexed columns; it also converts <b>CSV/TSV back into a JSON array</b> and shows <b>the line and column</b> of any JSON syntax error. Nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. JSONを貼る（配列・ネスト・JSON Lines 対応）</span><span class="en">1. Paste JSON (array, nested object or JSON Lines)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="input"><span class="ja">JSON（配列・オブジェクト・1行1件のJSON Lines）</span><span class="en">JSON (array, object or one value per line)</span></label>
+          <textarea id="input" spellcheck="false" aria-label="JSON input" style="min-height:190px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <label class="lbl" for="file" style="margin:0"><span class="ja">ファイルを読む（.json / .jsonl / .txt）</span><span class="en">Read a file (.json / .jsonl / .txt)</span></label>
+            <input type="file" id="file" accept=".json,.jsonl,.ndjson,.txt,application/json,text/plain" aria-label="JSON file" style="max-width:100%">
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sampleOrders"><span class="ja">サンプル（注文：ネスト＋配列）</span><span class="en">Sample (orders: nested + arrays)</span></button>
+            <button type="button" class="btn btn-ghost" id="sampleSimple"><span class="ja">サンプル（ユーザー一覧）</span><span class="en">Sample (users list)</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このツールでできること</span><span class="en">What this tool does</span></p>
+          <ul class="checklist">
+            <li><span class="ja">入れ子のオブジェクトを <code>.</code> 区切りで自動フラット化（区切り文字は変更可）</span><span class="en">Flattens nested objects with <code>.</code> paths (the separator can be changed)</span></li>
+            <li><span class="ja">値だけの配列は選んだ区切り文字（<code>; </code>・<code>, </code>・<code> | </code> など）で結合</span><span class="en">Arrays of plain values are joined with the separator you pick (<code>; </code>, <code>, </code>, <code> | </code> and more)</span></li>
+            <li><span class="ja">オブジェクトを含む配列は添字（<code>.0</code> <code>.1</code>）で列に展開</span><span class="en">Arrays that contain objects expand into indexed columns (<code>.0</code>, <code>.1</code>)</span></li>
+            <li><span class="ja">UTF-8 BOM付きCSV（Excelで文字化けしない）・TSV・JSONLでコピー＆ダウンロード</span><span class="en">Copy or download UTF-8 BOM CSV (opens cleanly in Excel), TSV or JSONL</span></li>
+            <li><span class="ja">行ごとにキーが違うデータも列をそろえて空欄で補い、警告表示</span><span class="en">Rows with different keys share one set of columns, blanks filled and flagged</span></li>
+            <li><span class="ja">JSONの構文エラーを「<code>N行目 M文字目</code>」で案内</span><span class="en">JSON syntax errors show the <code>line and column</code></span></li>
+            <li><span class="ja">逆向きの <b>CSV／TSV → JSON配列</b> 変換（型の自動判定・ヘッダー有無を選択）</span><span class="en">Reverse <b>CSV/TSV → JSON array</b> conversion (auto types, header on/off)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 変換オプションと結果（JSON → CSV／TSV／JSONL）</span><span class="en">2. Options and result (JSON → CSV / TSV / JSONL)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="sep"><span class="ja">フラット化の区切り文字（例: <code>.</code>、<code>_</code>、<code>__</code>）</span><span class="en">Flatten separator (for example <code>.</code>, <code>_</code>, <code>__</code>)</span></label>
+          <input type="text" id="sep" value="." maxlength="3" autocomplete="off" spellcheck="false" aria-label="Flatten separator" style="max-width:180px">
+          <label class="lbl" for="arraySep" style="margin-top:12px"><span class="ja">配列の結合区切り（値だけの配列に使う）</span><span class="en">Array join separator (for arrays of plain values)</span></label>
+          <select id="arraySep">
+            <option value="; ">; （セミコロン＋空白）</option>
+            <option value=", ">, （カンマ＋空白）</option>
+            <option value=" | "> | （パイプ）</option>
+            <option value=" / "> / （スラッシュ）</option>
+            <option value="&#10;">改行</option>
+            <option value=" ">空白</option>
+            <option value="expand">展開する（結合しない）</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="outFormat"><span class="ja">出力形式</span><span class="en">Output format</span></label>
+          <select id="outFormat">
+            <option value="csv">CSV（.csv）</option>
+            <option value="tsv">TSV（.tsv・タブ区切り）</option>
+            <option value="jsonl">JSONL（.jsonl・1行1件）</option>
+          </select>
+          <label class="chk" style="margin-top:12px"><input type="checkbox" id="bom" checked> <span class="ja">UTF-8 BOM付き（Excelで文字化けしない）— CSV／TSVのみ。JSONLには付けません</span><span class="en">UTF-8 BOM (opens cleanly in Excel) — CSV/TSV only, not JSONL</span></label>
+          <label class="lbl" for="outname" style="margin-top:12px"><span class="ja">ファイル名</span><span class="en">File name</span></label>
+          <input type="text" id="outname" value="converted" autocomplete="off" aria-label="Output file name" style="max-width:100%">
+        </div>
+      </div>
+
+      <div class="row" style="margin:14px 0 8px">
+        <button type="button" class="btn btn-primary" id="copyOut" disabled><span class="ja">結果をコピー</span><span class="en">Copy the output</span></button>
+        <button type="button" class="btn btn-primary" id="download" disabled><span class="ja">ダウンロード</span><span class="en">Download</span></button>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Converted output" style="min-height:220px"></textarea>
+      <p class="hint" id="srcinfo"></p>
+      <p class="status" id="status" role="status"></p>
+
+      <p class="subhead" style="margin-top:22px"><span class="ja">変換サマリー</span><span class="en">Summary</span></p>
+      <div class="kv" id="stats"></div>
+
+      <p class="subhead" style="margin-top:20px"><span class="ja">診断（構文・列・配列）</span><span class="en">Diagnostics (syntax, columns, arrays)</span></p>
+      <ul class="finding-list" id="findings"></ul>
+      <p class="subhead" style="margin-top:20px"><span class="ja">詳細</span><span class="en">Details</span></p>
+      <dl class="details" id="details"></dl>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 逆向き変換（CSV／TSV → JSON配列）</span><span class="en">3. Reverse conversion (CSV / TSV → JSON array)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="csvInput"><span class="ja">CSV／TSV（引用符・セル内の改行・BOM 対応）</span><span class="en">CSV / TSV (quotes, line breaks inside cells, BOM)</span></label>
+          <textarea id="csvInput" spellcheck="false" aria-label="CSV input" style="min-height:150px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <label class="lbl" for="csvFile" style="margin:0"><span class="ja">ファイルを読む（.csv / .tsv / .txt）</span><span class="en">Read a file (.csv / .tsv / .txt)</span></label>
+            <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" aria-label="CSV file" style="max-width:100%">
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sampleCsv"><span class="ja">サンプルCSV</span><span class="en">Sample CSV</span></button>
+            <button type="button" class="btn btn-ghost" id="clearCsv"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="csvDelim"><span class="ja">区切り文字</span><span class="en">Delimiter</span></label>
+          <select id="csvDelim">
+            <option value="auto">自動判定</option>
+            <option value=",">カンマ (,)</option>
+            <option value="&#9;">タブ</option>
+            <option value=";">セミコロン (;)</option>
+          </select>
+          <label class="lbl" for="csvTypes" style="margin-top:12px"><span class="ja">値の型</span><span class="en">Value types</span></label>
+          <select id="csvTypes">
+            <option value="string">文字列のまま（"001" や電話番号も保持）</option>
+            <option value="auto">自動判定（数値・true/false・null）</option>
+          </select>
+          <label class="chk" style="margin-top:12px"><input type="checkbox" id="csvHeader" checked> <span class="ja">1行目をヘッダー（列名）として使う</span><span class="en">Use the first row as the header (column names)</span></label>
+        </div>
+      </div>
+
+      <div class="row" style="margin:14px 0 8px">
+        <label class="lbl" for="csvOutname" style="margin:0"><span class="ja">ファイル名</span><span class="en">File name</span></label>
+        <input type="text" id="csvOutname" value="converted" autocomplete="off" aria-label="JSON output file name" style="flex:1 1 160px;min-width:0;width:auto">
+        <button type="button" class="btn btn-primary" id="csvCopy" disabled><span class="ja">JSONをコピー</span><span class="en">Copy JSON</span></button>
+        <button type="button" class="btn btn-primary" id="csvDownload" disabled><span class="ja">JSONをダウンロード</span><span class="en">Download JSON</span></button>
+      </div>
+      <textarea id="csvOut" readonly spellcheck="false" aria-label="JSON output" style="min-height:200px"></textarea>
+      <p class="hint" id="csvinfo"></p>
+      <p class="status" id="csvStatus" role="status"></p>
+      <ul class="finding-list" id="csvFindings" style="margin-top:12px"></ul>
+      <p class="subhead" style="margin-top:20px"><span class="ja">CSVの詳細</span><span class="en">CSV details</span></p>
+      <dl class="details" id="csvDetails"></dl>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid #0f766e;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#115e59}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#0f766e;color:#f0fdfa}.pkup-solid:hover{background:#115e59}.pkup-line{border:1px solid #99f6e4;color:#115e59;background:#f7fffd}.pkup-line:hover{border-color:#0f766e}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#115e59;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">無料34本 ・ 有料25商品 ・ All-Access Monthly 初月 $1 → $9/月</span><span class="en">34 free tools · 25 paid tools · All-Access Monthly $1 first month → $9/mo</span></p>
+  <p class="pkup-title"><span class="ja">JSONを表にした続きは、手元の道具で片付ける。</span><span class="en">Take the table further with local tools.</span></p>
+  <p class="pkup-desc"><span class="ja">このツールは<b>無料ブラウザツール34本</b>のうちの1本です。PocketKit には買い切りの<b>有料ツールが25本</b>あります。NotionのエクスポートをMarkdown・CSVへ整える <b>Notion Export Rescue</b>（期間限定 ¥980／$9）や、25本をまとめた <b>全25商品ぜんぶ入りパック v1.6.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25）、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・いつでも解約可）。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）です。</span><span class="en">This tool is one of <b>34 free browser tools</b>. PocketKit also has <b>25 one-time paid tools</b>: <b>Notion Export Rescue</b> turns a Notion export into clean Markdown and CSV (limited-time ¥980 / $9); the <b>All-Access Bundle v1.6.0</b> carries all 25 (BOOTH ¥4,980 / Gumroad $39 → $29.25); and <b>All-Access Monthly</b> gives you everything for <b>$1 in your first month, then $9/month</b> (cancel anytime). Right now six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75).</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly — $1 first month → $9/mo</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue — BOOTH ¥980（お試し価格）</span><span class="en">Notion Export Rescue — BOOTH ¥980 (trial price)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.6.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.6.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a> <a href="../../tools/"><span class="ja">無料ツールを全部見る（34本）</span><span class="en">See all 34 free tools</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。価格・条件は各商品ページの表示に従います。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25. Prices and terms follow each product page.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼ったJSON・CSVはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the JSON or CSV you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">JSONは左から順に読み、<code>.</code>（変更可）でつないだキーに平坦化します。値だけの配列は選んだ区切り文字で1つのセルにまとめ、オブジェクトや入れ子を含む配列は <code>items.0.name</code> のように添字で列に展開します。空の配列・空のオブジェクト・<code>null</code> は空欄になります。ルートが配列なら1要素が1行、ルートがオブジェクトなら1行、配列でもオブジェクトでもない値は <code>value</code> 列の1行になります。1行に1つずつJSONが並ぶ <b>JSON Lines</b> もそのまま読み取れます。行ごとにキーが違う場合は、全部の行のキーの和集合を列にし、足りないセルは空欄にします。CSV／TSVは RFC 4180 風に読み、カンマ・タブ・セミコロンを自動判定します（引用符 <code>"</code>、二重化した引用符、セル内の改行に対応）。1行目がヘッダーなら列名にし、空の見出しは <code>column1…</code>、重複は <code>_2</code> を付けます。型の自動判定は、<code>true</code>／<code>false</code>／<code>null</code> と、<code>001</code> のような先頭ゼロを除く数値だけを変換します。BOMはCSV／TSVにだけ付けます（JSONLとJSONには付けません）。<code>=</code>・<code>+</code>・<code>-</code>・<code>@</code> で始まる文字列はExcelで数式として扱われうるため、警告を出しますが値は変えずに出力します。</span><span class="en">This tool reads the JSON from left to right and flattens it into keys joined with <code>.</code> (changeable). Arrays of plain values are joined into one cell with the separator you pick; arrays that contain objects or nested values expand into indexed columns such as <code>items.0.name</code>. Empty arrays, empty objects and <code>null</code> become blank cells. An array at the root gives one row per element, an object gives one row, and a single value gives one row in a <code>value</code> column. <b>JSON Lines</b> (one JSON value per line) is read as well. When rows have different keys, the union of keys becomes the columns and missing cells are left blank. CSV/TSV follows RFC 4180-style rules with the delimiter auto-detected among comma, tab and semicolon (quotes, doubled quotes and line breaks inside cells are supported). With a header row the first row names the columns; blank headers become <code>column1…</code> and duplicates get suffixes like <code>_2</code>. Auto type detection converts only <code>true</code>, <code>false</code>, <code>null</code> and numbers that do not start with a zero (so <code>001</code> stays text). BOM is added to CSV and TSV only (not JSONL or JSON). Text cells starting with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> get a warning because Excel may treat them as formulas; the values are written unchanged.</span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=JSON%E9%85%8D%E5%88%97%E3%82%84%E3%83%8D%E3%82%B9%E3%83%88%E3%81%97%E3%81%9F%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%83%89%E3%83%83%E3%83%88%E5%8C%BA%E5%88%87%E3%82%8A%E3%81%A7%E8%87%AA%E5%8B%95%E3%83%95%E3%83%A9%E3%83%83%E3%83%88%E5%8C%96%E3%81%97%E3%80%81Excel%E3%81%A7%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E9%96%8B%E3%81%91%E3%82%8BUTF-8%20BOM%E4%BB%98%E3%81%8DCSV%E3%83%BBTSV%E3%83%BBJSONL%E3%81%AB%E5%A4%89%E6%8F%9B%E3%80%82%E9%85%8D%E5%88%97%E3%81%AE%E7%B5%90%E5%90%88%E5%8C%BA%E5%88%87%E3%82%8A%E3%82%82%E9%81%B8%E3%81%B9%E3%81%A6%E3%80%81CSV%EF%BC%8FTSV%E3%81%8B%E3%82%89JSON%E9%85%8D%E5%88%97%E3%81%B8%E3%81%AE%E9%80%86%E5%90%91%E3%81%8D%E5%A4%89%E6%8F%9B%E3%82%82OK%E3%80%82%E6%A7%8B%E6%96%87%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%AF%E8%A1%8C%E7%95%AA%E5%8F%B7%E3%81%A7%E6%A1%88%E5%86%85%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjson-to-csv-converter%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Paste%20JSON%20and%20get%20a%20table%3A%20auto-flatten%20nested%20objects%20with%20dot%20paths%2C%20join%20arrays%20with%20the%20separator%20you%20pick%2C%20and%20download%20UTF-8%20BOM%20CSV%2C%20TSV%20or%20JSONL%20%E2%80%94%20or%20convert%20CSV%2FTSV%20back%20to%20a%20JSON%20array.%20Syntax%20errors%20show%20the%20line%20and%20column.%20Free%2C%20zero%20uploads.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjson-to-csv-converter%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you pasted.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">貼ったJSONもCSVも選んだファイルも、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads what you paste or pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。変換も判定もすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. Conversion and checks are all local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">無料34本・有料25商品</span><span class="en">34 free tools · 25 paid tools</span></p>
+    <h2><span class="ja">JSONもCSVも、手元のまま。</span><span class="en">JSON and CSV, both kept on your machine.</span></h2>
+    <p>
+      <span class="ja">PocketKit には<b>無料ブラウザツールが34本</b>、買い切りの<b>有料ツールが25本</b>あります。25商品をまとめて受け取る <b>全25商品ぜんぶ入りパック v1.6.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25・POCKET25で25%OFF）か、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・Gumroad限定・いつでも解約可）が手軽です。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）。どれもデータはあなたのPCの中で動きます。</span>
+      <span class="en">PocketKit has <b>34 free browser tools</b> and <b>25 one-time paid tools</b>. Get all 25 together with the <b>All-Access Bundle v1.6.0</b> (BOOTH ¥4,980 / Gumroad $39 → $29.25 with POCKET25), or start with the <b>All-Access Monthly</b> membership (<b>$1 first month → $9/month</b>, Gumroad only, cancel anytime). Six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly · $1 first month → $9/mo</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（BOOTH ¥980・お試し価格）</span><span class="en">Notion Export Rescue · BOOTH ¥980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（Gumroad $9 → $6.75）</span><span class="en">Notion Export Rescue Gumroad · $9 → $6.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.6.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.6.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=json-to-csv-converter&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+      <a class="btn btn-ghost" href="../../tools/"><span class="ja">無料ツールを全部見る（34本）</span><span class="en">See all 34 free tools</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツール34本のうちの1本です。</span><span class="en">This tool is one of 34 free browser tools by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型・列数の揃わない行・重複を検査</span><span class="en">encoding, delimiter, column types, ragged rows and duplicates</span></span>
+      </a>
+      <a class="rellink" href="../csv-encoding-fixer/">
+        <b><span class="ja">CSV文字コード変換＆明細整形</span><span class="en">CSV encoding &amp; statement fixer</span></b>
+        <span><span class="ja">Shift_JIS/EUC-JPをUTF-8へ、日付・金額の整形、重複行の除去</span><span class="en">Shift_JIS/EUC-JP to UTF-8, normalise dates and amounts, drop duplicates</span></span>
+      </a>
+      <a class="rellink" href="../markdown-table-fixer/">
+        <b><span class="ja">Markdown表整形＆CSV/TSV変換</span><span class="en">Markdown table fixer</span></b>
+        <span><span class="ja">崩れたMarkdown表・CSV・TSVを貼るだけで、列揃え・エスケープ診断・変換</span><span class="en">paste a broken table, CSV or TSV; pad columns, fix alignment and escaping</span></span>
+      </a>
+      <a class="rellink" href="../notion-csv-viewer/">
+        <b><span class="ja">Notion CSVビューア</span><span class="en">Notion CSV viewer</span></b>
+        <span><span class="ja">エクスポートしたCSVを表として読み、検索・並べ替え・フィルター</span><span class="en">read an exported CSV as a table; search, sort and filter</span></span>
+      </a>
+      <a class="rellink" href="../chat-exporter/">
+        <b><span class="ja">ChatGPT・Claude エクスポート→Markdown</span><span class="en">Chat export → Markdown</span></b>
+        <span><span class="ja">エクスポートJSONを開いて会話を一覧し、YAMLフロントマター付きMarkdownへ</span><span class="en">open an export JSON, list the threads and convert to Markdown with front matter</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白・全角英数字の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces, full-width letters and counts</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=JSON%E9%85%8D%E5%88%97%E3%82%84%E3%83%8D%E3%82%B9%E3%83%88%E3%81%97%E3%81%9F%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%83%89%E3%83%83%E3%83%88%E5%8C%BA%E5%88%87%E3%82%8A%E3%81%A7%E8%87%AA%E5%8B%95%E3%83%95%E3%83%A9%E3%83%83%E3%83%88%E5%8C%96%E3%81%97%E3%80%81Excel%E3%81%A7%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E9%96%8B%E3%81%91%E3%82%8BUTF-8%20BOM%E4%BB%98%E3%81%8DCSV%E3%83%BBTSV%E3%83%BBJSONL%E3%81%AB%E5%A4%89%E6%8F%9B%E3%80%82%E9%85%8D%E5%88%97%E3%81%AE%E7%B5%90%E5%90%88%E5%8C%BA%E5%88%87%E3%82%8A%E3%82%82%E9%81%B8%E3%81%B9%E3%81%A6%E3%80%81CSV%EF%BC%8FTSV%E3%81%8B%E3%82%89JSON%E9%85%8D%E5%88%97%E3%81%B8%E3%81%AE%E9%80%86%E5%90%91%E3%81%8D%E5%A4%89%E6%8F%9B%E3%82%82OK%E3%80%82%E6%A7%8B%E6%96%87%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%AF%E8%A1%8C%E7%95%AA%E5%8F%B7%E3%81%A7%E6%A1%88%E5%86%85%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjson-to-csv-converter%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* json-to-csv-converter core — pure functions, no DOM, no network.
+   Reads JSON (array, object or JSON Lines), flattens nested objects with
+   dot paths, joins primitive arrays with a chosen separator (or expands
+   object arrays by index), and writes UTF-8 BOM CSV / TSV / JSONL.
+   Also parses CSV / TSV back into a JSON array. Nothing leaves the page. */
+
+var JC_TOOL = 'json-to-csv-converter';
+var JC_MAX_DEPTH = 40;
+
+/* ------------------------------------------------------------------ util */
+
+function jcFmtInt(n) {
+  var s = String(Math.round(Math.abs(n)));
+  var out = '';
+  while (s.length > 3) {
+    out = ',' + s.slice(s.length - 3) + out;
+    s = s.slice(0, s.length - 3);
+  }
+  return (n < 0 ? '-' : '') + s + out;
+}
+
+function jcTrim(s) {
+  return String(s == null ? '' : s).replace(/^[ \t\u3000]+/, '').replace(/[ \t\u3000]+$/, '');
+}
+
+function jcLen(s) {
+  var text = String(s == null ? '' : s);
+  var n = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < text.length) {
+      var d = text.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) { i++; }
+    }
+    n++;
+  }
+  return n;
+}
+
+function jcOwn(obj, key) {
+  return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function jcCountLines(text) {
+  var s = String(text == null ? '' : text);
+  if (s === '') { return 0; }
+  var n = s.split(/\r\n|\r|\n/);
+  if (n[n.length - 1] === '') { n.pop(); }
+  return n.length;
+}
+
+/* ------------------------------------------------------------- errors */
+
+var JC_ERR_MSGS = {
+  'empty': {
+    ja: 'JSONが空です。JSONを貼り付けるか、ファイルを選んでください。',
+    en: 'The JSON input is empty. Paste JSON or pick a file.'
+  },
+  'unexpected-end': {
+    ja: 'JSONが途中で終わっています（閉じ括弧 } や ] が足りません）。',
+    en: 'The JSON ends too early (a closing } or ] is missing).'
+  },
+  'expected-value': {
+    ja: '値が来るはずの場所に、値にならない文字があります。',
+    en: 'A value was expected here, but another character was found.'
+  },
+  'string-expected-key': {
+    ja: 'オブジェクトのキーはダブルクォート（"）で囲んでください（例: "name": 1）。',
+    en: 'Object keys must be double-quoted strings (for example "name": 1).'
+  },
+  'expected-colon': {
+    ja: 'キーのあとにはコロン（:）が必要です。',
+    en: 'A colon (:) is needed after the key.'
+  },
+  'expected-comma': {
+    ja: '値のあとにはカンマ（,）か閉じ括弧が必要です。',
+    en: 'A comma (,) or a closing bracket is needed after the value.'
+  },
+  'trailing-comma': {
+    ja: 'カンマのあとに値がありません（末尾のカンマはJSONでは許されません）。',
+    en: 'A comma is followed by no value (a trailing comma is not valid JSON).'
+  },
+  'unclosed-string': {
+    ja: '文字列が閉じられていません（閉じる " が足りません）。',
+    en: 'This string is not closed (a closing " is missing).'
+  },
+  'bad-escape': {
+    ja: 'バックスラッシュのあとの文字が正しくありません（\\n や \\" などに限られます）。',
+    en: 'Invalid escape after the backslash (only \\n, \\", \\\\ and similar are allowed).'
+  },
+  'bad-unicode': {
+    ja: 'バックスラッシュ u のあとには4桁の16進数（0-9, a-f）が必要です。',
+    en: '\\u must be followed by four hex digits (0-9, a-f).'
+  },
+  'control-char': {
+    ja: '文字列の中に改行やタブを直接書けません（\\n や \\t と書いてください）。',
+    en: 'A raw newline or tab cannot sit inside a string (write \\n or \\t).'
+  },
+  'bad-number': {
+    ja: '数値の書き方が正しくありません。',
+    en: 'This number is not written correctly.'
+  },
+  'bad-literal': {
+    ja: 'true / false / null のどれかが正しく書かれていません。',
+    en: 'This is not one of true, false or null.'
+  },
+  'single-quote': {
+    ja: '文字列はシングルクォートではなく、ダブルクォート（"）で囲んでください。',
+    en: 'Strings must use double quotes ("), not single quotes.'
+  },
+  'comment': {
+    ja: 'JSONにはコメント（// や /* */）を書けません。',
+    en: 'JSON does not allow comments (// or /* */).'
+  },
+  'trailing-content': {
+    ja: 'JSONのあとに余分な文字があります（1つのJSONにするか、JSON Linesなら1行に1つずつ書いてください）。',
+    en: 'There is extra text after the JSON (use one JSON value, or one per line for JSON Lines).'
+  },
+  'too-deep': {
+    ja: '入れ子が深すぎます。',
+    en: 'The JSON nesting is too deep.'
+  }
+};
+
+function jcLineCol(text, pos) {
+  var s = String(text == null ? '' : text);
+  var line = 1, col = 1;
+  var limit = Math.max(0, Math.min(pos == null ? 0 : pos, s.length));
+  for (var i = 0; i < limit; i++) {
+    if (s.charAt(i) === '\n') { line++; col = 1; } else { col++; }
+  }
+  return { line: line, col: col };
+}
+
+function jcMakeError(code, line, col) {
+  var msg = JC_ERR_MSGS[code] || { ja: 'JSONの書き方に誤りがあります。', en: 'There is a JSON syntax error.' };
+  return {
+    code: code,
+    line: line,
+    col: col,
+    jaMsg: msg.ja,
+    enMsg: msg.en,
+    ja: line + '行目 ' + col + '文字目: ' + msg.ja,
+    en: 'Line ' + line + ', column ' + col + ': ' + msg.en
+  };
+}
+
+function jcErrAt(code, text, pos) {
+  var lc = jcLineCol(text, pos);
+  var e = jcMakeError(code, lc.line, lc.col);
+  e.pos = pos;
+  return e;
+}
+
+/* ---------------------------------------------------------- validation
+   A small recursive-descent JSON checker so the error always carries a
+   line and column with the same wording in every browser. */
+
+function jcValidate(text) {
+  var s = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  var n = s.length, i = 0;
+
+  function fail(code, pos) {
+    return { ok: false, error: jcErrAt(code, s, pos == null ? i : pos) };
+  }
+  function ws() {
+    while (i < n) {
+      var c = s.charCodeAt(i);
+      if (c === 32 || c === 9 || c === 10 || c === 13) { i++; } else { break; }
+    }
+  }
+  function isDigit(c) { return c >= 48 && c <= 57; }
+
+  ws();
+  if (i >= n) { return fail('empty', 0); }
+  var r = value(0);
+  if (r) { return r; }
+  ws();
+  if (i < n) { return fail('trailing-content', i); }
+  return { ok: true };
+
+  function value(depth) {
+    if (depth > JC_MAX_DEPTH) { return fail('too-deep', i); }
+    ws();
+    if (i >= n) { return fail('unexpected-end', i); }
+    var ch = s.charAt(i);
+    if (ch === '{') { return object(depth + 1); }
+    if (ch === '[') { return array(depth + 1); }
+    if (ch === '"') { return string(); }
+    if (ch === "'") { return fail('single-quote', i); }
+    if (ch === '/') { return fail('comment', i); }
+    if (ch === '-' || (ch >= '0' && ch <= '9')) { return number(); }
+    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) { return literal(); }
+    return fail('expected-value', i);
+  }
+
+  function literal() {
+    var start = i;
+    while (i < n && /[A-Za-z]/.test(s.charAt(i))) { i++; }
+    var word = s.slice(start, i);
+    if (word === 'true' || word === 'false' || word === 'null') { return null; }
+    return fail('bad-literal', start);
+  }
+
+  function string() {
+    var start = i;
+    i++;
+    while (i < n) {
+      var c = s.charCodeAt(i);
+      if (c === 34) { i++; return null; }
+      if (c === 92) {
+        i++;
+        if (i >= n) { return fail('unclosed-string', start); }
+        var e = s.charAt(i);
+        if (e === '"' || e === '\\' || e === '/' || e === 'b' || e === 'f' ||
+            e === 'n' || e === 'r' || e === 't') { i++; continue; }
+        if (e === 'u') {
+          if (i + 4 >= n) { return fail('bad-unicode', i); }
+          for (var k = 1; k <= 4; k++) {
+            if (!/[0-9a-fA-F]/.test(s.charAt(i + k))) { return fail('bad-unicode', i); }
+          }
+          i += 5;
+          continue;
+        }
+        return fail('bad-escape', i);
+      }
+      if (c < 32) { return fail('control-char', i); }
+      i++;
+    }
+    return fail('unclosed-string', start);
+  }
+
+  function number() {
+    var start = i;
+    if (s.charAt(i) === '-') { i++; }
+    if (i >= n) { return fail('bad-number', start); }
+    if (s.charAt(i) === '0') {
+      i++;
+      if (i < n && isDigit(s.charCodeAt(i))) { return fail('bad-number', i); }
+    } else if (s.charAt(i) >= '1' && s.charAt(i) <= '9') {
+      i++;
+      while (i < n && isDigit(s.charCodeAt(i))) { i++; }
+    } else {
+      return fail('bad-number', i);
+    }
+    if (i < n && s.charAt(i) === '.') {
+      i++;
+      if (i >= n || !isDigit(s.charCodeAt(i))) { return fail('bad-number', i); }
+      while (i < n && isDigit(s.charCodeAt(i))) { i++; }
+    }
+    if (i < n && (s.charAt(i) === 'e' || s.charAt(i) === 'E')) {
+      i++;
+      if (i < n && (s.charAt(i) === '+' || s.charAt(i) === '-')) { i++; }
+      if (i >= n || !isDigit(s.charCodeAt(i))) { return fail('bad-number', i); }
+      while (i < n && isDigit(s.charCodeAt(i))) { i++; }
+    }
+    return null;
+  }
+
+  function object(depth) {
+    i++;
+    ws();
+    if (i >= n) { return fail('unexpected-end', i); }
+    if (s.charAt(i) === '}') { i++; return null; }
+    while (true) {
+      ws();
+      if (i >= n) { return fail('unexpected-end', i); }
+      var ch = s.charAt(i);
+      if (ch === '}') { return fail('trailing-comma', i); }
+      if (ch === "'") { return fail('single-quote', i); }
+      if (ch === '/') { return fail('comment', i); }
+      if (ch !== '"') { return fail('string-expected-key', i); }
+      var sr = string();
+      if (sr) { return sr; }
+      ws();
+      if (i >= n) { return fail('unexpected-end', i); }
+      if (s.charAt(i) !== ':') { return fail('expected-colon', i); }
+      i++;
+      var vr = value(depth);
+      if (vr) { return vr; }
+      ws();
+      if (i >= n) { return fail('unexpected-end', i); }
+      ch = s.charAt(i);
+      if (ch === ',') { i++; continue; }
+      if (ch === '}') { i++; return null; }
+      return fail('expected-comma', i);
+    }
+  }
+
+  function array(depth) {
+    i++;
+    ws();
+    if (i >= n) { return fail('unexpected-end', i); }
+    if (s.charAt(i) === ']') { i++; return null; }
+    while (true) {
+      ws();
+      if (i >= n) { return fail('unexpected-end', i); }
+      if (s.charAt(i) === ']') { return fail('trailing-comma', i); }
+      var vr = value(depth);
+      if (vr) { return vr; }
+      ws();
+      if (i >= n) { return fail('unexpected-end', i); }
+      var ch = s.charAt(i);
+      if (ch === ',') { i++; continue; }
+      if (ch === ']') { i++; return null; }
+      return fail('expected-comma', i);
+    }
+  }
+}
+
+/* -------------------------------------------------------------- parsing */
+
+function jcParseInput(text) {
+  var raw = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  if (jcTrim(raw) === '') {
+    return { ok: false, error: jcErrAt('empty', raw, 0), jsonl: false };
+  }
+  var v = jcValidate(raw);
+  if (v.ok) {
+    try {
+      return { ok: true, value: JSON.parse(raw), jsonl: false };
+    } catch (e) {
+      return { ok: false, error: jcErrAt('expected-value', raw, 0), jsonl: false };
+    }
+  }
+  // JSON Lines: every non-blank line is one JSON value
+  var lines = raw.split(/\r\n|\r|\n/);
+  var items = [];
+  var ok = true;
+  var lineFail = null;
+  var seen = 0;
+  var lineNoStart = 1;
+  for (var li = 0; li < lines.length; li++) {
+    var ln = lines[li];
+    if (jcTrim(ln) === '') { continue; }
+    seen++;
+    var lv = jcValidate(ln);
+    if (!lv.ok) {
+      ok = false;
+      lineFail = {
+        error: jcMakeError(lv.error.code, li + 1, lv.error.col),
+        lineIndex: li
+      };
+      break;
+    }
+    try {
+      items.push(JSON.parse(ln));
+    } catch (e2) {
+      ok = false;
+      lineFail = { error: jcMakeError('expected-value', li + 1, 1), lineIndex: li };
+      break;
+    }
+  }
+  if (ok && items.length >= 1 && (seen >= 2 || v.error.code === 'trailing-content')) {
+    return { ok: true, value: items, jsonl: true };
+  }
+  if (lineFail && seen >= 2 && v.error.code === 'trailing-content') {
+    return { ok: false, error: lineFail.error, jsonl: false, triedJsonl: true };
+  }
+  return { ok: false, error: v.error, jsonl: false };
+}
+
+/* ------------------------------------------------------------ flattening */
+
+function jcCellText(v) {
+  if (v === null || v === undefined) { return ''; }
+  if (typeof v === 'string') { return v; }
+  if (typeof v === 'number' || typeof v === 'boolean') { return String(v); }
+  return String(v);
+}
+
+function jcIsPrimitive(v) {
+  return v === null || v === undefined || typeof v !== 'object';
+}
+
+function jcWalk(value, path, out, opts, depth, state) {
+  if (value === null) {
+    out.push({ path: path, key: path.length ? path.join(opts.sep) : 'value', value: null });
+    if (state.maxDepth < (path.length || 1)) { state.maxDepth = path.length || 1; }
+    return;
+  }
+  var t = typeof value;
+  if (t !== 'object') {
+    out.push({ path: path, key: path.length ? path.join(opts.sep) : 'value', value: value });
+    if (state.maxDepth < (path.length || 1)) { state.maxDepth = path.length || 1; }
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      out.push({ path: path, key: path.length ? path.join(opts.sep) : 'value', value: '' });
+      if (state.maxDepth < (path.length || 1)) { state.maxDepth = path.length || 1; }
+      return;
+    }
+    var allPrim = true;
+    for (var a = 0; a < value.length; a++) {
+      if (!jcIsPrimitive(value[a])) { allPrim = false; break; }
+    }
+    if (opts.arraySep !== null && allPrim) {
+      var parts = [];
+      for (a = 0; a < value.length; a++) { parts.push(jcCellText(value[a])); }
+      state.joined++;
+      out.push({ path: path, key: path.length ? path.join(opts.sep) : 'value', value: parts.join(opts.arraySep) });
+      if (state.maxDepth < (path.length || 1)) { state.maxDepth = path.length || 1; }
+      return;
+    }
+    state.expanded++;
+    for (a = 0; a < value.length; a++) {
+      jcWalk(value[a], path.concat(String(a)), out, opts, depth + 1, state);
+    }
+    return;
+  }
+  var keys = Object.keys(value);
+  if (keys.length === 0) {
+    out.push({ path: path, key: path.length ? path.join(opts.sep) : 'value', value: '' });
+    if (state.maxDepth < (path.length || 1)) { state.maxDepth = path.length || 1; }
+    return;
+  }
+  for (var k = 0; k < keys.length; k++) {
+    jcWalk(value[keys[k]], path.concat(keys[k]), out, opts, depth + 1, state);
+  }
+}
+
+function jcFinding(level, code, ja, en) {
+  return { level: level, code: code, ja: ja, en: en };
+}
+
+function jcCountFindings(findings) {
+  var c = { error: 0, warn: 0, ok: 0, info: 0 };
+  for (var i = 0; i < findings.length; i++) {
+    var lv = findings[i].level;
+    if (jcOwn(c, lv)) { c[lv]++; }
+  }
+  return c;
+}
+
+function jcTable(value, opts) {
+  opts = opts || {};
+  var sep = (opts.sep === undefined || opts.sep === null || opts.sep === '') ? '.' : String(opts.sep);
+  var arraySep = (opts.arraySep === undefined) ? '; ' : opts.arraySep;
+  var walkOpts = { sep: sep, arraySep: arraySep };
+  var items = Array.isArray(value) ? value : [value];
+  var columns = [];
+  var colSet = {};
+  var rows = [];
+  var state = { joined: 0, expanded: 0, maxDepth: 0, dup: 0 };
+  var dupNames = [];
+  var r, k;
+
+  for (r = 0; r < items.length; r++) {
+    var entries = [];
+    jcWalk(items[r], [], entries, walkOpts, 0, state);
+    var obj = {};
+    for (k = 0; k < entries.length; k++) {
+      var e = entries[k];
+      if (jcOwn(obj, e.key)) {
+        state.dup++;
+        if (dupNames.indexOf(e.key) < 0) { dupNames.push(e.key); }
+      } else {
+        obj[e.key] = e.value;
+      }
+      if (!colSet[e.key]) {
+        colSet[e.key] = true;
+        columns.push(e.key);
+      }
+    }
+    rows.push(obj);
+  }
+
+  var findings = [];
+  var stats = {
+    rows: rows.length,
+    columns: columns.length,
+    joined: state.joined,
+    expanded: state.expanded,
+    maxDepth: state.maxDepth,
+    emptyCells: 0,
+    unevenRows: 0,
+    duplicateCols: dupNames.length,
+    formulaCells: 0
+  };
+
+  if (!rows.length) {
+    findings.push(jcFinding('warn', 'no-rows',
+      '行がありません（空のJSON配列です）。', 'There are no rows (the JSON array is empty).'));
+    return { ok: false, columns: columns, rows: rows, stats: stats, findings: findings };
+  }
+
+  var emptyCells = 0, uneven = 0, formulaCells = 0, formulaSamples = [];
+  for (r = 0; r < rows.length; r++) {
+    var row = rows[r];
+    var ownCount = 0;
+    for (k = 0; k < columns.length; k++) {
+      var c = columns[k];
+      if (jcOwn(row, c)) {
+        ownCount++;
+        var txt = jcCellText(row[c]);
+        if (txt === '') { emptyCells++; }
+        if (typeof row[c] === 'string' && /^([=+@]|-(?![0-9]))/.test(row[c])) {
+          formulaCells++;
+          if (formulaSamples.length < 3) { formulaSamples.push(txt.slice(0, 24)); }
+        }
+      } else {
+        emptyCells++;
+      }
+    }
+    if (ownCount < columns.length) { uneven++; }
+  }
+  stats.emptyCells = emptyCells;
+  stats.unevenRows = uneven;
+  stats.formulaCells = formulaCells;
+
+  if (state.joined > 0) {
+    var shownSep = arraySep === '\n' ? '\\n' : arraySep;
+    findings.push(jcFinding('info', 'array-joined',
+      '配列 ' + state.joined + ' 個を区切り文字「' + shownSep + '」で結合しました。',
+      state.joined + ' array(s) joined with "' + shownSep + '".'));
+  }
+  if (state.expanded > 0) {
+    findings.push(jcFinding('info', 'array-expanded',
+      'オブジェクトや入れ子を含む配列 ' + state.expanded + ' 個を、添字（' + sep + '0 など）で列に展開しました。',
+      state.expanded + ' array(s) containing objects or nested values were expanded into indexed columns (like ' + sep + '0).'));
+  }
+  if (uneven > 0) {
+    findings.push(jcFinding('info', 'uneven-keys',
+      '行ごとに列が異なります（' + uneven + ' 行）。足りないセルは空欄で出力します。',
+      uneven + ' row(s) have a different set of columns; missing cells are written blank.'));
+  }
+  if (dupNames.length > 0) {
+    findings.push(jcFinding('warn', 'duplicate-col',
+      'フラット化したあとに同じ列名になった項目が ' + dupNames.length + ' 種類あります（例: ' + dupNames.slice(0, 3).join('、') + '）。先に現れた値だけを残しました。区切り文字を変えると分けられます。',
+      dupNames.length + ' column name(s) collide after flattening (for example ' + dupNames.slice(0, 3).join(', ') + '). Only the first value is kept; change the separator to keep them apart.'));
+  }
+  if (formulaCells > 0) {
+    findings.push(jcFinding('warn', 'formula-risk',
+      '= + - @ で始まる文字列のセルが ' + formulaCells + ' 個あります（例: ' + formulaSamples.join('、') + '）。Excelで数式として解釈される可能性があるため、開く前に確認してください（値はそのまま出力しています）。',
+      formulaCells + ' text cell(s) start with = + - or @ (for example ' + formulaSamples.join(', ') + '). Excel may treat them as formulas; check before opening (values are written as they are).'));
+  }
+  if (columns.length > 200) {
+    findings.push(jcFinding('warn', 'many-columns',
+      '列が ' + columns.length + ' 個あります。CSVを開くソフトによっては重くなる場合があります。',
+      'There are ' + columns.length + ' columns. Some spreadsheet software may be slow with this many.'));
+  }
+  if (!findings.some(function (f) { return f.level === 'error' || f.level === 'warn'; })) {
+    findings.push(jcFinding('ok', 'ok',
+      'JSONを表に変換できました（' + rows.length + ' 行 × ' + columns.length + ' 列）。',
+      'Converted the JSON into a table (' + rows.length + ' rows x ' + columns.length + ' columns).'));
+  }
+  return { ok: true, columns: columns, rows: rows, stats: stats, findings: findings };
+}
+
+/* --------------------------------------------------------------- output */
+
+function jcCsvCell(v, delim) {
+  var s = jcCellText(v);
+  if (s.indexOf(delim) >= 0 || s.indexOf('"') >= 0 || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function jcToCSV(table, opts) {
+  opts = opts || {};
+  if (!table || !table.columns || !table.columns.length || !table.rows || !table.rows.length) { return ''; }
+  var delim = opts.delim || ',';
+  var lines = [];
+  var i, k;
+  var head = [];
+  for (k = 0; k < table.columns.length; k++) { head.push(jcCsvCell(table.columns[k], delim)); }
+  lines.push(head.join(delim));
+  for (i = 0; i < table.rows.length; i++) {
+    var row = table.rows[i];
+    var cells = [];
+    for (k = 0; k < table.columns.length; k++) {
+      var c = table.columns[k];
+      cells.push(jcCsvCell(jcOwn(row, c) ? row[c] : '', delim));
+    }
+    lines.push(cells.join(delim));
+  }
+  var text = lines.join('\n') + '\n';
+  if (opts.bom !== false) { text = '\ufeff' + text; }
+  return text;
+}
+
+function jcToJSONL(table) {
+  if (!table || !table.rows || !table.rows.length || !table.columns || !table.columns.length) { return ''; }
+  var lines = [];
+  for (var i = 0; i < table.rows.length; i++) {
+    var row = table.rows[i];
+    var o = {};
+    for (var k = 0; k < table.columns.length; k++) {
+      var c = table.columns[k];
+      if (jcOwn(row, c)) { o[c] = row[c]; }
+    }
+    lines.push(JSON.stringify(o));
+  }
+  return lines.join('\n') + '\n';
+}
+
+function jcBuildOutput(res, fmt, opts) {
+  opts = opts || {};
+  if (!res || !res.ok || !res.table) { return ''; }
+  if (fmt === 'jsonl') { return jcToJSONL(res.table); }
+  if (fmt === 'tsv') { return jcToCSV(res.table, { delim: '\t', bom: opts.bom }); }
+  return jcToCSV(res.table, { delim: ',', bom: opts.bom });
+}
+
+function jcAnalyzeJson(text, opts) {
+  opts = opts || {};
+  var parsed = jcParseInput(text);
+  var findings = [];
+  if (!parsed.ok) {
+    findings.push(jcFinding('error', 'json-error', parsed.error.ja, parsed.error.en));
+    return {
+      ok: false, error: parsed.error, findings: findings,
+      counts: jcCountFindings(findings), table: null, stats: null,
+      jsonl: false, mode: 'error'
+    };
+  }
+  if (parsed.jsonl) {
+    findings.push(jcFinding('info', 'jsonl',
+      'JSON Lines（1行に1つのJSON）として読み取りました。',
+      'Read as JSON Lines (one JSON value per line).'));
+  }
+  var table = jcTable(parsed.value, opts);
+  findings = findings.concat(table.findings);
+  return {
+    ok: table.ok, error: null, findings: findings, counts: jcCountFindings(findings),
+    table: table, stats: table.stats, jsonl: parsed.jsonl, mode: parsed.jsonl ? 'jsonl' : 'json'
+  };
+}
+
+/* ------------------------------------------------------------ CSV input */
+
+function jcDetectDelim(text) {
+  var s = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  var counts = { ',': 0, '\t': 0, ';': 0 };
+  var inQuotes = false;
+  var i;
+  for (i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '"') {
+      if (inQuotes && s.charAt(i + 1) === '"') { i++; continue; }
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (inQuotes) { continue; }
+    if (ch === ',' || ch === '\t' || ch === ';') { counts[ch]++; }
+  }
+  var best = ',';
+  if (counts['\t'] > counts[best]) { best = '\t'; }
+  if (counts[';'] > counts[best]) { best = ';'; }
+  return best;
+}
+
+function jcDelimLabel(delim, lang) {
+  var en = lang === 'en';
+  if (delim === '\t') { return en ? 'tab' : 'タブ'; }
+  if (delim === ';') { return en ? 'semicolon' : 'セミコロン'; }
+  return en ? 'comma' : 'カンマ';
+}
+
+function jcParseCSV(text, delim) {
+  var s = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  var rows = [];
+  var rowLines = [];
+  var row = [];
+  var field = '';
+  var inQuotes = false;
+  var quoted = 0, multiline = 0, blankRows = 0;
+  var errors = [];
+  var line = 1, rowLine = 1, quoteLine = 1;
+  var fieldQuoted = false, rowQuoted = false;
+  var i = 0, n = s.length;
+
+  function pushRow() {
+    row.push(field);
+    field = '';
+    fieldQuoted = false;
+    if (row.length === 1 && row[0] === '' && !rowQuoted) {
+      blankRows++;
+    } else {
+      rows.push(row);
+      rowLines.push(rowLine);
+    }
+    row = [];
+    rowQuoted = false;
+  }
+
+  while (i < n) {
+    var ch = s.charAt(i);
+    if (inQuotes) {
+      if (ch === '"') {
+        if (s.charAt(i + 1) === '"') { field += '"'; i += 2; continue; }
+        inQuotes = false;
+        i++;
+        continue;
+      }
+      if (ch === '\n') {
+        line++;
+        multiline++;
+      } else if (ch === '\r') {
+        if (s.charAt(i + 1) !== '\n') { line++; multiline++; }
+      }
+      field += ch;
+      i++;
+      continue;
+    }
+    if (ch === '"' && field === '') {
+      inQuotes = true;
+      quoted++;
+      fieldQuoted = true;
+      rowQuoted = true;
+      quoteLine = line;
+      i++;
+      continue;
+    }
+    if (ch === delim) {
+      row.push(field);
+      field = '';
+      fieldQuoted = false;
+      i++;
+      continue;
+    }
+    if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && s.charAt(i + 1) === '\n') { i++; }
+      i++;
+      pushRow();
+      line++;
+      rowLine = line;
+      continue;
+    }
+    field += ch;
+    i++;
+  }
+  if (inQuotes) {
+    errors.push({ code: 'unclosed-quote', line: quoteLine, col: 1 });
+  }
+  if (field !== '' || row.length > 0 || rowQuoted) {
+    pushRow();
+  }
+  return {
+    rows: rows, rowLines: rowLines, quoted: quoted, multiline: multiline,
+    blankRows: blankRows, errors: errors, delim: delim
+  };
+}
+
+function jcInferCell(cell) {
+  if (cell === '') { return ''; }
+  if (cell === 'true') { return true; }
+  if (cell === 'false') { return false; }
+  if (cell === 'null') { return null; }
+  if (/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/.test(cell)) {
+    var num = Number(cell);
+    if (isFinite(num)) { return num; }
+  }
+  return cell;
+}
+
+function jcCsvToJson(text, opts) {
+  opts = opts || {};
+  var raw = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  var findings = [];
+  if (jcTrim(raw) === '') {
+    findings.push(jcFinding('error', 'csv-empty',
+      'CSV／TSVの入力が空です。CSVを貼り付けるか、ファイルを選んでください。',
+      'The CSV/TSV input is empty. Paste CSV or pick a file.'));
+    return { ok: false, findings: findings, counts: jcCountFindings(findings), rows: [], columns: [], json: '', stats: null };
+  }
+  var d = opts.delimiter || 'auto';
+  var delim = d === 'auto' ? jcDetectDelim(raw) : d;
+  var parsed = jcParseCSV(raw, delim);
+  if (parsed.errors.length) {
+    for (var e = 0; e < parsed.errors.length; e++) {
+      var er = parsed.errors[e];
+      findings.push(jcFinding('error', 'csv-unclosed-quote',
+        er.line + '行目: 引用符（"）が閉じられていません。閉じる引用符を入れてください。',
+        'Line ' + er.line + ': a quoted field is not closed. Add the closing quote.'));
+    }
+    return { ok: false, findings: findings, counts: jcCountFindings(findings), rows: [], columns: [], json: '', stats: null };
+  }
+  var rows = parsed.rows;
+  if (!rows.length) {
+    findings.push(jcFinding('error', 'csv-empty',
+      '読み取れる行がありません。', 'There are no rows to read.'));
+    return { ok: false, findings: findings, counts: jcCountFindings(findings), rows: [], columns: [], json: '', stats: null };
+  }
+
+  var headerUsed = opts.header !== false;
+  var maxWidth = 0;
+  var i, k;
+  if (headerUsed) {
+    maxWidth = rows[0].length;
+  } else {
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].length > maxWidth) { maxWidth = rows[i].length; }
+    }
+  }
+  var columns = [];
+  var baseNames;
+  if (headerUsed) {
+    baseNames = rows[0];
+  } else {
+    baseNames = [];
+    for (k = 0; k < maxWidth; k++) { baseNames.push('column' + (k + 1)); }
+  }
+  var seen = {};
+  var dupHeaders = 0;
+  for (k = 0; k < maxWidth; k++) {
+    var hn = k < baseNames.length ? jcTrim(baseNames[k]) : '';
+    if (hn === '') { hn = 'column' + (k + 1); }
+    var base = hn, n = 1, name = hn;
+    while (seen[name]) { n++; name = base + '_' + n; }
+    seen[name] = true;
+    if (name !== hn) { dupHeaders++; }
+    columns.push(name);
+  }
+
+  var dataRows = headerUsed ? rows.slice(1) : rows;
+  var dataLines = headerUsed ? parsed.rowLines.slice(1) : parsed.rowLines;
+  var out = [];
+  var ragged = 0;
+  var raggedLines = [];
+  var widths = {};
+  var inferred = 0;
+  var typesAuto = opts.types === 'auto';
+
+  for (i = 0; i < dataRows.length; i++) {
+    var src = dataRows[i];
+    if (src.length !== maxWidth) {
+      ragged++;
+      if (raggedLines.length < 5 && dataLines[i]) { raggedLines.push(dataLines[i]); }
+      widths[src.length] = (widths[src.length] || 0) + 1;
+    }
+    var obj = {};
+    for (k = 0; k < maxWidth; k++) {
+      var cell = k < src.length ? src[k] : '';
+      if (typesAuto) {
+        var val = jcInferCell(cell);
+        if (typeof val !== 'string') { inferred++; }
+        obj[columns[k]] = val;
+      } else {
+        obj[columns[k]] = cell;
+      }
+    }
+    out.push(obj);
+  }
+
+  if (headerUsed) {
+    findings.push(jcFinding('info', 'csv-header',
+      '1行目をヘッダーとして列名にしました（' + maxWidth + ' 列）。',
+      'Used the first row as the header (' + maxWidth + ' columns).'));
+  } else {
+    findings.push(jcFinding('info', 'csv-no-header',
+      'ヘッダーなしとして、列名を column1… にしました（' + maxWidth + ' 列）。',
+      'No header row: columns are named column1, column2, ... (' + maxWidth + ' columns).'));
+  }
+  if (dupHeaders > 0) {
+    findings.push(jcFinding('warn', 'csv-duplicate-header',
+      'ヘッダーの列名が重複していたため、_2 などを付けて区別しました（' + dupHeaders + ' 個）。',
+      dupHeaders + ' duplicate header name(s) were renamed with suffixes such as _2.'));
+  }
+  if (ragged > 0) {
+    var ex = raggedLines.length ? '（例: ' + raggedLines.slice(0, 5).join('、') + ' 行目）' : '';
+    var exEn = raggedLines.length ? ' (for example line ' + raggedLines.slice(0, 5).join(', ') + ')' : '';
+    findings.push(jcFinding('warn', 'csv-ragged',
+      '列数が揃わない行が ' + ragged + ' 行あります' + ex + '。足りないセルは空文字で埋めました。',
+      ragged + ' row(s) have a different number of columns' + exEn + '. Missing cells were filled with an empty string.'));
+  }
+  if (typesAuto && inferred > 0) {
+    findings.push(jcFinding('info', 'csv-types',
+      '数値・true／false・null を型として読み取りました（' + inferred + ' セル）。',
+      inferred + ' cell(s) were read as numbers, true/false or null.'));
+  }
+  var hasBlock = false;
+  for (i = 0; i < findings.length; i++) {
+    if (findings[i].level === 'error' || findings[i].level === 'warn') { hasBlock = true; }
+  }
+  if (!hasBlock) {
+    findings.push(jcFinding('ok', 'csv-ok',
+      out.length + ' 行 × ' + maxWidth + ' 列のJSON配列に変換できました。',
+      'Converted into a JSON array of ' + out.length + ' rows x ' + maxWidth + ' columns.'));
+  }
+
+  var stats = {
+    rows: out.length, columns: maxWidth, delim: delim, headerUsed: headerUsed,
+    ragged: ragged, duplicateHeaders: dupHeaders, blankRows: parsed.blankRows,
+    quoted: parsed.quoted, multiline: parsed.multiline
+  };
+  return {
+    ok: true, findings: findings, counts: jcCountFindings(findings),
+    rows: out, columns: columns, json: JSON.stringify(out, null, 2) + '\n', stats: stats
+  };
+}
+
+/* -------------------------------------------------------------- labels */
+
+function jcSummaryRows(res, opts) {
+  if (!res || !res.table) { return []; }
+  opts = opts || {};
+  var s = res.stats;
+  var cols = res.table.columns;
+  var shown = cols.slice(0, 12).join(' ・ ') + (cols.length > 12 ? ' ほか ' + (cols.length - 12) + ' 列' : '');
+  var shownEn = cols.slice(0, 12).join(' · ') + (cols.length > 12 ? ' (+' + (cols.length - 12) + ' more)' : '');
+  var arraySep = opts.arraySep === undefined ? '; ' : opts.arraySep;
+  var sepLabelJa = arraySep === null ? '展開（結合しない）' : (arraySep === '\n' ? '改行' : '「' + arraySep + '」');
+  var sepLabelEn = arraySep === null ? 'expand (no join)' : (arraySep === '\n' ? 'new line' : '"' + arraySep + '"');
+  var rows = [
+    { lja: '入力の種類', len: 'Input', vja: res.jsonl ? 'JSON Lines（1行1件）' : 'JSON', ven: res.jsonl ? 'JSON Lines (one per line)' : 'JSON' },
+    { lja: 'フラット化の区切り', len: 'Flatten separator', vja: '「' + (opts.sep || '.') + '」', ven: '"' + (opts.sep || '.') + '"' },
+    { lja: '配列の結合区切り', len: 'Array join separator', vja: sepLabelJa, ven: sepLabelEn },
+    { lja: '列', len: 'Columns', vja: cols.length + ' 列' + (cols.length ? '（' + shown + '）' : ''), ven: cols.length + ' (' + shownEn + ')' },
+    { lja: '最大の深さ', len: 'Max depth', vja: s.maxDepth + ' 階層', ven: s.maxDepth + ' level(s)' },
+    { lja: '行ごとに列が違う行', len: 'Rows with uneven keys', vja: s.unevenRows ? s.unevenRows + ' 行' : 'なし', ven: s.unevenRows ? String(s.unevenRows) : 'none' },
+    { lja: '空セル', len: 'Empty cells', vja: jcFmtInt(s.emptyCells) + ' 個', ven: jcFmtInt(s.emptyCells) },
+    { lja: '数式として解釈されうるセル', len: 'Cells that may look like formulas', vja: s.formulaCells ? s.formulaCells + ' 個' : 'なし', ven: s.formulaCells ? String(s.formulaCells) : 'none' }
+  ];
+  if (opts.outChars !== undefined) {
+    rows.push({ lja: '出力の文字数', len: 'Output characters', vja: jcFmtInt(opts.outChars) + ' 文字', ven: jcFmtInt(opts.outChars) + ' chars' });
+    rows.push({ lja: 'ファイル名', len: 'File name', vja: opts.outName || '', ven: opts.outName || '' });
+  }
+  return rows;
+}
+
+function jcCsvSummary(res, lang) {
+  if (!res || !res.stats) { return lang === 'en' ? 'No CSV input yet.' : 'CSVの入力はまだありません。'; }
+  var en = lang === 'en';
+  var s = res.stats;
+  return (en
+    ? jcFmtInt(s.rows) + ' row(s) · ' + s.columns + ' columns · delimiter: ' + jcDelimLabel(s.delim, 'en') + (s.headerUsed ? ' · first row as header' : ' · no header')
+    : jcFmtInt(s.rows) + ' 行 ・ ' + s.columns + ' 列 ・ 区切り: ' + jcDelimLabel(s.delim, 'ja') + (s.headerUsed ? ' ・ 1行目をヘッダー' : ' ・ ヘッダーなし'));
+}
+
+/* -------------------------------------------------------------- samples */
+
+function jcSample(kind) {
+  if (kind === 'simple') {
+    return {
+      name: 'sample-users.json',
+      text: [
+        '[',
+        '  {"id": 1, "name": "山田 花子", "role": "admin", "active": true, "score": 92.5, "note": ""},',
+        '  {"id": 2, "name": "佐藤 一郎", "role": "editor", "active": false, "score": 78, "note": "要フォロー"},',
+        '  {"id": 3, "name": "鈴木 太郎", "role": "viewer", "active": true, "score": 64.25, "note": "メモあり"}',
+        ']'
+      ].join('\n')
+    };
+  }
+  if (kind === 'csv') {
+    return {
+      name: 'sample-users.csv',
+      text: [
+        'id,name,email,joined,active,score,note',
+        '1,佐藤 一郎,ichiro@example.com,2026-12-01,true,92.5,',
+        '2,"鈴木 花子",hanako@example.com,2026-12-03,false,78,"営業, 企画"',
+        '3,山田 太郎,taro@example.com,2026-12-05,true,64.25,"改行メモ\n2行目"'
+      ].join('\n')
+    };
+  }
+  return {
+    name: 'sample-orders.json',
+    text: [
+      '[',
+      '  {',
+      '    "id": 1001,',
+      '    "customer": {"name": "佐藤 一郎", "email": "ichiro@example.com", "city": "東京都"},',
+      '    "tags": ["新規", "優先"],',
+      '    "items": [',
+      '      {"name": "ノート", "qty": 2, "price": 380},',
+      '      {"name": "ペン", "qty": 3, "price": 120}',
+      '    ],',
+      '    "paid": true,',
+      '    "total": 2980',
+      '  },',
+      '  {',
+      '    "id": 1002,',
+      '    "customer": {"name": "鈴木 花子", "email": "hanako@example.com", "city": "大阪府"},',
+      '    "tags": ["再注文"],',
+      '    "items": [',
+      '      {"name": "付箋", "qty": 1, "price": 260}',
+      '    ],',
+      '    "paid": false,',
+      '    "total": 1260',
+      '  },',
+      '  {',
+      '    "id": 1003,',
+      '    "customer": {"name": "山田 太郎", "email": "taro@example.com", "city": "福岡県"},',
+      '    "tags": [],',
+      '    "items": [',
+      '      {"name": "ノート", "qty": 1, "price": 380},',
+      '      {"name": "ファイル", "qty": 2, "price": 150}',
+      '    ],',
+      '    "paid": true,',
+      '    "total": 1680',
+      '  }',
+      ']'
+    ].join('\n')
+  };
+}
+/*==CORE-END==*/
+(function () {
+  var inputEl = document.getElementById('input');
+  var fileEl = document.getElementById('file');
+  var sampleOrdersEl = document.getElementById('sampleOrders');
+  var sampleSimpleEl = document.getElementById('sampleSimple');
+  var clearEl = document.getElementById('clear');
+  var sepEl = document.getElementById('sep');
+  var arraySepEl = document.getElementById('arraySep');
+  var outFormatEl = document.getElementById('outFormat');
+  var bomEl = document.getElementById('bom');
+  var outnameEl = document.getElementById('outname');
+  var outEl = document.getElementById('out');
+  var copyOutEl = document.getElementById('copyOut');
+  var downloadEl = document.getElementById('download');
+  var statusEl = document.getElementById('status');
+  var srcEl = document.getElementById('srcinfo');
+  var statsEl = document.getElementById('stats');
+  var findingsEl = document.getElementById('findings');
+  var detailsEl = document.getElementById('details');
+
+  var csvInputEl = document.getElementById('csvInput');
+  var csvFileEl = document.getElementById('csvFile');
+  var sampleCsvEl = document.getElementById('sampleCsv');
+  var clearCsvEl = document.getElementById('clearCsv');
+  var csvDelimEl = document.getElementById('csvDelim');
+  var csvHeaderEl = document.getElementById('csvHeader');
+  var csvTypesEl = document.getElementById('csvTypes');
+  var csvOutnameEl = document.getElementById('csvOutname');
+  var csvOutEl = document.getElementById('csvOut');
+  var csvCopyEl = document.getElementById('csvCopy');
+  var csvDownloadEl = document.getElementById('csvDownload');
+  var csvStatusEl = document.getElementById('csvStatus');
+  var csvinfoEl = document.getElementById('csvinfo');
+  var csvFindingsEl = document.getElementById('csvFindings');
+  var csvDetailsEl = document.getElementById('csvDetails');
+
+  var state = {
+    res: null,
+    jsonMode: 'sample-orders',
+    jsonFileName: '',
+    csvRes: null,
+    csvMode: 'sample-csv',
+    csvFileName: ''
+  };
+
+  var ARRAY_SEP_TEXTS = {
+    ja: ['; （セミコロン＋空白）', ', （カンマ＋空白）', ' | （パイプ）', ' / （スラッシュ）', '改行', '空白', '展開する（結合しない）'],
+    en: ['; (semicolon + space)', ', (comma + space)', ' | (pipe)', ' / (slash)', 'New line', 'Space', 'Expand (no join)']
+  };
+  var FORMAT_TEXTS = {
+    ja: ['CSV（.csv）', 'TSV（.tsv・タブ区切り）', 'JSONL（.jsonl・1行1件）'],
+    en: ['CSV (.csv)', 'TSV (.tsv, tab-separated)', 'JSONL (.jsonl, one per line)']
+  };
+  var CSV_DELIM_TEXTS = {
+    ja: ['自動判定', 'カンマ (,)', 'タブ', 'セミコロン (;)'],
+    en: ['Auto-detect', 'Comma (,)', 'Tab', 'Semicolon (;)']
+  };
+  var CSV_TYPES_TEXTS = {
+    ja: ['文字列のまま（"001" や電話番号も保持）', '自動判定（数値・true/false・null）'],
+    en: ['Keep as text (keeps "001" and phone numbers)', 'Auto-detect (numbers, true/false, null)']
+  };
+  var EXT = { csv: 'csv', tsv: 'tsv', jsonl: 'jsonl' };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function arraySepValue() {
+    var v = arraySepEl.value;
+    if (v === 'expand') { return null; }
+    return v;
+  }
+
+  function jsonOpts() {
+    return {
+      sep: sepEl.value === '' ? '.' : sepEl.value,
+      arraySep: arraySepValue(),
+      bom: bomEl.checked,
+      lang: lang()
+    };
+  }
+
+  function csvOpts() {
+    return {
+      delimiter: csvDelimEl.value,
+      header: csvHeaderEl.checked,
+      types: csvTypesEl.value,
+      lang: lang()
+    };
+  }
+
+  function extOfFormat(fmt) {
+    return EXT[fmt] || 'csv';
+  }
+
+  function downloadName(fmt, base) {
+    var ext = extOfFormat(fmt);
+    var n = String(base == null ? 'converted' : base).replace(/[\\/:*?"<>|]+/g, '_').replace(/^\s+|\s+$/g, '');
+    if (!n) { n = 'converted'; }
+    if (/\.(csv|tsv|jsonl|txt)$/i.test(n)) {
+      n = n.replace(/\.(csv|tsv|jsonl|txt)$/i, '.' + ext);
+    } else {
+      n += '.' + ext;
+    }
+    return n;
+  }
+
+  function levelLabel(level) {
+    var en = lang() === 'en';
+    if (en) {
+      return level === 'error' ? 'ERROR' : level === 'warn' ? 'CHECK' : level === 'ok' ? 'OK' : 'INFO';
+    }
+    return level === 'error' ? 'エラー' : level === 'warn' ? '要確認' : level === 'ok' ? 'OK' : '情報';
+  }
+
+  function findingsHtml(findings) {
+    var en = lang() === 'en';
+    return findings.map(function (f) {
+      return '<li class="fd fd-' + f.level + '"><span class="fbadge">' + levelLabel(f.level) + '</span>' +
+        '<span class="fdtext">' + esc(en ? f.en : f.ja) + '</span></li>';
+    }).join('');
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function outTextClean(text) {
+    return text && text.charAt(0) === '\ufeff' ? text.slice(1) : text;
+  }
+
+  function renderTiles() {
+    var en = lang() === 'en';
+    var labels = en
+      ? ['Rows', 'Columns', 'Max depth', 'Arrays joined', 'Arrays expanded', 'Empty cells', 'Output chars', 'To check']
+      : ['行', '列', '最大の深さ', '配列を結合', '配列を展開', '空セル', '出力文字数', '要確認'];
+    var res = state.res;
+    if (!res || !res.ok) {
+      var empties = [];
+      for (var i = 0; i < 8; i++) { empties.push(tile('—', labels[i])); }
+      if (res && res.counts) {
+        var warn = res.counts.error + res.counts.warn;
+        if (warn > 0) { empties[7] = tile(String(warn) + (en ? '' : '件'), labels[7]); }
+      }
+      statsEl.innerHTML = empties.join('');
+      return;
+    }
+    var s = res.stats;
+    var outText = outEl.value;
+    var chars = jcLen(outTextClean(outText));
+    var check = res.counts.error + res.counts.warn;
+    statsEl.innerHTML = [
+      tile(jcFmtInt(s.rows) + (en ? '' : '行'), labels[0]),
+      tile(jcFmtInt(s.columns) + (en ? '' : '列'), labels[1]),
+      tile(jcFmtInt(s.maxDepth) + (en ? '' : '階層'), labels[2]),
+      tile(jcFmtInt(s.joined) + (en ? '' : '個'), labels[3]),
+      tile(jcFmtInt(s.expanded) + (en ? '' : '個'), labels[4]),
+      tile(jcFmtInt(s.emptyCells), labels[5]),
+      tile(jcFmtInt(chars), labels[6]),
+      tile(check === 0 ? (en ? 'None' : 'なし') : (String(check) + (en ? '' : '件')), labels[7])
+    ].join('');
+  }
+
+  function renderSource() {
+    var text = inputEl.value;
+    if (!text || text.replace(/\s+/g, '') === '') {
+      srcEl.innerHTML = jp('入力が空です。JSONを貼り付けるか、サンプルを選んでください。',
+        'The input is empty. Paste JSON or pick a sample.');
+      return;
+    }
+    var name = state.jsonFileName ? '「' + esc(state.jsonFileName) + '」' : '';
+    var nameEn = state.jsonFileName ? '"' + esc(state.jsonFileName) + '" ' : '';
+    var sizeJa = jcFmtInt(jcLen(text)) + ' 文字・' + jcCountLines(text) + ' 行';
+    var sizeEn = jcFmtInt(jcLen(text)) + ' chars · ' + jcCountLines(text) + ' lines';
+    if (state.jsonMode === 'sample-orders') {
+      srcEl.innerHTML = jp('サンプル（注文データ：ネストしたオブジェクト＋配列）' + name + 'を読み込みました — ' + sizeJa + '。',
+        'Built-in sample (orders: nested objects and arrays) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else if (state.jsonMode === 'sample-simple') {
+      srcEl.innerHTML = jp('サンプル（ユーザー一覧：フラットな配列）' + name + 'を読み込みました — ' + sizeJa + '。',
+        'Built-in sample (users: a flat array) ' + nameEn + 'loaded — ' + sizeEn + '.');
+    } else if (state.jsonMode === 'file') {
+      srcEl.innerHTML = jp(name + 'を読み込みました — ' + sizeJa + '（UTF-8 として読み取り）。',
+        nameEn + 'loaded — ' + sizeEn + ' (read as UTF-8).');
+    } else {
+      srcEl.innerHTML = jp('貼り付けたJSONを読み込みました — ' + sizeJa + '。',
+        'Read the pasted JSON — ' + sizeEn + '.');
+    }
+  }
+
+  function renderDetails() {
+    var res = state.res;
+    if (!res || !res.table) { detailsEl.innerHTML = ''; return; }
+    var opts = jsonOpts();
+    var fmt = outFormatEl.value;
+    var out = outEl.value;
+    var rows = jcSummaryRows(res, {
+      sep: opts.sep,
+      arraySep: opts.arraySep,
+      outChars: jcLen(outTextClean(out)),
+      outName: downloadName(fmt, outnameEl.value)
+    });
+    var html = rows.map(function (r) {
+      return '<div><dt><span class="ja">' + esc(r.lja) + '</span><span class="en">' + esc(r.len) + '</span></dt>' +
+        '<dd><span class="ja">' + esc(r.vja) + '</span><span class="en">' + esc(r.ven) + '</span></dd></div>';
+    }).join('');
+    detailsEl.innerHTML = html;
+  }
+
+  function renderStatus() {
+    var res = state.res;
+    var en = lang() === 'en';
+    if (!res) {
+      statusEl.innerHTML = jp('JSONを貼り付けると、ここに変換結果が出ます。', 'Paste JSON and the converted output appears here.');
+      return;
+    }
+    if (!res.ok) {
+      if (res.error) {
+        statusEl.innerHTML = en
+          ? ('JSON syntax error at line ' + res.error.line + ', column ' + res.error.col + '. See the diagnostics below.')
+          : ('JSONの構文エラー（' + res.error.line + '行目 ' + res.error.col + '文字目）。下の診断を見てください。');
+      } else if (res.table && res.table.rows && res.table.rows.length === 0) {
+        statusEl.innerHTML = jp('行がありません（空のJSON配列です）。', 'There are no rows (the JSON array is empty).');
+      } else {
+        statusEl.innerHTML = jp('変換できるデータがありません。', 'There is nothing to convert.');
+      }
+      return;
+    }
+    var s = res.stats;
+    var out = outEl.value;
+    var chars = jcLen(outTextClean(out));
+    var fmtName = outFormatEl.value.toUpperCase();
+    var bom = outFormatEl.value !== 'jsonl' && bomEl.checked;
+    if (en) {
+      statusEl.innerHTML = jcFmtInt(s.rows) + ' rows x ' + jcFmtInt(s.columns) + ' columns · ' +
+        fmtName + ' output ' + jcFmtInt(chars) + ' chars' + (outFormatEl.value !== 'jsonl' ? (bom ? ' · with BOM' : ' · no BOM') : '') +
+        '. All processed inside this tab.';
+    } else {
+      statusEl.innerHTML = jcFmtInt(s.rows) + '行 × ' + jcFmtInt(s.columns) + '列 ・ ' +
+        fmtName + '出力 ' + jcFmtInt(chars) + '文字' + (outFormatEl.value !== 'jsonl' ? (bom ? ' ・ BOMあり' : ' ・ BOMなし') : '') +
+        '。すべてこのタブの中だけで処理しています。';
+    }
+  }
+
+  function renderJson() {
+    var res = state.res;
+    var fmt = outFormatEl.value;
+    var text = jcBuildOutput(res, fmt, { bom: bomEl.checked });
+    outEl.value = text;
+    copyOutEl.disabled = !text;
+    downloadEl.disabled = !text;
+    findingsEl.innerHTML = findingsHtml(res ? res.findings : []);
+    renderTiles();
+    renderSource();
+    renderDetails();
+    renderStatus();
+  }
+
+  function computeJson() {
+    state.res = jcAnalyzeJson(inputEl.value, jsonOpts());
+    renderJson();
+  }
+
+  /* ---------------------------------------------------------- CSV -> JSON */
+
+  function renderCsvDetails() {
+    var res = state.csvRes;
+    var en = lang() === 'en';
+    if (!res || !res.stats) { csvDetailsEl.innerHTML = ''; return; }
+    var s = res.stats;
+    var rows = [
+      { lja: '区切り文字', len: 'Delimiter', vja: jcDelimLabel(s.delim, 'ja'), ven: jcDelimLabel(s.delim, 'en') },
+      { lja: '1行目の扱い', len: 'First row', vja: s.headerUsed ? 'ヘッダー（列名）' : 'データ（ヘッダーなし）', ven: s.headerUsed ? 'Header (column names)' : 'Data (no header)' },
+      { lja: '列', len: 'Columns', vja: jcFmtInt(s.columns) + ' 列', ven: jcFmtInt(s.columns) },
+      { lja: '行', len: 'Rows', vja: jcFmtInt(s.rows) + ' 行', ven: jcFmtInt(s.rows) },
+      { lja: '空行（読み飛ばし）', len: 'Blank rows skipped', vja: jcFmtInt(s.blankRows) + ' 行', ven: jcFmtInt(s.blankRows) },
+      { lja: '引用符つきのセル', len: 'Quoted cells', vja: jcFmtInt(s.quoted) + ' 個', ven: jcFmtInt(s.quoted) },
+      { lja: 'セル内の改行', len: 'Line breaks inside cells', vja: jcFmtInt(s.multiline) + ' 個', ven: jcFmtInt(s.multiline) },
+      { lja: '列数が揃わない行', len: 'Rows with uneven columns', vja: s.ragged ? jcFmtInt(s.ragged) + ' 行' : 'なし', ven: s.ragged ? jcFmtInt(s.ragged) : 'none' },
+      { lja: '列名の重複', len: 'Duplicate header names', vja: s.duplicateHeaders ? jcFmtInt(s.duplicateHeaders) + ' 個' : 'なし', ven: s.duplicateHeaders ? jcFmtInt(s.duplicateHeaders) : 'none' }
+    ];
+    csvDetailsEl.innerHTML = rows.map(function (r) {
+      return '<div><dt><span class="ja">' + esc(r.lja) + '</span><span class="en">' + esc(r.len) + '</span></dt>' +
+        '<dd><span class="ja">' + esc(r.vja) + '</span><span class="en">' + esc(r.ven) + '</span></dd></div>';
+    }).join('');
+  }
+
+  function renderCsvStatus() {
+    var res = state.csvRes;
+    var en = lang() === 'en';
+    if (!res) {
+      csvStatusEl.innerHTML = jp('CSV／TSVを貼り付けると、ここにJSONが出ます。', 'Paste CSV/TSV and the JSON appears here.');
+      return;
+    }
+    if (!res.ok) {
+      if (res.stats === null && res.findings && res.findings.length && res.findings[0].code === 'csv-empty') {
+        csvStatusEl.innerHTML = jp('CSV／TSVの入力が空です。', 'The CSV/TSV input is empty.');
+      } else {
+        csvStatusEl.innerHTML = jp('CSVを読み取れませんでした。下の診断を見てください。', 'Could not read the CSV. See the diagnostics below.');
+      }
+      return;
+    }
+    var s = res.stats;
+    var chars = jcLen(outTextClean(csvOutEl.value));
+    if (en) {
+      csvStatusEl.innerHTML = jcFmtInt(s.rows) + ' rows x ' + jcFmtInt(s.columns) + ' columns · delimiter ' +
+        jcDelimLabel(s.delim, 'en') + ' · JSON output ' + jcFmtInt(chars) + ' chars. All processed inside this tab.';
+    } else {
+      csvStatusEl.innerHTML = jcFmtInt(s.rows) + '行 × ' + jcFmtInt(s.columns) + '列 ・ 区切りは' +
+        jcDelimLabel(s.delim, 'ja') + ' ・ JSON出力 ' + jcFmtInt(chars) + '文字。すべてこのタブの中だけで処理しています。';
+    }
+  }
+
+  function renderCsvInfo() {
+    if (state.csvFileName) {
+      csvinfoEl.textContent = (lang() === 'en' ? 'File: ' : 'ファイル: ') + state.csvFileName;
+    } else {
+      csvinfoEl.textContent = '';
+    }
+  }
+
+  function renderCsv() {
+    var res = state.csvRes;
+    csvOutEl.value = (res && res.ok) ? res.json : '';
+    csvCopyEl.disabled = !csvOutEl.value;
+    csvDownloadEl.disabled = !csvOutEl.value;
+    csvFindingsEl.innerHTML = findingsHtml(res ? res.findings : []);
+    renderCsvDetails();
+    renderCsvInfo();
+    renderCsvStatus();
+  }
+
+  function computeCsv() {
+    state.csvRes = jcCsvToJson(csvInputEl.value, csvOpts());
+    renderCsv();
+  }
+
+  /* ------------------------------------------------------------ options */
+
+  function setOptions(sel, texts) {
+    if (!sel || !sel.options) { return; }
+    for (var i = 0; i < sel.options.length && i < texts.length; i++) {
+      sel.options[i].textContent = texts[i];
+    }
+  }
+
+  function applyOptionTexts() {
+    var l = lang();
+    setOptions(arraySepEl, ARRAY_SEP_TEXTS[l]);
+    setOptions(outFormatEl, FORMAT_TEXTS[l]);
+    setOptions(csvDelimEl, CSV_DELIM_TEXTS[l]);
+    setOptions(csvTypesEl, CSV_TYPES_TEXTS[l]);
+  }
+
+  function loadSample(kind) {
+    var s = jcSample(kind);
+    inputEl.value = s.text;
+    state.jsonMode = 'sample-' + kind;
+    state.jsonFileName = s.name;
+    computeJson();
+  }
+
+  function loadCsvSample() {
+    var s = jcSample('csv');
+    csvInputEl.value = s.text;
+    state.csvMode = 'sample-csv';
+    state.csvFileName = s.name;
+    computeCsv();
+  }
+
+  /* ------------------------------------------------------------ events */
+
+  inputEl.addEventListener('input', function () {
+    state.jsonMode = 'paste';
+    state.jsonFileName = '';
+    computeJson();
+  });
+
+  fileEl.addEventListener('change', function () {
+    if (!fileEl.files || !fileEl.files.length) { return; }
+    var f = fileEl.files[0];
+    var reader = new FileReader();
+    reader.onload = function () {
+      inputEl.value = String(reader.result || '');
+      state.jsonMode = 'file';
+      state.jsonFileName = f.name;
+      fileEl.value = '';
+      computeJson();
+    };
+    reader.onerror = function () {
+      statusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  csvInputEl.addEventListener('input', function () {
+    state.csvMode = 'paste';
+    state.csvFileName = '';
+    computeCsv();
+  });
+
+  csvFileEl.addEventListener('change', function () {
+    if (!csvFileEl.files || !csvFileEl.files.length) { return; }
+    var f = csvFileEl.files[0];
+    var reader = new FileReader();
+    reader.onload = function () {
+      csvInputEl.value = String(reader.result || '');
+      state.csvMode = 'file';
+      state.csvFileName = f.name;
+      csvFileEl.value = '';
+      computeCsv();
+    };
+    reader.onerror = function () {
+      csvStatusEl.innerHTML = jp('ファイルを読み込めませんでした。', 'Could not read the file.');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  sampleOrdersEl.addEventListener('click', function () { loadSample('orders'); });
+  sampleSimpleEl.addEventListener('click', function () { loadSample('simple'); });
+  sampleCsvEl.addEventListener('click', function () { loadCsvSample(); });
+
+  clearEl.addEventListener('click', function () {
+    inputEl.value = '';
+    state.jsonMode = 'empty';
+    state.jsonFileName = '';
+    computeJson();
+    statusEl.innerHTML = jp('空にしました。', 'Cleared.');
+  });
+
+  clearCsvEl.addEventListener('click', function () {
+    csvInputEl.value = '';
+    state.csvMode = 'empty';
+    state.csvFileName = '';
+    computeCsv();
+    csvStatusEl.innerHTML = jp('空にしました。', 'Cleared.');
+  });
+
+  sepEl.addEventListener('input', function () { computeJson(); });
+  arraySepEl.addEventListener('change', function () { computeJson(); });
+  bomEl.addEventListener('change', function () { renderJson(); });
+
+  outFormatEl.addEventListener('change', function () {
+    var fmt = outFormatEl.value;
+    var ext = extOfFormat(fmt);
+    var n = String(outnameEl.value || '').replace(/^\s+|\s+$/g, '');
+    if (/\.(csv|tsv|jsonl|txt)$/i.test(n)) {
+      outnameEl.value = n.replace(/\.(csv|tsv|jsonl|txt)$/i, '.' + ext);
+    } else if (n && n.indexOf('.') < 0) {
+      outnameEl.value = n + '.' + ext;
+    }
+    renderJson();
+  });
+
+  outnameEl.addEventListener('input', function () { renderDetails(); renderTiles(); });
+
+  copyOutEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    var en = lang() === 'en';
+    copyText(text, function () {
+      statusEl.innerHTML = en
+        ? ('Copied the output (' + jcFmtInt(jcLen(outTextClean(text))) + ' characters).')
+        : ('変換結果をコピーしました（' + jcFmtInt(jcLen(outTextClean(text))) + ' 文字）。');
+    });
+  });
+
+  downloadEl.addEventListener('click', function () {
+    var text = outEl.value;
+    if (!text) { return; }
+    var fmt = outFormatEl.value;
+    var ext = extOfFormat(fmt);
+    var mime = {
+      csv: 'text/csv;charset=utf-8',
+      tsv: 'text/tab-separated-values;charset=utf-8',
+      jsonl: 'application/x-ndjson;charset=utf-8'
+    }[fmt] || 'text/plain;charset=utf-8';
+    var name = downloadName(fmt, outnameEl.value);
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    outnameEl.value = name;
+    var en = lang() === 'en';
+    statusEl.innerHTML = en
+      ? ('Downloaded as "' + esc(name) + '".')
+      : ('「' + esc(name) + '」としてダウンロードしました。');
+    renderDetails();
+  });
+
+  csvDelimEl.addEventListener('change', function () { computeCsv(); });
+  csvHeaderEl.addEventListener('change', function () { computeCsv(); });
+  csvTypesEl.addEventListener('change', function () { computeCsv(); });
+
+  csvCopyEl.addEventListener('click', function () {
+    var text = csvOutEl.value;
+    if (!text) { return; }
+    var en = lang() === 'en';
+    copyText(text, function () {
+      csvStatusEl.innerHTML = en
+        ? ('Copied the JSON (' + jcFmtInt(jcLen(outTextClean(text))) + ' characters).')
+        : ('JSONをコピーしました（' + jcFmtInt(jcLen(outTextClean(text))) + ' 文字）。');
+    });
+  });
+
+  csvDownloadEl.addEventListener('click', function () {
+    var text = csvOutEl.value;
+    if (!text) { return; }
+    var n = String(csvOutnameEl.value || 'converted').replace(/[\\/:*?"<>|]+/g, '_').replace(/^\s+|\s+$/g, '');
+    if (!n) { n = 'converted'; }
+    if (/\.(json|txt)$/i.test(n)) { n = n.replace(/\.(json|txt)$/i, '.json'); } else { n += '.json'; }
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = n;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    csvOutnameEl.value = n;
+    var en = lang() === 'en';
+    csvStatusEl.innerHTML = en
+      ? ('Downloaded as "' + esc(n) + '".')
+      : ('「' + esc(n) + '」としてダウンロードしました。');
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var b = 0; b < langButtons.length; b++) {
+    langButtons[b].addEventListener('click', function () {
+      applyOptionTexts();
+      renderJson();
+      renderCsv();
+    });
+  }
+
+  applyOptionTexts();
+  outFormatEl.value = 'csv';
+  arraySepEl.value = '; ';
+  loadSample('orders');
+  loadCsvSample();
+})();
+</script>
+</body>
+</html>
