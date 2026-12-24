@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="JWT（JSON Web Token）を貼るだけで、ヘッダーとペイロードをその場でデコード。クレームの意味、有効期限（exp）のカウントダウン、有効開始（nbf）・発行時刻（iat）、alg の注意、署名の長さを表示します。Base64URL のデコードと JSON の整形はすべてブラウザの中で完結し、入力はどこにも送信されません。署名の検証はしません（鍵は使いません）。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/jwt-decoder/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="JWT（JSON Web Token）を貼るだけで、ヘッダーとペイロードをその場でデコード。クレームの意味、有効期限（exp）のカウントダウン、有効開始（nbf）・発行時刻（iat）、alg の注意、署名の長さを表示します。Base64URL のデコードと JSON の整形はすべてブラウザの中で完結し、入力はどこにも送信されません。署名の検証はしません（鍵は使いません）。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/jwt-decoder/og.png">
+<meta name="twitter:image:alt" content="JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="JWT（JSON Web Token）を貼るだけで、ヘッダーとペイロードをその場でデコード。クレームの意味、有効期限（exp）のカウントダウン、有効開始（nbf）・発行時刻（iat）、alg の注意、署名の長さを表示します。Base64URL のデコードと JSON の整形はすべてブラウザの中で完結し、入力はどこにも送信されません。署名の検証はしません（鍵は使いません）。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/jwt-decoder/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/jwt-decoder/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 700; }
+  .finding-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fd { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; background: #fbfbfd; }
+  .fd .fbadge { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-top: 1px; }
+  .fd .fdtext { min-width: 0; overflow-wrap: anywhere; }
+  .fd-error { background: #fff4f2; border-color: #f0c9c2; }
+  .fd-error .fbadge { background: #b42318; color: #fff; }
+  .fd-warn { background: #fffbef; border-color: #efdcae; }
+  .fd-warn .fbadge { background: #b45309; color: #fff; }
+  .fd-ok { background: #f1faf4; border-color: #c5e6d3; }
+  .fd-ok .fbadge { background: #0f6b36; color: #fff; }
+  .fd-info { background: #f5f8ff; border-color: #d4deef; }
+  .fd-info .fbadge { background: #3c4453; color: #fff; }
+  .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 10px 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .details { grid-template-columns: 1fr; } }
+  .details > div { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 7px 0; min-width: 0; }
+  .details dt { flex: 0 0 42%; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .details dd { flex: 1 1 auto; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .status { min-height: 1.4em; }
+  .kv div { min-width: 0; }
+  #token, #headerOut, #payloadOut, #payloadRaw, #sigOut { font-family: var(--mono); font-size: 13px; line-height: 1.55; }
+  .jw-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .jw-sample { text-align: left; border: 1px solid var(--line); background: #fbfbfd; border-radius: 10px; padding: 8px 11px; cursor: pointer; display: grid; gap: 2px; font: inherit; color: inherit; }
+  .jw-sample:hover { border-color: #0f766e; }
+  .jw-sample.is-active { border-color: #0f766e; box-shadow: 0 0 0 2px #99f6e4 inset; background: #f0fdfa; }
+  .jw-sample b { font-size: 13px; }
+  .jw-sample span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .jw-json { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 54px; max-height: 420px; overflow: auto; }
+  .jw-json:empty::before { content: "—"; color: var(--muted); }
+  .jw-claims { display: grid; gap: 8px; }
+  .jw-claim { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fbfbfd; display: grid; gap: 4px; }
+  .jw-claim.is-time { border-left: 3px solid #0f766e; }
+  .jw-claim-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .jw-key { font-family: var(--mono); font-weight: 700; font-size: 12.5px; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 1px 7px; }
+  .jw-badge { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; border-radius: 999px; padding: 1px 7px; background: #e2e8f0; color: #475569; }
+  .jw-badge-std { background: #0f766e; color: #fff; }
+  .jw-val { font-family: var(--mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .jw-meaning { font-size: 12.5px; color: var(--ink-2); }
+  .jw-times { font-size: 12px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+  .jw-sigmeta { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+  .jw-sig { max-height: 140px; word-break: break-all; }
+  @media (max-width: 640px) { .jw-samples { grid-template-columns: 1fr 1fr; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/jwt-decoder/#webapp",
+   "name": "JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン",
+   "alternateName": "JWT Decoder — inspect header and payload locally, with expiry countdown",
+   "url": "https://linkguard-tools.github.io/tools/jwt-decoder/",
+   "description": "JWT（JSON Web Token）を貼るだけで、ヘッダーとペイロードをその場でデコード。クレームの意味、有効期限（exp）のカウントダウン、有効開始（nbf）・発行時刻（iat）、alg の注意、署名の長さを表示します。Base64URL のデコードと JSON の整形はすべてブラウザの中で完結し、入力はどこにも送信されません。署名の検証はしません（鍵は使いません）。登録不要・無料。 Paste a JWT (JSON Web Token) to decode its header and payload right in the browser. See what each claim means, a live countdown to expiry (exp), not-before (nbf) and issued-at (iat), a warning when alg is none, and the signature length. Decoding and JSON formatting happen on your device; nothing is uploaded. Signatures are not verified (no keys are used). Free, no sign-up.",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/jwt-decoder/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "JWTデコーダー — ヘッダー・ペイロードをその場で確認、有効期限カウントダウン",
+     "item": "https://linkguard-tools.github.io/tools/jwt-decoder/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="JWT Decoder — inspect header and payload locally, with expiry countdown (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ JWTデコーダー ／ アップロード0</span><span class="en">Free browser tool · JWT decoder · no uploads</span></p>
+    <h1><span class="ja">トークンを、<br><span class="thin">その場で読む。</span></span>
+        <span class="en">Read a token,<br><span class="thin">right in your browser.</span></span></h1>
+    <p class="lead"><span class="ja">JWT（<code>ヘッダー.ペイロード.署名</code>）を貼るだけで、<b>ヘッダーとペイロードをその場でデコード</b>。各クレームの<b>意味</b>、<b>有効期限（exp）のカウントダウン</b>、<b>有効開始（nbf）・発行時刻（iat）</b>、<code>alg</code> の注意、<b>署名の長さ</b>を表示します。デコードはすべてこのタブの中。入力はどこにも送信しません。<b>署名の検証はしません</b>（鍵は使いません）。</span>
+        <span class="en">Paste a JWT (<code>header.payload.signature</code>) to <b>decode its header and payload as you type</b>. See what each <b>claim means</b>, a <b>live countdown to expiry (exp)</b>, <b>not-before (nbf) and issued-at (iat)</b>, warnings about <code>alg</code>, and the <b>signature length</b>. Everything happens in this tab; nothing is uploaded. <b>Signatures are not verified</b> (no keys are used).</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. JWT を貼る（<code>Bearer </code> 付きでもOK）</span><span class="en">1. Paste a JWT (a leading <code>Bearer </code> is fine)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="token"><span class="ja">トークン（ヘッダー.ペイロード.署名）</span><span class="en">Token (header.payload.signature)</span></label>
+          <textarea id="token" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JWT token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9...." style="min-height:150px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <label class="lbl" for="tokenFile" style="margin:0"><span class="ja">ファイルを読む（.txt / .jwt / .json / .log）</span><span class="en">Read a file (.txt / .jwt / .json / .log)</span></label>
+            <input type="file" id="tokenFile" accept=".txt,.jwt,.json,.log,text/plain,application/json" aria-label="Token file" style="max-width:100%">
+          </div>
+          <p class="hint" id="srcinfo"></p>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn btn-ghost" id="sample"><span class="ja">サンプルを入れる</span><span class="en">Load a sample</span></button>
+            <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl"><span class="ja">このツールでできること</span><span class="en">What this tool does</span></p>
+          <ul class="checklist">
+            <li><span class="ja"><b>ヘッダー</b>と<b>ペイロード</b>を Base64URL から復元し、JSON を整形して表示（Unicode・日本語もOK）</span><span class="en">Decodes <b>header</b> and <b>payload</b> from Base64URL and pretty-prints the JSON (Unicode and Japanese included)</span></li>
+            <li><span class="ja"><b>有効期限（exp）までのカウントダウン</b>を毎秒更新。期限切れ・有効開始前（nbf）・期限なしを色分け</span><span class="en">A <b>live countdown to exp</b> updated every second, showing expired, not-yet-valid (nbf) and no-expiry states</span></li>
+            <li><span class="ja"><b>標準クレームの意味</b>（iss・sub・aud・exp・nbf・iat・jti）を日本語・英語で表示し、時刻は UTC・ローカル・相対で表示</span><span class="en"><b>Plain-language meanings</b> of the registered claims (iss, sub, aud, exp, nbf, iat, jti) with UTC, local and relative times</span></li>
+            <li><span class="ja"><b>独自クレーム</b>も一覧化し、文字列・数値・配列・オブジェクトをそのまま確認</span><span class="en">Lists <b>custom claims</b> too, showing strings, numbers, arrays and objects as they are</span></li>
+            <li><span class="ja"><b>alg の注意</b>：<code>alg: none</code> や署名なし、<code>alg</code> 欠落、ミリ秒の時刻クレームを指摘</span><span class="en"><b>alg checks</b>: flags <code>alg: none</code>, a missing signature, a missing alg, and millisecond timestamps</span></li>
+            <li><span class="ja"><b>署名の長さ</b>（バイト数）と形を表示。<b>署名の検証はしません</b> — 鍵も公開鍵も扱いません</span><span class="en">Shows the <b>signature length</b> in bytes. <b>No signature verification</b> — this tool never touches keys</span></li>
+            <li><span class="ja">壊れたトークン（部分の数・Base64URL・JSON）は分かりやすく案内</span><span class="en">Clear messages for broken tokens (wrong part count, bad Base64URL, bad JSON)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="subhead" style="margin-top:16px"><span class="ja">サンプル（クリックで読み込み）</span><span class="en">Samples (click to load)</span></p>
+      <div class="jw-samples" id="samples">
+        <button type="button" class="jw-sample" data-sample="valid"><b><span class="ja">有効なトークン</span><span class="en">Valid token</span></b><span>HS256 · exp +</span></button>
+        <button type="button" class="jw-sample" data-sample="expired"><b><span class="ja">期限切れ</span><span class="en">Expired</span></b><span>exp &lt; now</span></button>
+        <button type="button" class="jw-sample" data-sample="notyet"><b><span class="ja">有効開始前</span><span class="en">Not yet valid</span></b><span>nbf &gt; now</span></button>
+        <button type="button" class="jw-sample" data-sample="none"><b>alg: none</b><span><span class="ja">署名なし</span><span class="en">no signature</span></span></button>
+        <button type="button" class="jw-sample" data-sample="rs"><b>RS256</b><span><span class="ja">日本語クレーム</span><span class="en">Japanese claims</span></span></button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 結果の概要</span><span class="en">2. Summary</span></p>
+      <div class="kv" id="stats"></div>
+      <p class="subhead" style="margin-top:18px"><span class="ja">診断（状態・注意）</span><span class="en">Diagnostics (status and warnings)</span></p>
+      <ul class="finding-list" id="warnings"></ul>
+      <dl class="details" id="details" style="margin-top:14px"></dl>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. ヘッダー（JSON）</span><span class="en">3. Header (JSON)</span></p>
+      <pre class="jw-json" id="headerOut" aria-label="Decoded header"></pre>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-ghost" id="copyHeader" disabled><span class="ja">ヘッダーをコピー</span><span class="en">Copy header</span></button>
+        <button type="button" class="btn btn-ghost" id="copyPayload" disabled><span class="ja">ペイロードをコピー</span><span class="en">Copy payload</span></button>
+        <span class="status" id="copyStatus" role="status"></span>
+      </div>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">4. ペイロード（JSON）</span><span class="en">4. Payload (JSON)</span></p>
+      <pre class="jw-json" id="payloadOut" aria-label="Decoded payload"></pre>
+      <pre class="jw-json" id="payloadRaw" aria-label="Payload raw text" hidden></pre>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">5. クレーム一覧（意味と時刻）</span><span class="en">5. Claims (meaning and times)</span></p>
+      <div class="jw-claims" id="claims"></div>
+      <p class="hint" id="claimsNote"></p>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">6. 署名</span><span class="en">6. Signature</span></p>
+      <p class="jw-sigmeta" id="sigInfo"></p>
+      <pre class="jw-json jw-sig" id="sigOut" aria-label="Signature"></pre>
+      <p class="hint" id="sigNote"></p>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid #0f766e;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#115e59}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#0f766e;color:#f0fdfa}.pkup-solid:hover{background:#115e59}.pkup-line{border:1px solid #99f6e4;color:#115e59;background:#f7fffd}.pkup-line:hover{border-color:#0f766e}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#115e59;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">無料36本 ・ 有料25商品 ・ All-Access Monthly 初月 $1 → $9/月</span><span class="en">36 free tools · 25 paid tools · All-Access Monthly $1 first month → $9/mo</span></p>
+  <p class="pkup-title"><span class="ja">トークンの中身を確かめたら、手元の道具で片付ける。</span><span class="en">Once you've read the token, take it further with local tools.</span></p>
+  <p class="pkup-desc"><span class="ja">このツールは<b>無料ブラウザツール36本</b>のうちの1本です。PocketKit には買い切りの<b>有料ツールが25本</b>あります。NotionのエクスポートをMarkdown・CSVへ整える <b>Notion Export Rescue</b>（期間限定 ¥980／$9）や、25本をまとめた <b>全25商品ぜんぶ入りパック v1.11.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25）、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・いつでも解約可）。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）です。</span><span class="en">This tool is one of <b>36 free browser tools</b>. PocketKit also has <b>25 one-time paid tools</b>: <b>Notion Export Rescue</b> turns a Notion export into clean Markdown and CSV (limited-time ¥980 / $9); the <b>All-Access Bundle v1.11.0</b> carries all 25 (BOOTH ¥4,980 / Gumroad $39 → $29.25); and <b>All-Access Monthly</b> gives you everything for <b>$1 in your first month, then $9/month</b> (cancel anytime). Right now six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75).</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly — $1 first month → $9/mo</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue — BOOTH ¥980（お試し価格）</span><span class="en">Notion Export Rescue — BOOTH ¥980 (trial price)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.11.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.11.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a> <a href="../../tools/"><span class="ja">無料ツールを全部見る（36本）</span><span class="en">See all 36 free tools</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。価格・条件は各商品ページの表示に従います。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25. Prices and terms follow each product page.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼ったトークンはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the token you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">JWT は「ヘッダー.ペイロード.署名」の3つをピリオドで区切った文字列で、ヘッダーとペイロードは <b>Base64URL</b>（URL でも使えるように <code>+</code> と <code>/</code> を <code>-</code> と <code>_</code> に変え、末尾の <code>=</code> を省いた Base64）で符号化された JSON です。このツールはその2つをこのタブの中で復元し、JSON を整形して表示します。<code>exp</code>（有効期限）・<code>nbf</code>（有効開始）・<code>iat</code>（発行時刻）は UNIX 秒（1970-01-01 00:00:00 UTC からの秒数）で、カウントダウンはこの端末の時計で計算します。<b>署名は検証しません</b> — 署名が本物かどうかを確かめるには発行者の鍵（公開鍵）が必要で、このツールは鍵を受け取らず、署名・<code>alg</code>・中身は改ざんできるものとして扱ってください。<code>alg</code> が <code>none</code> のトークンは署名がないので特に注意が必要です。トークンはログイン情報そのものなので、オンラインのデコーダーに貼るのは避け、このページを保存してオフラインで使うのが安全です。<b>入力したトークンはこのタブの中だけで処理し、どこにも送信しません。</b></span><span class="en">A JWT is three parts joined by dots — <code>header.payload.signature</code>. The header and payload are each <b>Base64URL</b>-encoded JSON (Base64 with <code>+</code> and <code>/</code> turned into <code>-</code> and <code>_</code> and the trailing <code>=</code> dropped). This tool restores both inside this tab and pretty-prints the JSON. <code>exp</code> (expiration), <code>nbf</code> (not before) and <code>iat</code> (issued at) are Unix seconds (seconds since 1970-01-01 00:00:00 UTC); the countdown uses your device's clock. <b>The signature is not verified</b> — checking it needs the issuer's key (public key), which this tool never asks for. Treat the signature, <code>alg</code> and contents as tamperable. A token with <code>alg</code> none is unsigned and deserves extra care. A token is a login credential, so avoid pasting it into online decoders: save this page and use it offline. <b>The token you paste is processed only in this tab and is never sent anywhere.</b></span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=JWT%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%83%98%E3%83%83%E3%83%80%E3%83%BC%E3%81%A8%E3%83%9A%E3%82%A4%E3%83%AD%E3%83%BC%E3%83%89%E3%82%92%E3%81%9D%E3%81%AE%E5%A0%B4%E3%81%A7%E3%83%87%E3%82%B3%E3%83%BC%E3%83%89%E3%80%82%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%A0%E3%81%AE%E6%84%8F%E5%91%B3%E3%80%81%E6%9C%89%E5%8A%B9%E6%9C%9F%E9%99%90%E3%81%AE%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%83%80%E3%82%A6%E3%83%B3%E3%80%81nbf%E3%83%BBiat%E3%80%81alg%E3%81%AE%E6%B3%A8%E6%84%8F%E3%80%81%E7%BD%B2%E5%90%8D%E3%81%AE%E9%95%B7%E3%81%95%E3%80%82%E7%BD%B2%E5%90%8D%E6%A4%9C%E8%A8%BC%E3%81%AF%E3%81%9B%E3%81%9A%E3%80%81%E5%85%A5%E5%8A%9B%E3%81%AF%E3%81%A9%E3%81%93%E3%81%AB%E3%82%82%E9%80%81%E4%BF%A1%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E7%99%BB%E9%8C%B2%E4%B8%8D%E8%A6%81%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjwt-decoder%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Paste%20a%20JWT%20to%20decode%20its%20header%20and%20payload%20locally%3A%20claim%20meanings%2C%20a%20live%20expiry%20countdown%2C%20nbf%20and%20iat%2C%20alg%20warnings%20and%20the%20signature%20length.%20No%20signature%20verification%2C%20zero%20uploads.%20Free%2C%20no%20sign-up.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjwt-decoder%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you pasted.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">貼ったトークンも選んだファイルも、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads what you paste or pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。変換も判定もすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. Conversion and checks are all local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">無料36本・有料25商品</span><span class="en">36 free tools · 25 paid tools</span></p>
+    <h2><span class="ja">トークンも中身も、手元のまま。</span><span class="en">Tokens and claims, both kept on your machine.</span></h2>
+    <p>
+      <span class="ja">PocketKit には<b>無料ブラウザツールが36本</b>、買い切りの<b>有料ツールが25本</b>あります。25商品をまとめて受け取る <b>全25商品ぜんぶ入りパック v1.11.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25・POCKET25で25%OFF）か、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・Gumroad限定・いつでも解約可）が手軽です。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）。どれもデータはあなたのPCの中で動きます。</span>
+      <span class="en">PocketKit has <b>36 free browser tools</b> and <b>25 one-time paid tools</b>. Get all 25 together with the <b>All-Access Bundle v1.11.0</b> (BOOTH ¥4,980 / Gumroad $39 → $29.25 with POCKET25), or start with the <b>All-Access Monthly</b> membership (<b>$1 first month → $9/month</b>, Gumroad only, cancel anytime). Six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly · $1 first month → $9/mo</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（BOOTH ¥980・お試し価格）</span><span class="en">Notion Export Rescue · BOOTH ¥980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（Gumroad $9 → $6.75）</span><span class="en">Notion Export Rescue Gumroad · $9 → $6.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.11.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.11.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=jwt-decoder&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+      <a class="btn btn-ghost" href="../../tools/"><span class="ja">無料ツールを全部見る（36本）</span><span class="en">See all 36 free tools</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツール36本のうちの1本です。</span><span class="en">This tool is one of 36 free browser tools by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../password-maker/">
+        <b><span class="ja">パスワードメーカー</span><span class="en">Password maker</span></b>
+        <span><span class="ja">パスワード・パスフレーズ・UUID・Base64URL をその場で生成</span><span class="en">generate passwords, passphrases, UUIDs and Base64URL locally</span></span>
+      </a>
+      <a class="rellink" href="../pii-scanner/">
+        <b><span class="ja">個人情報スキャナー</span><span class="en">PII scanner</span></b>
+        <span><span class="ja">メール・電話番号・番号類の混入をテキストから見つける</span><span class="en">find emails, phone numbers and ID-like numbers in text</span></span>
+      </a>
+      <a class="rellink" href="../json-to-csv-converter/">
+        <b><span class="ja">JSON ⇔ CSV変換（自動フラット化）</span><span class="en">JSON ⇔ CSV converter</span></b>
+        <span><span class="ja">ネストしたJSONを平坦化してCSV・TSV・JSONLへ、逆変換も</span><span class="en">auto-flatten nested JSON into CSV, TSV or JSONL and back</span></span>
+      </a>
+      <a class="rellink" href="../regex-tester/">
+        <b><span class="ja">正規表現テスター</span><span class="en">Regex tester</span></b>
+        <span><span class="ja">一致をその場でハイライト、キャプチャ・置換プレビュー付き</span><span class="en">live match highlighting with capture groups and a replace preview</span></span>
+      </a>
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白・全角英数字の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces, full-width letters and counts</span></span>
+      </a>
+      <a class="rellink" href="../link-cleaner/">
+        <b><span class="ja">リンククリーナー</span><span class="en">Link cleaner</span></b>
+        <span><span class="ja">URLからトラッキング用のパラメータを外し、リンクを整理</span><span class="en">strip tracking parameters from URLs and tidy links</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=JWT%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E3%83%98%E3%83%83%E3%83%80%E3%83%BC%E3%81%A8%E3%83%9A%E3%82%A4%E3%83%AD%E3%83%BC%E3%83%89%E3%82%92%E3%81%9D%E3%81%AE%E5%A0%B4%E3%81%A7%E3%83%87%E3%82%B3%E3%83%BC%E3%83%89%E3%80%82%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%A0%E3%81%AE%E6%84%8F%E5%91%B3%E3%80%81%E6%9C%89%E5%8A%B9%E6%9C%9F%E9%99%90%E3%81%AE%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%83%80%E3%82%A6%E3%83%B3%E3%80%81nbf%E3%83%BBiat%E3%80%81alg%E3%81%AE%E6%B3%A8%E6%84%8F%E3%80%81%E7%BD%B2%E5%90%8D%E3%81%AE%E9%95%B7%E3%81%95%E3%80%82%E7%BD%B2%E5%90%8D%E6%A4%9C%E8%A8%BC%E3%81%AF%E3%81%9B%E3%81%9A%E3%80%81%E5%85%A5%E5%8A%9B%E3%81%AF%E3%81%A9%E3%81%93%E3%81%AB%E3%82%82%E9%80%81%E4%BF%A1%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E7%99%BB%E9%8C%B2%E4%B8%8D%E8%A6%81%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Fjwt-decoder%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+var JW_SAMPLES = {
+  valid: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgucG9ja2V0a2l0LmV4YW1wbGUiLCJzdWIiOiJ1c2VyXzg4NDEiLCJhdWQiOlsicG9ja2V0a2l0LXdlYiIsInBvY2tldGtpdC1hcGkiXSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk2MDgzMjAwLCJleHAiOjE3OTk5NzEyMDAsImp0aSI6IjBiOGY1YThlLTNjNWEtNGY3ZS05ZDVhLTJmMWU3YzliMWE0NCJ9.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8',
+  expired: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgucG9ja2V0a2l0LmV4YW1wbGUiLCJzdWIiOiJ1c2VyXzEwMDIiLCJpYXQiOjE3NjQ1NDcyMDAsImV4cCI6MTc2NzIyNTYwMH0.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8',
+  notyet: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzIwNDgiLCJuYmYiOjE3OTg3NjE2MDAsImV4cCI6MTgwMTQ0MDAwMH0.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8',
+  none: 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhbm9ueW1vdXMiLCJpYXQiOjE3OTc3MjQ4MDB9.',
+  rs: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjIwMjYtMTIta2V5LTAxIn0.eyJzdWIiOiJ1XzQyIiwibmFtZSI6IuWxseeUsCDlpKrpg44iLCJlbWFpbCI6InRhcm9AZXhhbXBsZS5jb20iLCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwiZ3JvdXBzIjpbImRlc2lnbiIsImVuZyJdLCJpYXQiOjE3OTc3MjQ4MDAsImV4cCI6MTgwMzg1OTIwMH0.CzBVep_E6Q4zWH2ix-wRNluApcrvFDleg6jN8hc8YYar0PUaP2SJrtP4HUJnjLHW-yBFao-02f4jSG2St9wBJktwlbrfBClOc5i94gcsUXabwOUKL1R5nsPoDTJXfKHG6xA1Wn-kye4TOF2Cp8zxFjtgharP9Bk-Y4it0vccQWaLsNX6H0RpjrPY_SJHbJG22wAlSm-Uud4DKE1yl7zhBitQdZq_5AkuU3idwucMMVZ7oMXqDzRZfqPI7RI3XIGmy_AVOl-Eqc7zGD1ih6zR9htAZYqv1PkeQ2iNstf8IUZrkLXa_yRJbpO43QInTHGWu-AFKk90mb7jCC1Sd5zB5g'
+};
+var JW_STD_KEYS = ['iss', 'sub', 'aud', 'exp', 'nbf', 'iat', 'jti'];
+var JW_B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function jwEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function jwNorm(raw) {
+  var s = String(raw == null ? '' : raw).replace(/^\s+|\s+$/g, '');
+  if (s.length >= 2 && ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') ||
+      (s.charAt(0) === "'" && s.charAt(s.length - 1) === "'"))) {
+    s = s.substring(1, s.length - 1);
+  }
+  s = s.replace(/^\s*bearer\s+/i, '');
+  s = s.replace(/\s+/g, '');
+  return s;
+}
+
+function jwDecodeB64Url(str) {
+  var s = String(str == null ? '' : str);
+  var pad = 0;
+  while (s.length > 0 && s.charAt(s.length - 1) === '=') { s = s.substring(0, s.length - 1); pad++; }
+  if (pad > 2) { return { ok: false, error: 'bad-pad', bytes: [] }; }
+  if (s.length === 0) { return { ok: true, error: '', bytes: [] }; }
+  var i, idx;
+  for (i = 0; i < s.length; i++) {
+    idx = JW_B64_CHARS.indexOf(s.charAt(i));
+    if (idx < 0) { return { ok: false, error: 'bad-char', bytes: [] }; }
+  }
+  if (s.length % 4 === 1) { return { ok: false, error: 'bad-len', bytes: [] }; }
+  var out = [];
+  var val = 0, bits = 0;
+  for (i = 0; i < s.length; i++) {
+    val = (val << 6) | JW_B64_CHARS.indexOf(s.charAt(i));
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((val >> bits) & 255);
+      if (bits > 0) { val &= (1 << bits) - 1; } else { val = 0; }
+    }
+  }
+  return { ok: true, error: '', bytes: out };
+}
+
+function jwUtf8Decode(bytes) {
+  var out = '';
+  var i = 0, n = bytes.length, b, cp, need, k, ok, min;
+  while (i < n) {
+    b = bytes[i];
+    if (b < 0x80) { out += String.fromCharCode(b); i++; continue; }
+    if (b >= 0xC2 && b <= 0xDF) { need = 1; cp = b & 0x1F; min = 0x80; }
+    else if (b >= 0xE0 && b <= 0xEF) { need = 2; cp = b & 0x0F; min = 0x800; }
+    else if (b >= 0xF0 && b <= 0xF4) { need = 3; cp = b & 0x07; min = 0x10000; }
+    else { out += '\uFFFD'; i++; continue; }
+    if (i + need >= n) { out += '\uFFFD'; i++; continue; }
+    ok = true;
+    for (k = 1; k <= need; k++) {
+      if ((bytes[i + k] & 0xC0) !== 0x80) { ok = false; break; }
+      cp = (cp << 6) | (bytes[i + k] & 0x3F);
+    }
+    if (!ok || cp < min || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+      out += '\uFFFD'; i++; continue;
+    }
+    if (cp <= 0xFFFF) {
+      out += String.fromCharCode(cp);
+    } else {
+      cp -= 0x10000;
+      out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+    }
+    i += need + 1;
+  }
+  return out;
+}
+
+function jwDecodeText(part) {
+  var d = jwDecodeB64Url(part);
+  if (!d.ok) { return { ok: false, error: d.error, text: '', bytes: 0 }; }
+  return { ok: true, error: '', text: jwUtf8Decode(d.bytes), bytes: d.bytes.length };
+}
+
+function jwValueType(v) {
+  if (v === null) { return 'null'; }
+  if (Object.prototype.toString.call(v) === '[object Array]') { return 'array'; }
+  return typeof v;
+}
+
+function jwValueText(v) {
+  var t = jwValueType(v);
+  if (t === 'string') { return v; }
+  if (t === 'number' || t === 'boolean') { return String(v); }
+  if (t === 'null') { return 'null'; }
+  try { return JSON.stringify(v); } catch (e) { return String(v); }
+}
+
+function jwPretty(v) {
+  try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); }
+}
+
+function jwNum(v) {
+  return (typeof v === 'number' && isFinite(v)) ? v : null;
+}
+
+function jwParse(raw) {
+  var token = jwNorm(raw);
+  var res = {
+    state: 'empty', ok: false, token: token, parts: 0,
+    header: null, headerText: '', headerRaw: '',
+    payload: null, payloadText: '', payloadRaw: '', payloadIsJson: false,
+    signature: { present: false, raw: '', bytes: 0, ok: true },
+    alg: '', typ: '', kid: '',
+    errors: [], warnings: []
+  };
+  if (!token) { return res; }
+  res.state = 'error';
+  var parts = token.split('.');
+  res.parts = parts.length;
+  if (parts.length === 5) {
+    res.errors.push({ code: 'jwe' });
+  } else if (parts.length !== 3) {
+    res.errors.push({ code: 'segments', n: parts.length - 1, count: parts.length });
+  }
+  if (parts.length >= 1) {
+    if (!parts[0]) {
+      res.errors.push({ code: 'header-empty', part: 'header' });
+    } else {
+      res.headerRaw = parts[0];
+      var hd = jwDecodeText(parts[0]);
+      if (!hd.ok) {
+        res.errors.push({ code: 'header-b64', part: 'header' });
+      } else {
+        res.headerText = hd.text;
+        try {
+          var hj = JSON.parse(hd.text);
+          if (hj === null || typeof hj !== 'object' || jwValueType(hj) !== 'object') {
+            res.errors.push({ code: 'header-not-object', part: 'header' });
+          } else {
+            res.header = hj;
+            res.alg = typeof hj.alg === 'string' ? hj.alg : '';
+            res.typ = typeof hj.typ === 'string' ? hj.typ : '';
+            res.kid = typeof hj.kid === 'string' ? hj.kid : '';
+          }
+        } catch (e1) {
+          res.errors.push({ code: 'header-json', part: 'header' });
+        }
+      }
+    }
+  }
+  if (parts.length >= 2) {
+    if (!parts[1]) {
+      res.errors.push({ code: 'payload-empty', part: 'payload' });
+    } else {
+      res.payloadRaw = parts[1];
+      var pd = jwDecodeText(parts[1]);
+      if (!pd.ok) {
+        res.errors.push({ code: 'payload-b64', part: 'payload' });
+      } else {
+        res.payloadText = pd.text;
+        try {
+          var pj = JSON.parse(pd.text);
+          if (pj === null || typeof pj !== 'object' || jwValueType(pj) !== 'object') {
+            res.warnings.push({ code: 'payload-not-json', part: 'payload' });
+          } else {
+            res.payload = pj;
+            res.payloadIsJson = true;
+          }
+        } catch (e2) {
+          res.warnings.push({ code: 'payload-not-json', part: 'payload' });
+        }
+      }
+    }
+  }
+  if (parts.length >= 3) {
+    var sig = parts[2] || '';
+    res.signature.raw = sig;
+    res.signature.present = sig.length > 0;
+    if (sig.length > 0) {
+      var sd = jwDecodeB64Url(sig);
+      if (!sd.ok) {
+        res.signature.ok = false;
+        res.errors.push({ code: 'signature-b64', part: 'signature' });
+      } else {
+        res.signature.bytes = sd.bytes.length;
+      }
+    }
+  }
+  if (res.header) {
+    if (!res.alg) {
+      res.warnings.push({ code: 'alg-missing' });
+    } else if (res.alg.toLowerCase() === 'none') {
+      res.warnings.push({ code: 'alg-none' });
+    } else if (!res.signature.present) {
+      res.warnings.push({ code: 'signature-missing', alg: res.alg });
+    }
+  }
+  res.ok = res.errors.length === 0;
+  if (res.ok) { res.state = 'ok'; }
+  return res;
+}
+
+function jwTimeInfo(payload, nowMs) {
+  var now = (typeof nowMs === 'number' && isFinite(nowMs)) ? nowMs : (new Date()).getTime();
+  var info = {
+    exp: null, expState: 'none', expInMs: null,
+    nbf: null, nbfState: 'none', nbfInMs: null,
+    iat: null, iatState: 'none', iatAgeMs: null,
+    status: 'none', soon: false, large: false
+  };
+  if (!payload || typeof payload !== 'object') { return info; }
+  var v, sec;
+  if (payload.exp !== undefined) {
+    v = jwNum(payload.exp);
+    if (v === null) { info.expState = 'invalid'; } else {
+      info.exp = v; if (v > 100000000000) { info.large = true; }
+      info.expInMs = v * 1000 - now;
+      info.expState = (info.expInMs <= 0) ? 'expired' : 'ok';
+      info.soon = info.expInMs > 0 && info.expInMs <= 86400000;
+    }
+  }
+  if (payload.nbf !== undefined) {
+    v = jwNum(payload.nbf);
+    if (v === null) { info.nbfState = 'invalid'; } else {
+      info.nbf = v; if (v > 100000000000) { info.large = true; }
+      info.nbfInMs = v * 1000 - now;
+      info.nbfState = (info.nbfInMs > 0) ? 'future' : 'ok';
+    }
+  }
+  if (payload.iat !== undefined) {
+    v = jwNum(payload.iat);
+    if (v === null) { info.iatState = 'invalid'; } else {
+      info.iat = v; if (v > 100000000000) { info.large = true; }
+      info.iatAgeMs = now - v * 1000;
+      info.iatState = (info.iatAgeMs < 0) ? 'future' : 'ok';
+    }
+  }
+  if (info.expState === 'expired') { info.status = 'expired'; }
+  else if (info.nbfState === 'future') { info.status = 'not-yet-valid'; }
+  else if (info.expState === 'ok') { info.status = 'valid'; }
+  else { info.status = 'no-exp'; }
+  return info;
+}
+
+function jwClaimMeaning(key) {
+  if (key === 'iss') { return { ja: '発行者 — このトークンを発行したサービス', en: 'Issuer — the service that issued the token' }; }
+  if (key === 'sub') { return { ja: '主体 — このトークンが表すユーザーやクライアント', en: 'Subject — the user or client the token is about' }; }
+  if (key === 'aud') { return { ja: '対象 — このトークンを受け取るべき相手', en: 'Audience — who the token is intended for' }; }
+  if (key === 'exp') { return { ja: '有効期限 — この時刻を過ぎると無効（UNIX秒）', en: 'Expiration time — invalid after this moment (Unix seconds)' }; }
+  if (key === 'nbf') { return { ja: '有効開始 — この時刻より前は無効（UNIX秒）', en: 'Not before — invalid before this moment (Unix seconds)' }; }
+  if (key === 'iat') { return { ja: '発行時刻 — いつ作られたか（UNIX秒）', en: 'Issued at — when the token was created (Unix seconds)' }; }
+  if (key === 'jti') { return { ja: 'トークンID — 重複を防ぐ一意な識別子', en: 'JWT ID — a unique identifier to prevent replay' }; }
+  return { ja: '', en: '' };
+}
+
+function jwClaims(payload) {
+  var out = [];
+  if (!payload || typeof payload !== 'object' || jwValueType(payload) !== 'object') { return out; }
+  var keys = Object.keys(payload);
+  var ordered = [], i, k;
+  for (i = 0; i < JW_STD_KEYS.length; i++) {
+    if (Object.prototype.hasOwnProperty.call(payload, JW_STD_KEYS[i])) { ordered.push(JW_STD_KEYS[i]); }
+  }
+  for (i = 0; i < keys.length; i++) {
+    if (ordered.indexOf(keys[i]) < 0) { ordered.push(keys[i]); }
+  }
+  for (i = 0; i < ordered.length; i++) {
+    k = ordered[i];
+    var v = payload[k];
+    var m = jwClaimMeaning(k);
+    out.push({
+      key: k, value: v, type: jwValueType(v), text: jwValueText(v),
+      std: JW_STD_KEYS.indexOf(k) >= 0,
+      meaningJa: m.ja, meaningEn: m.en,
+      timeSec: (k === 'exp' || k === 'nbf' || k === 'iat') ? jwNum(v) : null
+    });
+  }
+  return out;
+}
+
+function jwDurationParts(ms) {
+  var abs = Math.abs(Math.floor(ms / 1000));
+  return {
+    d: Math.floor(abs / 86400),
+    h: Math.floor((abs % 86400) / 3600),
+    m: Math.floor((abs % 3600) / 60),
+    s: abs % 60
+  };
+}
+
+function jwFmtDuration(ms, en) {
+  var p = jwDurationParts(ms);
+  if (en) {
+    if (p.d > 0) { return p.d + 'd ' + p.h + 'h ' + p.m + 'm'; }
+    if (p.h > 0) { return p.h + 'h ' + p.m + 'm ' + p.s + 's'; }
+    if (p.m > 0) { return p.m + 'm ' + p.s + 's'; }
+    return p.s + 's';
+  }
+  if (p.d > 0) { return p.d + '日 ' + p.h + '時間 ' + p.m + '分'; }
+  if (p.h > 0) { return p.h + '時間 ' + p.m + '分 ' + p.s + '秒'; }
+  if (p.m > 0) { return p.m + '分 ' + p.s + '秒'; }
+  return p.s + '秒';
+}
+
+function jwPad(n, len) {
+  var s = String(n);
+  while (s.length < len) { s = '0' + s; }
+  return s;
+}
+
+function jwFmtUtc(sec) {
+  var d = new Date(sec * 1000);
+  if (isNaN(d.getTime())) { return ''; }
+  return jwPad(d.getUTCFullYear(), 4) + '-' + jwPad(d.getUTCMonth() + 1, 2) + '-' + jwPad(d.getUTCDate(), 2) +
+    ' ' + jwPad(d.getUTCHours(), 2) + ':' + jwPad(d.getUTCMinutes(), 2) + ':' + jwPad(d.getUTCSeconds(), 2) + ' UTC';
+}
+
+function jwFmtLocal(sec) {
+  var d = new Date(sec * 1000);
+  if (isNaN(d.getTime())) { return ''; }
+  return jwPad(d.getFullYear(), 4) + '-' + jwPad(d.getMonth() + 1, 2) + '-' + jwPad(d.getDate(), 2) +
+    ' ' + jwPad(d.getHours(), 2) + ':' + jwPad(d.getMinutes(), 2) + ':' + jwPad(d.getSeconds(), 2);
+}
+
+function jwFmtRelative(ms, en) {
+  var dur = jwFmtDuration(ms, en);
+  if (en) { return ms >= 0 ? ('in ' + dur) : (dur + ' ago'); }
+  return ms >= 0 ? ('あと ' + dur) : (dur + ' 前');
+}
+
+function jwRun(raw, nowMs) {
+  var parsed = jwParse(raw);
+  var now = (typeof nowMs === 'number' && isFinite(nowMs)) ? nowMs : (new Date()).getTime();
+  var time = jwTimeInfo(parsed.payload, now);
+  var claims = jwClaims(parsed.payload);
+  var warnings = parsed.warnings.slice();
+  var extra = [];
+  if (parsed.payload && parsed.payloadIsJson) {
+    if (time.large) { extra.push({ code: 'timestamp-ms' }); }
+    if (time.expState === 'invalid') { extra.push({ code: 'exp-invalid', claim: 'exp' }); }
+    if (time.nbfState === 'invalid') { extra.push({ code: 'nbf-invalid', claim: 'nbf' }); }
+    if (time.iatState === 'invalid') { extra.push({ code: 'iat-invalid', claim: 'iat' }); }
+    if (time.expState === 'none') { extra.push({ code: 'exp-missing' }); }
+    if (time.status === 'expired') { extra.push({ code: 'expired' }); }
+    else if (time.status === 'not-yet-valid') { extra.push({ code: 'not-yet-valid' }); }
+    else if (time.status === 'valid' && time.soon) { extra.push({ code: 'exp-soon' }); }
+  }
+  return {
+    state: parsed.state, ok: parsed.ok, token: parsed.token, parts: parsed.parts,
+    header: parsed.header, headerText: parsed.headerText, headerRaw: parsed.headerRaw,
+    payload: parsed.payload, payloadText: parsed.payloadText, payloadRaw: parsed.payloadRaw,
+    payloadIsJson: parsed.payloadIsJson,
+    signature: parsed.signature, alg: parsed.alg, typ: parsed.typ, kid: parsed.kid,
+    errors: parsed.errors, warnings: warnings.concat(extra),
+    time: time, claims: claims, now: now,
+    signatureVerified: false
+  };
+}
+
+function jwMsg(code, en, arg) {
+  var a = arg || {};
+  if (code === 'empty') { return en ? 'Paste a token to see the result here.' : 'トークンを貼ると、ここに結果が出ます。'; }
+  if (code === 'segments') { return en
+    ? ('A JWT is three parts joined by dots: header.payload.signature. This token has ' + (a.count || 0) + ' part(s).')
+    : ('JWT は「ヘッダー.ペイロード.署名」の3つをピリオドで区切った形です。このトークンは ' + (a.count || 0) + ' 個の部分に分かれています。'); }
+  if (code === 'jwe') { return en
+    ? 'This token has five parts, so it may be a JWE (encrypted token). Its payload is encrypted and cannot be read without a key.'
+    : '部分が5つあります。これは JWE（暗号化されたトークン）の可能性があります。暗号化された中身は鍵なしでは読めません。'; }
+  if (code === 'header-empty') { return en ? 'The header (first part) is empty.' : 'ヘッダー（1つ目の部分）が空です。'; }
+  if (code === 'header-b64') { return en ? 'The header could not be read as Base64URL.' : 'ヘッダーを Base64URL として読めませんでした。'; }
+  if (code === 'header-json') { return en ? 'The header is not valid JSON.' : 'ヘッダーが JSON として読めませんでした。'; }
+  if (code === 'header-not-object') { return en ? 'The header is not a JSON object.' : 'ヘッダーが JSON オブジェクトではありません。'; }
+  if (code === 'payload-empty') { return en ? 'The payload (second part) is empty.' : 'ペイロード（2つ目の部分）が空です。'; }
+  if (code === 'payload-b64') { return en ? 'The payload could not be read as Base64URL.' : 'ペイロードを Base64URL として読めませんでした。'; }
+  if (code === 'payload-not-json') { return en ? 'The payload is not JSON. It is shown as plain text.' : 'ペイロードが JSON ではありません。文字列として表示しています。'; }
+  if (code === 'signature-b64') { return en ? 'The signature (third part) could not be read as Base64URL.' : '署名（3つ目の部分）を Base64URL として読めませんでした。'; }
+  if (code === 'signature-missing') { return en
+    ? ('The signature is empty even though alg is ' + (a.alg || '') + '. The token is unsigned or incomplete.')
+    : ('署名が空です。alg が ' + (a.alg || '') + ' なのに署名がないため、不完全か改ざんされたトークンです。'); }
+  if (code === 'alg-none') { return en
+    ? 'alg is none: this token is unsigned. Unless the receiver rejects unsigned tokens, that is dangerous.'
+    : 'alg が none です。署名のないトークンで、受け付ける側が無効にしていない限り危険です。'; }
+  if (code === 'alg-missing') { return en ? 'The header has no alg (signing algorithm).' : 'ヘッダーに alg（署名アルゴリズム）がありません。'; }
+  if (code === 'timestamp-ms') { return en
+    ? 'A time claim is larger than 100 billion, so it may be in milliseconds (JWT specifies seconds).'
+    : '時刻クレームが 1000 億を超えています。ミリ秒で入っている可能性があります（JWT の仕様は秒）。'; }
+  if (code === 'exp-missing') { return en ? 'There is no exp claim, so this token has no stated expiry.' : 'exp（有効期限）がありません。有効期限のないトークンです。'; }
+  if (code === 'exp-invalid') { return en ? 'exp is not a number.' : 'exp が数値ではありません。'; }
+  if (code === 'nbf-invalid') { return en ? 'nbf is not a number.' : 'nbf が数値ではありません。'; }
+  if (code === 'iat-invalid') { return en ? 'iat is not a number.' : 'iat が数値ではありません。'; }
+  if (code === 'expired') { return en ? 'This token has expired.' : '有効期限が切れています。'; }
+  if (code === 'not-yet-valid') { return en ? 'This token is not valid yet (nbf is in the future).' : '有効開始時刻（nbf）より前です。'; }
+  if (code === 'exp-soon') { return en ? 'This token expires within 24 hours.' : 'まもなく有効期限が切れます（残り24時間以内）。'; }
+  if (code === 'valid') { return en ? 'This token is within its validity period.' : '有効期限内です。'; }
+  if (code === 'no-exp') { return en ? 'No exp claim is present.' : '有効期限（exp）が設定されていません。'; }
+  if (code === 'not-verified') { return en
+    ? 'The signature is not verified. This tool uses no keys; it only decodes the contents.'
+    : '署名は検証していません。このツールは鍵を使わず、中身のデコードだけを行います。'; }
+  if (code === 'bad-pad') { return en ? 'Too much padding.' : 'パディングが多すぎます。'; }
+  if (code === 'bad-char') { return en ? 'It contains a character that is not in Base64URL.' : 'Base64URL にない文字が含まれています。'; }
+  if (code === 'bad-len') { return en ? 'The length is invalid for Base64URL.' : 'Base64URL として長さが不正です。'; }
+  return code;
+}
+
+function jwSample(id) {
+  return JW_SAMPLES[id] || JW_SAMPLES.valid;
+}
+/*==CORE-END==*/
+/*==CORE-END==*/
+(function () {
+  var tokenEl = document.getElementById('token');
+  var fileEl = document.getElementById('tokenFile');
+  var sampleEl = document.getElementById('sample');
+  var clearEl = document.getElementById('clear');
+  var samplesEl = document.getElementById('samples');
+  var srcinfoEl = document.getElementById('srcinfo');
+  var statusEl = document.getElementById('status');
+  var statsEl = document.getElementById('stats');
+  var warningsEl = document.getElementById('warnings');
+  var detailsEl = document.getElementById('details');
+  var headerOutEl = document.getElementById('headerOut');
+  var payloadOutEl = document.getElementById('payloadOut');
+  var payloadRawEl = document.getElementById('payloadRaw');
+  var claimsEl = document.getElementById('claims');
+  var claimsNoteEl = document.getElementById('claimsNote');
+  var sigInfoEl = document.getElementById('sigInfo');
+  var sigOutEl = document.getElementById('sigOut');
+  var sigNoteEl = document.getElementById('sigNote');
+  var copyHeaderEl = document.getElementById('copyHeader');
+  var copyPayloadEl = document.getElementById('copyPayload');
+  var copyStatusEl = document.getElementById('copyStatus');
+
+  var SKIP_WARNINGS = ['expired', 'not-yet-valid', 'exp-missing'];
+  var state = { res: null, sample: 'valid', fileName: '', timer: 0, tick: 0, baseNow: 0, baseAt: 0 };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function nowMs() {
+    if (!state.baseAt) { return (new Date()).getTime(); }
+    return state.baseNow + ((new Date()).getTime() - state.baseAt);
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function fd(cls, badge, text) {
+    return '<li class="fd ' + cls + '"><span class="fbadge">' + badge + '</span><span class="fdtext">' + text + '</span></li>';
+  }
+
+  /* ------------------------------------------------------------- renderers */
+
+  function statusText(res, en) {
+    var t = res.time;
+    if (res.state === 'empty') { return ''; }
+    if (res.state === 'error') { return ''; }
+    if (t.status === 'expired') { return en ? 'Expired' : '期限切れ'; }
+    if (t.status === 'not-yet-valid') { return en ? 'Not yet valid' : '有効開始前'; }
+    if (t.status === 'valid') { return en ? 'Valid' : '有効'; }
+    return en ? 'No expiry' : '期限なし';
+  }
+
+  function renderStatus(res) {
+    var en = lang() === 'en';
+    if (res.state === 'empty') {
+      statusEl.textContent = jwMsg('empty', en);
+      return;
+    }
+    if (res.state === 'error') {
+      var e = res.errors[0];
+      statusEl.textContent = (en ? 'Could not read the token: ' : 'トークンを読めませんでした: ') + jwMsg(e.code, en, e);
+      return;
+    }
+    var bits = [];
+    bits.push(res.alg ? ('alg ' + res.alg) : (en ? 'no alg' : 'alg なし'));
+    bits.push(en ? (res.claims.length + ' claim(s)') : ('クレーム ' + res.claims.length + ' 件'));
+    bits.push(statusText(res, en));
+    statusEl.textContent = (en ? 'Decoded: ' : '読み込みました: ') + bits.join(' · ');
+  }
+
+  function expiryTile(res, en) {
+    var t = res.time;
+    if (t.expState === 'ok') {
+      var rem = t.exp * 1000 - nowMs();
+      if (rem > 0) { return jwFmtDuration(rem, en); }
+      return en ? 'Expired' : '期限切れ';
+    }
+    if (t.expState === 'expired') { return en ? 'Expired' : '期限切れ'; }
+    if (t.expState === 'invalid') { return '—'; }
+    return '—';
+  }
+
+  function renderStats(res) {
+    var en = lang() === 'en';
+    if (res.state === 'empty') {
+      statsEl.innerHTML = tile('—', en ? 'State' : '状態') + tile('—', en ? 'Until expiry' : '有効期限まで') +
+        tile('—', en ? 'Algorithm' : 'アルゴリズム') + tile('—', en ? 'Signature' : '署名') +
+        tile('—', en ? 'Claims' : 'クレーム') + tile('—', en ? 'Verified' : '署名検証');
+      return;
+    }
+    if (res.state === 'error') {
+      statsEl.innerHTML = tile(esc(en ? 'Error' : 'エラー'), en ? 'State' : '状態') +
+        tile('—', en ? 'Until expiry' : '有効期限まで') + tile('—', en ? 'Algorithm' : 'アルゴリズム') +
+        tile('—', en ? 'Signature' : '署名') + tile('—', en ? 'Claims' : 'クレーム') +
+        tile('—', en ? 'Verified' : '署名検証');
+      return;
+    }
+    var sig = res.signature.present
+      ? (res.signature.bytes + (en ? ' bytes' : ' バイト'))
+      : (en ? 'None' : '署名なし');
+    statsEl.innerHTML = tile(esc(statusText(res, en)), en ? 'State' : '状態') +
+      tile(esc(expiryTile(res, en)), en ? 'Until expiry' : '有効期限まで') +
+      tile(esc(res.alg || '—'), en ? 'Algorithm' : 'アルゴリズム') +
+      tile(esc(sig), en ? 'Signature' : '署名') +
+      tile(String(res.claims.length) + (en ? '' : ' 件'), en ? 'Claims' : 'クレーム') +
+      tile(en ? 'Not verified' : '未検証', en ? 'Verified' : '署名検証');
+  }
+
+  function renderWarnings(res) {
+    var en = lang() === 'en';
+    var html = '';
+    if (res.state === 'empty') {
+      html = fd('fd-info', 'WAIT', esc(jwMsg('empty', en)));
+      warningsEl.innerHTML = html;
+      return;
+    }
+    if (res.state === 'error') {
+      for (var i = 0; i < res.errors.length; i++) {
+        html += fd('fd-error', 'ERROR', esc(jwMsg(res.errors[i].code, en, res.errors[i])));
+      }
+    } else {
+      html += fd('fd-ok', 'OK', esc(en
+        ? 'JWT structure looks right: header, payload and signature are present.'
+        : 'JWT の構造を確認しました（ヘッダー・ペイロード・署名の3部分）。'));
+    }
+    var w = res.warnings || [];
+    for (var k = 0; k < w.length; k++) {
+      if (SKIP_WARNINGS.indexOf(w[k].code) >= 0) { continue; }
+      var cls = (w[k].code === 'alg-none' || w[k].code === 'signature-missing') ? 'fd-warn' : 'fd-warn';
+      html += fd(cls, 'WARN', esc(jwMsg(w[k].code, en, w[k])));
+    }
+    if (res.state === 'ok' && res.payloadIsJson) {
+      var t = res.time;
+      if (t.status === 'expired') {
+        html += fd('fd-error', 'EXPIRED', esc(en
+          ? ('Expired ' + jwFmtDuration(t.expInMs, true) + ' ago.')
+          : ('有効期限が切れています（' + jwFmtDuration(t.expInMs, false) + '前）。')));
+      } else if (t.status === 'not-yet-valid') {
+        html += fd('fd-warn', 'NBF', esc(en
+          ? ('Not valid yet: becomes valid ' + jwFmtDuration(t.nbfInMs, true) + ' from now.')
+          : ('有効開始前です（あと ' + jwFmtDuration(t.nbfInMs, false) + '）。')));
+      } else if (t.status === 'valid') {
+        var rem = t.exp * 1000 - nowMs();
+        if (rem > 0) {
+          html += fd('fd-ok', 'VALID', esc(en
+            ? ('Within its validity period: ' + jwFmtDuration(rem, true) + ' left.')
+            : ('有効期限内です（残り ' + jwFmtDuration(rem, false) + '）。')));
+        }
+      } else if (t.status === 'no-exp') {
+        html += fd('fd-info', 'NO EXP', esc(jwMsg('exp-missing', en)));
+      }
+    }
+    if (res.state === 'ok' || res.state === 'error') {
+      html += fd('fd-info', 'INFO', esc(jwMsg('not-verified', en)));
+    }
+    warningsEl.innerHTML = html;
+  }
+
+  function renderDetails(res) {
+    var en = lang() === 'en';
+    function row(ja, enText, val) {
+      return '<div><dt>' + jp(ja, enText) + '</dt><dd>' + val + '</dd></div>';
+    }
+    if (res.state === 'empty') {
+      detailsEl.innerHTML = '';
+      return;
+    }
+    var hd = jwDecodeText(res.headerRaw || '');
+    var pd = jwDecodeText(res.payloadRaw || '');
+    var html = '';
+    html += row('トークンの長さ', 'Token length', esc(res.token.length + (en ? ' chars' : ' 文字')));
+    html += row('部分の数', 'Parts', esc(String(res.parts)));
+    html += row('ヘッダー', 'Header', esc((res.headerRaw || '').length + (en ? ' chars → ' : ' 文字 → ') + hd.bytes + (en ? ' bytes' : ' バイト')));
+    html += row('ペイロード', 'Payload', esc((res.payloadRaw || '').length + (en ? ' chars → ' : ' 文字 → ') + pd.bytes + (en ? ' bytes' : ' バイト')));
+    html += row('署名', 'Signature', res.signature.present
+      ? esc(res.signature.raw.length + (en ? ' chars → ' : ' 文字 → ') + res.signature.bytes + (en ? ' bytes' : ' バイト'))
+      : esc(en ? 'None' : 'なし'));
+    html += row('alg', 'alg', esc(res.alg || '—'));
+    html += row('typ', 'typ', esc(res.typ || '—'));
+    html += row('kid', 'kid', esc(res.kid || '—'));
+    html += row('ペイロードは JSON', 'Payload is JSON', esc(res.payloadIsJson ? (en ? 'Yes' : 'はい') : (en ? 'No' : 'いいえ')));
+    html += row('署名検証', 'Signature check', '<span class="ja">未検証（鍵を使いません）</span><span class="en">Not verified (no keys used)</span>');
+    detailsEl.innerHTML = html;
+  }
+
+  function renderHeader(res) {
+    if (res.header) {
+      headerOutEl.textContent = jwPretty(res.header);
+    } else {
+      headerOutEl.textContent = res.headerText || '';
+    }
+    copyHeaderEl.disabled = !res.header || res.state !== 'ok';
+  }
+
+  function renderPayload(res) {
+    if (res.payloadIsJson) {
+      payloadOutEl.textContent = jwPretty(res.payload);
+      payloadRawEl.hidden = true;
+      payloadRawEl.textContent = '';
+    } else if (res.payloadText) {
+      payloadOutEl.textContent = '';
+      payloadRawEl.hidden = false;
+      payloadRawEl.textContent = res.payloadText;
+    } else {
+      payloadOutEl.textContent = '';
+      payloadRawEl.hidden = true;
+      payloadRawEl.textContent = '';
+    }
+    copyPayloadEl.disabled = !res.payloadText || res.state !== 'ok';
+  }
+
+  function renderClaims(res) {
+    var en = lang() === 'en';
+    var now = nowMs();
+    if (res.state === 'empty') {
+      claimsEl.innerHTML = '';
+      claimsNoteEl.textContent = '';
+      return;
+    }
+    if (!res.claims.length) {
+      claimsEl.innerHTML = '';
+      claimsNoteEl.textContent = res.state === 'ok'
+        ? (en ? 'No JSON claims to list.' : '一覧にできる JSON のクレームがありません。')
+        : '';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < res.claims.length; i++) {
+      var c = res.claims[i];
+      var meaning = '';
+      if (c.std) {
+        meaning = en ? c.meaningEn : c.meaningJa;
+      } else {
+        meaning = en ? 'Custom claim — defined by the application.' : '独自クレーム — アプリケーションが独自に定義した値です。';
+      }
+      var times = '';
+      if (c.timeSec !== null) {
+        times = jwFmtUtc(c.timeSec) + ' ・ ' + jwFmtLocal(c.timeSec) + ' ・ ' + jwFmtRelative(c.timeSec * 1000 - now, en);
+      }
+      html += '<div class="jw-claim' + (c.timeSec !== null ? ' is-time' : '') + '">' +
+        '<div class="jw-claim-head"><code class="jw-key">' + esc(c.key) + '</code>' +
+        '<span class="jw-badge' + (c.std ? ' jw-badge-std' : '') + '">' +
+        jp(c.std ? '標準' : '独自', c.std ? 'standard' : 'custom') + '</span>' +
+        '<span class="jw-badge">' + esc(c.type) + '</span></div>' +
+        '<div class="jw-val">' + esc(c.text) + '</div>' +
+        '<div class="jw-meaning">' + esc(meaning) + '</div>' +
+        (times ? '<div class="jw-times">' + esc(times) + '</div>' : '') +
+        '</div>';
+    }
+    claimsEl.innerHTML = html;
+    claimsNoteEl.innerHTML = jp(
+      '標準クレームを先頭に並べています。exp・nbf・iat は UNIX 秒（1970-01-01 00:00:00 UTC からの秒数）です。',
+      'Registered claims are listed first. exp, nbf and iat are Unix seconds (seconds since 1970-01-01 00:00:00 UTC).'
+    );
+  }
+
+  function renderSignature(res) {
+    var en = lang() === 'en';
+    if (res.state === 'empty') {
+      sigInfoEl.textContent = '';
+      sigOutEl.textContent = '';
+      sigNoteEl.textContent = '';
+      return;
+    }
+    if (res.signature.present) {
+      sigInfoEl.textContent = en
+        ? ('Signature: ' + res.signature.bytes + ' bytes (' + res.signature.raw.length + ' Base64URL characters).')
+        : ('署名: ' + res.signature.bytes + ' バイト（Base64URL ' + res.signature.raw.length + ' 文字）。');
+    } else {
+      sigInfoEl.textContent = en ? 'No signature.' : '署名はありません。';
+    }
+    sigOutEl.textContent = res.signature.raw || '';
+    sigNoteEl.innerHTML = jp(
+      '署名はこのブラウザの中で検証していません。正当性を確かめるには発行者の鍵による検証が必要です。alg と署名は改ざんできるものとして扱ってください。',
+      'The signature is not verified in this browser. Checking it requires the issuer\'s key. Treat alg and the signature as tamperable.'
+    );
+  }
+
+  function renderSource(res) {
+    var en = lang() === 'en';
+    if (state.fileName) {
+      srcinfoEl.textContent = en
+        ? ('Loaded ' + state.fileName + ' (' + res.token.length + ' chars).')
+        : (state.fileName + ' を読み込みました（' + res.token.length + ' 文字）。');
+    } else if (res.token) {
+      srcinfoEl.textContent = en
+        ? (res.token.length + ' chars pasted.')
+        : ('入力 ' + res.token.length + ' 文字。');
+    } else {
+      srcinfoEl.textContent = '';
+    }
+  }
+
+  function renderSamples() {
+    if (!samplesEl) { return; }
+    var buttons = samplesEl.querySelectorAll('.jw-sample');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].getAttribute('data-sample') === state.sample;
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) { buttons[i].className = 'jw-sample is-active'; } else { buttons[i].className = 'jw-sample'; }
+    }
+  }
+
+  function renderAll() {
+    var res = state.res;
+    if (!res) { return; }
+    renderStatus(res);
+    renderStats(res);
+    renderWarnings(res);
+    renderDetails(res);
+    renderHeader(res);
+    renderPayload(res);
+    renderClaims(res);
+    renderSignature(res);
+    renderSource(res);
+  }
+
+  function sync() {
+    var res = jwRun(tokenEl.value, (new Date()).getTime());
+    state.res = res;
+    state.baseNow = res.now;
+    state.baseAt = (new Date()).getTime();
+    renderAll();
+  }
+
+  function applySample(id) {
+    tokenEl.value = jwSample(id);
+    state.sample = id;
+    state.fileName = '';
+    renderSamples();
+    sync();
+  }
+
+  function schedule() {
+    if (state.timer) { window.clearTimeout(state.timer); }
+    state.timer = window.setTimeout(function () { state.timer = 0; sync(); }, 90);
+  }
+
+  /* -------------------------------------------------------------- events */
+
+  tokenEl.addEventListener('input', function () {
+    state.sample = '';
+    state.fileName = '';
+    renderSamples();
+    schedule();
+  });
+
+  sampleEl.addEventListener('click', function () { applySample('valid'); });
+
+  clearEl.addEventListener('click', function () {
+    tokenEl.value = '';
+    state.sample = '';
+    state.fileName = '';
+    if (fileEl) { fileEl.value = ''; }
+    renderSamples();
+    sync();
+  });
+
+  samplesEl.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.jw-sample') : null;
+    if (!btn) { return; }
+    applySample(btn.getAttribute('data-sample'));
+  });
+
+  if (fileEl) {
+    fileEl.addEventListener('change', function () {
+      var f = fileEl.files && fileEl.files[0];
+      if (!f) { return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        state.fileName = f.name;
+        state.sample = '';
+        tokenEl.value = String(reader.result || '').replace(/^\s+|\s+$/g, '');
+        renderSamples();
+        sync();
+      };
+      reader.readAsText(f, 'utf-8');
+    });
+  }
+
+  copyHeaderEl.addEventListener('click', function () {
+    var res = state.res;
+    if (!res || !res.header) { return; }
+    copyText(jwPretty(res.header), function () {
+      copyStatusEl.textContent = lang() === 'en' ? 'Copied the header.' : 'ヘッダーをコピーしました。';
+    });
+  });
+
+  copyPayloadEl.addEventListener('click', function () {
+    var res = state.res;
+    if (!res || !res.payloadText) { return; }
+    copyText(res.payloadIsJson ? jwPretty(res.payload) : res.payloadText, function () {
+      copyStatusEl.textContent = lang() === 'en' ? 'Copied the payload.' : 'ペイロードをコピーしました。';
+    });
+  });
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var lb = 0; lb < langButtons.length; lb++) {
+    langButtons[lb].addEventListener('click', function () {
+      renderSamples();
+      renderAll();
+    });
+  }
+
+  /* ---------------------------------------------------------------- init */
+
+  window.setInterval(function () {
+    var res = state.res;
+    if (!res || res.state !== 'ok') { return; }
+    if (!res.payloadIsJson) { return; }
+    if (res.time.expState !== 'ok') { return; }
+    renderStats(res);
+    if (res.time.status === 'valid') {
+      renderWarnings(res);
+      renderClaims(res);
+    }
+  }, 1000);
+
+  applySample('valid');
+})();
+</script>
+</body>
+</html>
