@@ -3,10 +3,10 @@
 Local-first tools for the browser, the desktop, Notion and WordPress. Everything runs on your own machine: no uploads, no AI, no account.
 
 - **Website:** https://linkguard-tools.github.io/
-- **35 free browser tools:** https://linkguard-tools.github.io/tools/
+- **36 free browser tools:** https://linkguard-tools.github.io/tools/
 - **Contact:** pocketkit.support@gmail.com
 
-## 35 free browser tools (nothing uploaded)
+## 36 free browser tools (nothing uploaded)
 
 Each tool is one HTML file. Open it in a browser and the file you drop in is read and written inside the page — there is no upload, no account, no AI, and no network request.
 
@@ -47,6 +47,7 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [Prompt variable extractor & batch expander](https://linkguard-tools.github.io/tools/prompt-variable-tester/) | Paste a prompt with {{name}}, {{name:default}}, {topic} or [target]: it builds a form, previews live with character and rough token counts, and expands a CSV (columns matched by variable name) or line list in bulk to Markdown, JSONL or plain text — nothing uploaded |
 | [JSON ⇔ CSV converter (auto-flatten)](https://linkguard-tools.github.io/tools/json-to-csv-converter/) | Paste JSON and flatten nested objects with dot paths into UTF-8 BOM CSV, TSV or JSONL; pick the array separator or expand object arrays, convert CSV/TSV back into a JSON array, and see the line and column of any syntax error — nothing uploaded |
 | [Regex tester — highlight, capture groups, replace preview](https://linkguard-tools.github.io/tools/regex-tester/) | Paste a pattern and a test string to highlight matches live, with line and column, numbered and named capture groups, a replace preview ($1, $&, $<name>), a token breakdown and common patterns (g/i/m/s/u/y) — nothing uploaded |
+| [JWT decoder — header, payload, expiry countdown](https://linkguard-tools.github.io/tools/jwt-decoder/) | Paste a JWT to decode its header and payload locally: claim meanings, a live countdown to exp, nbf and iat, alg warnings (none, missing signature) and the signature length. No signature verification — nothing uploaded |
 
 ## 25 paid tools (bought once)
 
@@ -93,8 +94,8 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (25 paid tools and 35 free tools, both languages)
-- `tools/` — the 35 free browser tools and their index
+- `index.html` — the store page (25 paid tools and 36 free tools, both languages)
+- `tools/` — the 36 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
 
