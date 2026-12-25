@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テキスト差分チェッカー — 2つのテキストをその場で比較・ハイライト（無料・完全ローカル） | PocketKit</title>
+<meta name="description" content="2つのテキストを貼るだけで、行単位の差分をその場で比較。追加・削除・変更を行番号つきで色分けし、変更行は単語・文字単位でもハイライトします。大文字小文字・空白・空行を無視するオプション、変更の前後だけ表示する折りたたみ、Unified diff のコピーと .diff 保存つき。比較はすべてブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/text-diff-checker/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="テキスト差分チェッカー — 2つのテキストをその場で比較・ハイライト（無料・完全ローカル） | PocketKit">
+<meta name="twitter:title" content="テキスト差分チェッカー — 2つのテキストをその場で比較・ハイライト（無料・完全ローカル） | PocketKit">
+<meta name="twitter:description" content="2つのテキストを貼るだけで、行単位の差分をその場で比較。追加・削除・変更を行番号つきで色分けし、変更行は単語・文字単位でもハイライトします。大文字小文字・空白・空行を無視するオプション、変更の前後だけ表示する折りたたみ、Unified diff のコピーと .diff 保存つき。比較はすべてブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/tools/text-diff-checker/og.png">
+<meta name="twitter:image:alt" content="テキスト差分チェッカー — 2つのテキストをその場で比較・ハイライト（無料・完全ローカル） | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="テキスト差分チェッカー — 2つのテキストをその場で比較・ハイライト（無料・完全ローカル） | PocketKit">
+<meta property="og:description" content="2つのテキストを貼るだけで、行単位の差分をその場で比較。追加・削除・変更を行番号つきで色分けし、変更行は単語・文字単位でもハイライトします。大文字小文字・空白・空行を無視するオプション、変更の前後だけ表示する折りたたみ、Unified diff のコピーと .diff 保存つき。比較はすべてブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/text-diff-checker/">
+<meta property="og:image" content="https://linkguard-tools.github.io/tools/text-diff-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --shadow-lg: 0 24px 70px rgba(13,14,18,.10), 0 2px 8px rgba(13,14,18,.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 48px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 46em; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* app */
+  .app { padding: 28px 0 8px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  textarea { resize: vertical; min-height: 170px; display: block; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #0d0e12; outline-offset: 1px; }
+  .drop {
+    position: relative; border: 1.5px dashed #cfd2dc; border-radius: 12px; padding: 16px;
+    text-align: center; background: #fcfcfe; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .drop.hover { border-color: #0d0e12; background: #f6f7fb; }
+  .drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop p { font-size: 13.5px; font-weight: 600; }
+  .drop .tiny { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { border-color: #cfd2dc; }
+  .btn small { font-weight: 500; opacity: .72; font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 13px; }
+  .stat b { display: block; font-size: 21px; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .stat.ok b { color: #12803f; }
+  .stat.bad b { color: #b42318; }
+  .stat.warn b { color: #8a4b00; }
+  #stats .en { display: none; }
+  html[lang="en"] #stats .ja { display: none; }
+  html[lang="en"] #stats .en { display: inline; }
+
+  .find { margin-top: 16px; }
+  .find-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .find-head b { font-size: 14px; }
+  .find-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .find ul { display: grid; gap: 6px; max-height: 330px; overflow: auto; padding-right: 4px; }
+  .find li {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px;
+    padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff;
+  }
+  .sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; flex: none; margin-top: 2px; }
+  .sev-error { background: #fdecea; color: #b42318; }
+  .sev-warn { background: #fff2e0; color: #8a4b00; }
+  .sev-info { background: #eef0f6; color: var(--muted); }
+  .find .cue { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+  .empty { font-size: 13px; color: var(--muted); background: #fbfbfd; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .status { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+  .tablewrap { margin-top: 18px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 430px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: #fbfbfd; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); z-index: 1;
+  }
+  td.cell { white-space: normal; max-width: 300px; overflow-wrap: anywhere; }
+  tr.bad td { background: #fffafa; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); }
+
+  .localnote {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+    background: #eef9f2; border: 1px solid #d6efdf; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #0f6b36; line-height: 1.6;
+  }
+  .localnote b { font-weight: 700; }
+  .toolnote { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 62em; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .optgrid label {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2);
+    justify-content: space-between; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 7px 10px; background: #fcfcfe;
+  }
+  .optgrid label.chk { justify-content: flex-start; cursor: pointer; }
+  .optgrid input[type="number"] { width: 74px; padding: 4px 8px; font-size: 12.5px; }
+  .optgrid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0d0e12; }
+  @media (max-width: 520px) { .optgrid { grid-template-columns: 1fr; } }
+
+  .four { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 32px 0; }
+  .four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .four-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; background: #fcfcfe; }
+  .four-item b { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .four-item i {
+    width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; color: #12803f;
+    display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; flex: none;
+  }
+  .four-item p { margin-top: 6px; font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 820px) { .four-grid { grid-template-columns: 1fr 1fr; } }
+
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 44px 0; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 46em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.25); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; }
+
+  .hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } }
+  .hubgroup { margin-top: 32px; }
+  .hubhead { font-size: 17px; letter-spacing: -0.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .toolcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+  .toolcard:hover { border-color: #cfd2dc; }
+  .toolcard .tc-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .toolcard b { display: block; font-size: 17px; letter-spacing: -0.02em; }
+  .toolcard p { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+  .toolcard .tc-go { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .related { padding: 40px 0; }
+  .related h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 820px) { .related-grid { grid-template-columns: 1fr; } }
+  .rellink { display: block; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rellink b { display: block; font-size: 14px; }
+  .rellink span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rellink:hover { border-color: #cfd2dc; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  /* share strip — brand + X intent, shown under the result panel */
+  .share { margin-top: 18px; background: linear-gradient(180deg, #ffffff, #f7fbf8); border: 1px solid #d6efdf; border-radius: 16px; padding: 16px 18px; }
+  .share-inner { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+  .share-brand b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .share-brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .share .row { gap: 8px; }
+  .share .btn { padding: 8px 14px; font-size: 13px; }
+  .share-note { margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  html[lang="en"] .share .btn.en { display: inline-flex; }
+  .share .btn.en { display: none; }
+  .share .btn.ja { display: inline-flex; }
+  html[lang="en"] .share .btn.ja { display: none; }
+
+  /* tool specific */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { min-height: 380px; }
+  .md-preview { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; min-height: 380px; max-height: 520px; overflow: auto; font-size: 14.5px; }
+  .md-preview h1 { font-size: 24px; margin: 16px 0 8px; }
+  .md-preview h2 { font-size: 20px; margin: 16px 0 6px; }
+  .md-preview h3 { font-size: 17px; margin: 14px 0 4px; }
+  .md-preview h4, .md-preview h5, .md-preview h6 { font-size: 15px; margin: 12px 0 4px; }
+  .md-preview p { margin: 8px 0; }
+  .md-preview ul, .md-preview ol { margin: 8px 0; padding-left: 22px; list-style: disc; }
+  .md-preview ol { list-style: decimal; }
+  .md-preview li { margin: 3px 0; }
+  .md-preview blockquote { margin: 10px 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); color: var(--ink-2); }
+  .md-preview pre { background: #0d0e12; color: #e9eef4; border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  .md-preview code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+  .md-preview pre code { background: none; padding: 0; color: inherit; }
+  .md-preview table { border-collapse: collapse; margin: 10px 0; font-size: 13px; min-width: 0; }
+  .md-preview th, .md-preview td { border: 1px solid var(--line); padding: 5px 9px; white-space: normal; position: static; background: #fff; }
+  .md-preview th { background: #fbfbfd; font-size: 12px; }
+  .md-preview hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .md-preview a { color: #1f4fa8; }
+  .md-preview .task { list-style: none; margin-left: -18px; }
+  .md-preview .task input { margin-right: 6px; }
+  .ta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .ta-row { grid-template-columns: 1fr; } }
+  .ta-row textarea { min-height: 340px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .kv div { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 16px; letter-spacing: -0.02em; }
+  .kv span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+  /* shared utility pieces used by several tools */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; border-radius: 999px; padding: 2px 7px; vertical-align: middle; }
+  .pill.bad { background: #fdecea; color: #b42318; }
+  .pill.warn { background: #fff2e0; color: #8a4b00; }
+  .pill.ok { background: #e8f6ee; color: #12803f; }
+  .pill.info { background: #eef0f6; color: var(--muted); }
+  .flist { display: grid; gap: 8px; margin-top: 14px; }
+  .frow { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .fname b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .fname span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fname .mark { margin-top: 4px; }
+  .fname .gpsline { color: #b42318; }
+  .fname .camline { color: var(--ink-2); }
+  input[type="range"] { width: 100%; accent-color: #0d0e12; }
+  label.lbl select, label.lbl input { margin-top: 6px; }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .canvaswrap { border: 1px solid var(--line); border-radius: 12px; background: #eef0f5; padding: 8px; display: flex; justify-content: center; }
+  .canvaswrap canvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .qrwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 240px; }
+  .qrwrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+  input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .tslist { display: grid; gap: 6px; }
+  .tsrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border: 1px solid var(--line-2); border-radius: 9px; background: #fbfbfd; padding: 8px 11px; }
+  .tsk { flex: 0 0 150px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tsv { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .plist { display: grid; gap: 8px; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 10px 12px; }
+  .prow .secret { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .prow .meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .prow .meter { grid-column: 1 / 2; height: 4px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
+  .prow .meter i { display: block; height: 100%; background: #12803f; }
+  .prow .btn { padding: 6px 10px; font-size: 12px; }
+  @media (max-width: 620px) { .prow { grid-template-columns: 1fr auto; } .prow .meta { grid-column: 1 / 3; } }
+
+  /* audio silence checker */
+  .wavewrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbfd; padding: 8px; }
+  .wavewrap canvas { display: block; width: 100%; height: 130px; }
+  .find.segs { margin-top: 18px; }
+  .find.segs li[data-start] { cursor: pointer; }
+  .find.segs li[data-start]:hover { border-color: #cfd2dc; background: #fbfbfd; }
+  .pitch { margin-top: 16px; border: 1px solid #d6efdf; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #f7fbf8); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .pitch b { display: block; font-size: 13.5px; color: #0f6b36; }
+  .pitch .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pitch .btn { padding: 8px 14px; font-size: 13px; }
+
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  .subhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .grid2 > * { min-width: 0; }
+  .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .checklist li { position: relative; padding-left: 20px; }
+  .checklist li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 700; }
+  .finding-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fd { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; background: #fbfbfd; }
+  .fd .fbadge { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-top: 1px; }
+  .fd .fdtext { min-width: 0; overflow-wrap: anywhere; }
+  .fd-error { background: #fff4f2; border-color: #f0c9c2; }
+  .fd-error .fbadge { background: #b42318; color: #fff; }
+  .fd-warn { background: #fffbef; border-color: #efdcae; }
+  .fd-warn .fbadge { background: #b45309; color: #fff; }
+  .fd-ok { background: #f1faf4; border-color: #c5e6d3; }
+  .fd-ok .fbadge { background: #0f6b36; color: #fff; }
+  .fd-info { background: #f5f8ff; border-color: #d4deef; }
+  .fd-info .fbadge { background: #3c4453; color: #fff; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+  .chk input { margin-top: 3px; flex: none; }
+  .status { min-height: 1.4em; }
+  .kv div { min-width: 0; }
+  #oldText, #newText { font-family: var(--mono); font-size: 13px; line-height: 1.55; }
+  .df-opts { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .df-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .df-sample { text-align: left; border: 1px solid var(--line); background: #fbfbfd; border-radius: 10px; padding: 8px 11px; cursor: pointer; display: grid; gap: 2px; font: inherit; color: inherit; }
+  .df-sample:hover { border-color: #7c3aed; }
+  .df-sample.is-active { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe inset; background: #f5f3ff; }
+  .df-sample b { font-size: 13px; }
+  .df-sample span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .df-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 8px; font-size: 11.5px; }
+  .df-lg { font-family: var(--mono); border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); }
+  .df-lg-del { background: #fff1f0; border-color: #f0c9c2; }
+  .df-lg-ins { background: #ecfdf3; border-color: #b7e4c9; }
+  .df-lg-eq { background: #f6f7fb; }
+  .df-lg-note { color: var(--muted); }
+  .df-view { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: auto; max-height: 640px; }
+  .df-line { display: grid; grid-template-columns: 44px 44px 18px minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .df-no { text-align: right; padding: 1px 6px; color: var(--muted); background: #f6f7fb; border-right: 1px solid var(--line-2); font-size: 11px; user-select: none; }
+  .df-sign { text-align: center; color: var(--muted); user-select: none; }
+  .df-text { padding: 1px 8px; min-width: 0; }
+  .df-eq { background: #fff; }
+  .df-del, .df-chg-old { background: #fff1f0; }
+  .df-ins, .df-chg-new { background: #ecfdf3; }
+  .df-del .df-no, .df-chg-old .df-no { background: #ffe4e1; }
+  .df-ins .df-no, .df-chg-new .df-no { background: #d8f5e3; }
+  .df-text del { background: #fecaca; color: #7f1d1d; text-decoration: line-through; }
+  .df-text ins { background: #bbf7d0; color: #14532d; text-decoration: none; }
+  .df-skip { text-align: center; font-size: 11px; color: var(--muted); background: #f6f7fb; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 3px; font-family: var(--sans); }
+  .df-empty { padding: 18px 14px; color: var(--muted); font-family: var(--sans); font-size: 13.5px; }
+  .df-same { color: #0f6b36; font-weight: 600; }
+  #unifiedOut { display: none; }
+  @media (max-width: 640px) {
+    .df-opts { grid-template-columns: 1fr; }
+    .df-samples { grid-template-columns: 1fr 1fr; }
+    .df-line { grid-template-columns: 32px 32px 15px minmax(0, 1fr); }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://linkguard-tools.github.io/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "pocketkit.support@gmail.com",
+    "availableLanguages": [
+     "Japanese",
+     "English"
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/text-diff-checker/#webapp",
+   "name": "テキスト差分チェッカー — 2つのテキストを行単位・文字単位で比較、変更をハイライト",
+   "alternateName": "Text Diff Checker — compare two texts line by line with inline highlights",
+   "url": "https://linkguard-tools.github.io/tools/text-diff-checker/",
+   "description": "2つのテキストを貼るだけで、行単位の差分をその場で比較。追加・削除・変更を行番号つきで色分けし、変更行は単語・文字単位でもハイライトします。大文字小文字・空白・空行を無視するオプション、変更の前後だけ表示する折りたたみ、Unified diff のコピーと .diff 保存つき。比較はすべてブラウザの中で完結し、入力はどこにも送信されません。登録不要・無料。 Paste two texts to compare them line by line right in your browser. Added, removed and changed lines are colored with line numbers, and changed lines are highlighted word by word. Options to ignore case, whitespace and blank lines, a change-only view with context, unified diff copy and .diff download. Everything runs on your device; nothing is uploaded. Free, no sign-up.",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "ja",
+    "en"
+   ],
+   "image": "https://linkguard-tools.github.io/tools/text-diff-checker/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   },
+   "publisher": {
+    "@id": "https://linkguard-tools.github.io/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://linkguard-tools.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PocketKit",
+     "item": "https://linkguard-tools.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "無料ブラウザツール",
+     "item": "https://linkguard-tools.github.io/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "テキスト差分チェッカー — 2つのテキストを行単位・文字単位で比較、変更をハイライト",
+     "item": "https://linkguard-tools.github.io/tools/text-diff-checker/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="Text Diff Checker — compare two texts locally with inline highlights (100% local) | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tools"><span class="ja">有料の道具</span><span class="en">Paid tools</span></a>
+      <a href="../../index.html#pricing"><span class="ja">価格</span><span class="en">Pricing</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="../../index.html#tools"><span class="ja">有料版を見る</span><span class="en">Paid editions</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料ブラウザツール ／ テキスト差分チェッカー ／ アップロード0</span><span class="en">Free browser tool · Text diff checker · no uploads</span></p>
+    <h1><span class="ja">2つのテキストを、<br><span class="thin">その場で見比べる。</span></span>
+        <span class="en">Compare two texts,<br><span class="thin">right in your browser.</span></span></h1>
+    <p class="lead"><span class="ja">変更前と変更後のテキストを貼るだけで、<b>行単位の差分</b>をその場で表示。<b>追加・削除・変更</b>を行番号つきで色分けし、変更された行は<b>単語・文字単位でもハイライト</b>します。大文字小文字・空白・空行を無視するオプション、変更の前後だけ表示する折りたたみ、<b>Unified diff のコピーと .diff 保存</b>つき。比較はすべてこのタブの中。入力はどこにも送信しません。</span>
+        <span class="en">Paste the before and after texts to see a <b>line-by-line diff</b> right in the browser. <b>Added, removed and changed</b> lines are colored with line numbers, and changed lines are <b>highlighted word by word</b>. Options to ignore case, whitespace and blank lines, a change-only view with context, and <b>unified diff copy / .diff download</b>. Everything happens in this tab; nothing is uploaded.</span></p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app">
+  <div class="wrap">
+    <div class="panel">
+      <p class="subhead"><span class="ja">1. 2つのテキストを入れる（変更前 → 変更後）</span><span class="en">1. Paste two texts (before → after)</span></p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="oldText"><span class="ja">変更前（元のテキスト）</span><span class="en">Before (original text)</span></label>
+          <textarea id="oldText" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Original text" placeholder="変更前のテキストを貼る…" style="min-height:170px"></textarea>
+          <div class="row" style="margin-top:8px">
+            <label class="lbl" for="oldFile" style="margin:0"><span class="ja">ファイルを読む（.txt / .md / .csv / .json / .log など）</span><span class="en">Read a file (.txt / .md / .csv / .json / .log …)</span></label>
+            <input type="file" id="oldFile" accept=".txt,.md,.csv,.tsv,.json,.jsonl,.log,.xml,.html,.css,.js,.py,.yml,.yaml,text/*" aria-label="Before file" style="max-width:100%">
+          </div>
+          <p class="hint" id="oldInfo"></p>
+        </div>
+        <div>
+          <label class="lbl" for="newText"><span class="ja">変更後（新しいテキスト）</span><span class="en">After (new text)</span></label>
+          <textarea id="newText" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="New text" placeholder="変更後のテキストを貼る…" style="min-height:170px"></textarea>
+          <div class="row" style="margin-top:8px">
+            <label class="lbl" for="newFile" style="margin:0"><span class="ja">ファイルを読む（.txt / .md / .csv / .json / .log など）</span><span class="en">Read a file (.txt / .md / .csv / .json / .log …)</span></label>
+            <input type="file" id="newFile" accept=".txt,.md,.csv,.tsv,.json,.jsonl,.log,.xml,.html,.css,.js,.py,.yml,.yaml,text/*" aria-label="After file" style="max-width:100%">
+          </div>
+          <p class="hint" id="newInfo"></p>
+        </div>
+      </div>
+
+      <p class="subhead" style="margin-top:16px"><span class="ja">サンプル（クリックで読み込み）</span><span class="en">Samples (click to load)</span></p>
+      <div class="df-samples" id="samples">
+        <button type="button" class="df-sample is-active" data-sample="doc"><b><span class="ja">契約文の修正</span><span class="en">Contract edits</span></b><span><span class="ja">日本語の文章・3か所の変更</span><span class="en">Japanese prose · 3 changes</span></span></button>
+        <button type="button" class="df-sample" data-sample="config"><b><span class="ja">設定ファイル（JSON）</span><span class="en">Config (JSON)</span></b><span><span class="ja">version・port・debug</span><span class="en">version · port · debug</span></span></button>
+        <button type="button" class="df-sample" data-sample="code"><b><span class="ja">CSVの更新</span><span class="en">CSV update</span></b><span><span class="ja">行の書き換え</span><span class="en">rows changed</span></span></button>
+      </div>
+
+      <fieldset class="df-opts" style="border:0;padding:0;margin:14px 0 0">
+        <legend class="lbl" style="padding:0"><span class="ja">比較オプション</span><span class="en">Compare options</span></legend>
+        <label class="chk"><input type="checkbox" id="optCase"><span><span class="ja">大文字・小文字を無視する（Hello = hello）</span><span class="en">Ignore letter case (Hello = hello)</span></span></label>
+        <label class="chk"><input type="checkbox" id="optWs"><span><span class="ja">空白の違いを無視する（連続する空白・行頭行末の空白）</span><span class="en">Ignore whitespace (repeated spaces, leading and trailing spaces)</span></span></label>
+        <label class="chk"><input type="checkbox" id="optBlank"><span><span class="ja">空行を無視する</span><span class="en">Ignore blank lines</span></span></label>
+        <label class="chk"><input type="checkbox" id="optContext" checked><span><span class="ja">変更の前後3行だけ表示する（長いテキスト向け）</span><span class="en">Show only 3 lines of context around changes (for long texts)</span></span></label>
+      </fieldset>
+
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-ghost" id="swap"><span class="ja">変更前 ⇄ 変更後を入れ替え</span><span class="en">Swap before and after</span></button>
+        <button type="button" class="btn btn-ghost" id="clear"><span class="ja">空にする</span><span class="en">Clear</span></button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">2. 結果の概要</span><span class="en">2. Summary</span></p>
+      <div class="kv" id="stats"></div>
+      <ul class="finding-list" id="warnings" style="margin-top:12px"></ul>
+
+      <hr class="hr" style="border:0;border-top:1px solid var(--line);margin:26px 0 20px">
+
+      <p class="subhead"><span class="ja">3. 差分（行番号つき）</span><span class="en">3. Differences (with line numbers)</span></p>
+      <div class="df-legend">
+        <span class="df-lg df-lg-del"><span class="ja">削除</span><span class="en">Removed</span></span>
+        <span class="df-lg df-lg-ins"><span class="ja">追加</span><span class="en">Added</span></span>
+        <span class="df-lg df-lg-eq"><span class="ja">同じ</span><span class="en">Unchanged</span></span>
+        <span class="df-lg-note"><span class="ja">左の数字が変更前の行番号、右が変更後の行番号。</span><span class="en">Left number = line in before, right = line in after.</span></span>
+      </div>
+      <div class="df-view" id="diff" aria-live="polite"></div>
+      <p class="hint" id="diffNote"></p>
+
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-ghost" id="copyUnified" disabled><span class="ja">Unified diff をコピー</span><span class="en">Copy unified diff</span></button>
+        <button type="button" class="btn btn-ghost" id="downloadDiff" disabled><span class="ja">.diff ファイルで保存</span><span class="en">Download as .diff</span></button>
+        <span class="status" id="copyStatus" role="status"></span>
+      </div>
+      <pre id="unifiedOut" hidden aria-hidden="true"></pre>
+    </div>
+    <!-- pkup-after-result:start -->
+<style>
+  .pkup{margin:16px 0 0;background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid #0f766e;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;color:#171c26;text-align:left}.pkup *{box-sizing:border-box}.pkup-kicker{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#115e59}.pkup-title{margin:4px 0 0;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.4}.pkup-desc{margin:6px 0 0;color:#3c4453;font-size:13.5px}.pkup-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pkup-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:9px;padding:8px 13px;line-height:1.35}.pkup-solid{background:#0f766e;color:#f0fdfa}.pkup-solid:hover{background:#115e59}.pkup-line{border:1px solid #99f6e4;color:#115e59;background:#f7fffd}.pkup-line:hover{border-color:#0f766e}.pkup-more{margin:8px 0 0;font-size:12.5px;color:#747b88}.pkup-more a{color:#115e59;text-decoration:underline;text-underline-offset:2px;margin-right:12px;white-space:nowrap}.pkup-note{display:block;margin-top:8px;font-size:11.5px;color:#747b88}
+</style>
+<aside class="pkup" id="pkup-after-result" role="complementary" aria-label="上位版の案内 / Paid edition">
+  <p class="pkup-kicker"><span class="ja">無料37本 ・ 有料25商品 ・ All-Access Monthly 初月 $1 → $9/月</span><span class="en">37 free tools · 25 paid tools · All-Access Monthly $1 first month → $9/mo</span></p>
+  <p class="pkup-title"><span class="ja">テキストの違いを確かめたら、手元の道具で片付ける。</span><span class="en">Once you've spotted the differences, take it further with local tools.</span></p>
+  <p class="pkup-desc"><span class="ja">このツールは<b>無料ブラウザツール37本</b>のうちの1本です。PocketKit には買い切りの<b>有料ツールが25本</b>あります。NotionのエクスポートをMarkdown・CSVへ整える <b>Notion Export Rescue</b>（期間限定 ¥980／$9）や、25本をまとめた <b>全25商品ぜんぶ入りパック v1.11.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25）、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・いつでも解約可）。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）です。</span><span class="en">This tool is one of <b>37 free browser tools</b>. PocketKit also has <b>25 one-time paid tools</b>: <b>Notion Export Rescue</b> turns a Notion export into clean Markdown and CSV (limited-time ¥980 / $9); the <b>All-Access Bundle v1.11.0</b> carries all 25 (BOOTH ¥4,980 / Gumroad $39 → $29.25); and <b>All-Access Monthly</b> gives you everything for <b>$1 in your first month, then $9/month</b> (cancel anytime). Right now six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75).</span></p>
+  <div class="pkup-btns">
+    <a class="pkup-btn pkup-solid" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly — $1 first month → $9/mo</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue — BOOTH ¥980（お試し価格）</span><span class="en">Notion Export Rescue — BOOTH ¥980 (trial price)</span></a>
+    <a class="pkup-btn pkup-line" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $9 → $6.75（POCKET25）</span><span class="en">Gumroad $9 → $6.75 with POCKET25</span></a>
+  </div>
+  <p class="pkup-more"><span class="ja">あわせて：</span><span class="en">Also: </span><a href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.11.0（BOOTH ¥4,980）</span><span class="en">All 25 tools bundle v1.11.0 (BOOTH ¥4,980)</span></a> <a href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle (Gumroad $39 → $29.25)</span></a> <a href="../../tools/"><span class="ja">無料ツールを全部見る（37本）</span><span class="en">See all 37 free tools</span></a></p>
+  <small class="pkup-note"><span class="ja">買い切り・アカウント不要・データはPCの中だけ。ZIPにソースコードがそのまま入っています。Gumroad版はコード POCKET25 で25%OFF。価格・条件は各商品ページの表示に従います。</span><span class="en">Buy once, no account, data stays on your PC. The ZIP includes the source code as is. One-time Gumroad editions are 25% off with code POCKET25. Prices and terms follow each product page.</span></small>
+</aside>
+<!-- pkup-after-result:end -->
+    <p class="localnote">
+      <b><span class="ja">100%ブラウザ完結・アップロード0</span><span class="en">100% in your browser · zero uploads</span></b>
+      <span class="ja">— このページは外部に通信しません。選んだファイルと貼ったテキストはこのタブの中だけで読み、結果もこのタブの中だけに出ます。ページを保存しておけば、オフラインでも同じように動きます。</span>
+      <span class="en">— this page makes no network requests. The file you pick and the text you paste stay inside this tab and so do the results. Save the page and it keeps working offline.</span>
+    </p>
+    <p class="toolnote"><span class="ja">このツールは、2つのテキストを行ごとに区切ってから、<b>行単位で「同じ・削除・追加」を対応づける差分（Myers のアルゴリズム）</b>で比べます。対応づいた「削除された行」と「追加された行」が同じ位置にあれば<b>変更</b>として並べ、その行の中を<b>単語・文字単位</b>（英数字は単語単位、日本語などは1文字単位）でもう一度比べて、変わった部分だけを赤と緑でハイライトします。行番号はもとのテキストの行番号のままです。改行コードは LF にそろえ、BOM は取り除いてから比較します。<b>末尾の改行の有無は比較に含めません</b>（片方だけに末尾の改行がある場合はお知らせします）。「大文字・小文字を無視」「空白の違いを無視（連続する空白を1つにまとめ、行頭行末の空白を除く）」「空行を無視」を選ぶと、比較の前に行を同じ形式にそろえます。表示は変更の前後3行だけに折りたためます（チェックを外すと全行）。Unified diff は前後3行の文脈つきで作り、コピーや <code>.diff</code> 保存ができます（オプションで空行を無視した場合は行番号が飛ぶため、確認用のプレビューとしてお使いください）。1つのテキストは最大 4,000 行、画面の表示は先頭 1,500 行まで（コピーには全体が入ります）。差分が極端に多い部分は「削除＋追加」のかたまりとしてまとめて表示します。<b>入力したテキストはこのタブの中だけで処理し、どこにも送信しません。</b></span><span class="en">This tool splits both texts into lines and matches them with a <b>line-by-line diff (Myers algorithm)</b> that marks each line as unchanged, removed or added. When a removed line and an added line line up in the same place, they are shown as a <b>change</b>, and that line pair is compared again at the <b>word / character level</b> (runs of letters and digits as words, most other characters one by one) so only the changed part is highlighted in red and green. Line numbers stay the line numbers of the original texts. Line endings are normalized to LF and a BOM is stripped before comparing. <b>A trailing newline at the very end is not compared</b> (you get a note when only one side has one). "Ignore case", "Ignore whitespace" (runs of spaces collapsed to one, leading and trailing spaces dropped) and "Ignore blank lines" normalize lines before comparing. The view can collapse to 3 lines of context around each change (uncheck it to see every line). The unified diff uses 3 lines of context and can be copied or saved as a <code>.diff</code> file (when blank lines are ignored, the line numbers skip, so treat it as a preview). Each text can be up to 4,000 lines, the screen shows the first 1,500 rows (copy includes everything), and parts with a very large number of differences are shown as a block of removals and additions. <b>The text you paste is processed only in this tab and is never sent anywhere.</b></span></p>
+    <div class="share">
+  <div class="share-inner">
+    <div class="share-brand">
+      <b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ — Made by PocketKit</span><span class="en">100% in your browser · zero server uploads — Made by PocketKit</span></b>
+      <span class="ja">役に立ったら1クリックで知らせてください。登録もアカウントも要りません。</span>
+      <span class="en">If it saved you a minute, one click helps. No account needed.</span>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary ja" href="https://x.com/intent/tweet?text=2%E3%81%A4%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E8%A1%8C%E5%8D%98%E4%BD%8D%E3%81%AE%E5%B7%AE%E5%88%86%E3%82%92%E3%81%9D%E3%81%AE%E5%A0%B4%E3%81%A7%E6%AF%94%E8%BC%83%E3%80%82%E8%BF%BD%E5%8A%A0%E3%83%BB%E5%89%8A%E9%99%A4%E3%83%BB%E5%A4%89%E6%9B%B4%E3%82%92%E8%A1%8C%E7%95%AA%E5%8F%B7%E3%81%A4%E3%81%8D%E3%81%A7%E8%89%B2%E5%88%86%E3%81%91%E3%80%81%E5%A4%89%E6%9B%B4%E8%A1%8C%E3%81%AF%E6%96%87%E5%AD%97%E5%8D%98%E4%BD%8D%E3%81%A7%E3%82%82%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88%E3%80%82%E5%A4%A7%E6%96%87%E5%AD%97%E5%B0%8F%E6%96%87%E5%AD%97%E3%83%BB%E7%A9%BA%E7%99%BD%E3%83%BB%E7%A9%BA%E8%A1%8C%E3%81%AE%E7%84%A1%E8%A6%96%E3%80%81Unified%20diff%20%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%82%82%E3%80%82%E5%85%A5%E5%8A%9B%E3%81%AF%E3%81%A9%E3%81%93%E3%81%AB%E3%82%82%E9%80%81%E4%BF%A1%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E7%99%BB%E9%8C%B2%E4%B8%8D%E8%A6%81%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Ftext-diff-checker%2F" target="_blank" rel="noopener noreferrer"><span>Xでシェア</span></a>
+      <a class="btn btn-primary en" href="https://x.com/intent/tweet?text=Paste%20two%20texts%20to%20compare%20them%20locally%3A%20line-by-line%20adds%2C%20removals%20and%20changes%20with%20line%20numbers%2C%20word-level%20highlights%2C%20ignore%20case%2Fwhitespace%2Fblank%20lines%2C%20and%20unified%20diff%20copy.%20Zero%20uploads.%20Free%2C%20no%20sign-up.%20By%20PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Ftext-diff-checker%2F" target="_blank" rel="noopener noreferrer"><span>Share on X</span></a>
+      <a class="btn btn-ghost" href="../../index.html#tools"><span class="ja">有料ツールを見る</span><span class="en">Paid tools</span></a>
+    </div>
+  </div>
+  <p class="share-note"><span class="ja">共有リンクはXの投稿画面を開くだけです。このツールが入力内容を送ることはありません。</span><span class="en">The share link only opens X's composer; this tool never sends what you pasted.</span></p>
+</div>
+  </div>
+</section>
+
+<section class="four">
+  <div class="wrap">
+    <div class="four-grid">
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アップロード0</span><span class="en">No uploads</span></b>
+        <p><span class="ja">貼ったテキストも選んだファイルも、このタブが読むだけ。どこにも送信しません。</span><span class="en">This tab reads what you paste or pick; nothing is sent anywhere.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">アカウント不要</span><span class="en">No account</span></b>
+        <p><span class="ja">登録もログインもなし。開いた瞬間から使えます。</span><span class="en">No sign-up, no sign-in. It works the moment it opens.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">クラウドAI不使用</span><span class="en">No cloud AI</span></b>
+        <p><span class="ja">外部のAIサービスに渡しません。変換も判定もすべて端末の中。</span><span class="en">Nothing goes to an outside AI service. Conversion and checks are all local.</span></p>
+      </div>
+      <div class="four-item">
+        <b><i>✓</i><span class="ja">オフラインで動く</span><span class="en">Works offline</span></b>
+        <p><span class="ja">一度開けば、通信が切れても同じように動きます。</span><span class="en">Once loaded, it keeps working without a connection.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">無料37本・有料25商品</span><span class="en">37 free tools · 25 paid tools</span></p>
+    <h2><span class="ja">2つのテキストも、手元のまま。</span><span class="en">Both texts, kept on your machine.</span></h2>
+    <p>
+      <span class="ja">PocketKit には<b>無料ブラウザツールが37本</b>、買い切りの<b>有料ツールが25本</b>あります。25商品をまとめて受け取る <b>全25商品ぜんぶ入りパック v1.11.0</b>（BOOTH ¥4,980／Gumroad $39 → $29.25・POCKET25で25%OFF）か、まずは月額で試せる <b>All-Access Monthly</b>（<b>初月 $1 → $9/月</b>・Gumroad限定・いつでも解約可）が手軽です。いまは動画・音声など<b>6本</b>（ReceiptSnap・ChatVault・Notion Export Rescue・SubStyle・KoeNote・LoudNorm Studio）が<b>期間限定お試し価格 ¥980／$9</b>（POCKET25で $6.75）。どれもデータはあなたのPCの中で動きます。</span>
+      <span class="en">PocketKit has <b>37 free browser tools</b> and <b>25 one-time paid tools</b>. Get all 25 together with the <b>All-Access Bundle v1.11.0</b> (BOOTH ¥4,980 / Gumroad $39 → $29.25 with POCKET25), or start with the <b>All-Access Monthly</b> membership (<b>$1 first month → $9/month</b>, Gumroad only, cancel anytime). Six video and audio tools (ReceiptSnap, ChatVault, Notion Export Rescue, SubStyle, KoeNote, LoudNorm Studio) are at a <b>limited-time ¥980 / $9</b> (POCKET25 $6.75). All of them keep your data on your own machine.</span>
+    </p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://linkguard.gumroad.com/l/pocketkit-all-access-monthly?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess_monthly" target="_blank" rel="noopener noreferrer"><span class="ja">All-Access Monthly — 初月 $1 → $9/月</span><span class="en">All-Access Monthly · $1 first month → $9/mo</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9271541?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（BOOTH ¥980・お試し価格）</span><span class="en">Notion Export Rescue · BOOTH ¥980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/notion-export-rescue?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=notion_export_rescue" target="_blank" rel="noopener noreferrer"><span class="ja">Notion Export Rescue（Gumroad $9 → $6.75）</span><span class="en">Notion Export Rescue Gumroad · $9 → $6.75</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/items/9440841?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品ぜんぶ入りパック v1.11.0（BOOTH ¥4,980）</span><span class="en">All 25 bundle v1.11.0 · BOOTH ¥4,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/pocketkit-all-access-bundle?code=POCKET25&amp;utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=allaccess" target="_blank" rel="noopener noreferrer"><span class="ja">全25商品パック（Gumroad $39 → $29.25）</span><span class="en">All 25 bundle · Gumroad $39 → $29.25</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.booth.pm/?utm_source=free_tool&amp;utm_medium=text-diff-checker&amp;utm_campaign=shop" target="_blank" rel="noopener noreferrer"><span class="ja">PocketKitの25商品（BOOTH）</span><span class="en">All twenty-five on BOOTH</span></a>
+      <a class="btn btn-ghost" href="../../tools/"><span class="ja">無料ツールを全部見る（37本）</span><span class="en">See all 37 free tools</span></a>
+    </div>
+    <small><span class="ja">Gumroad版はコード <b>POCKET25</b> で25%OFF（買い切りの商品）。価格・条件は各商品ページの表示に従います。 </span><span class="en">One-time Gumroad editions are 25% off with code <b>POCKET25</b>. Prices and terms follow each product page. </span><span class="ja">このツールは PocketKit の無料ブラウザツール37本のうちの1本です。</span><span class="en">This tool is one of 37 free browser tools by PocketKit.</span></small>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <h2><span class="ja">ほかの無料ツール</span><span class="en">Other free tools</span></h2>
+    <div class="related-grid">
+      <a class="rellink" href="../text-cleaner/">
+        <b><span class="ja">テキストクリーナー</span><span class="en">Text cleaner</span></b>
+        <span><span class="ja">空行・重複行・行末の空白・全角英数字の整理と文字数</span><span class="en">blank lines, duplicates, trailing spaces, full-width letters and counts</span></span>
+      </a>
+      <a class="rellink" href="../markdown-table-fixer/">
+        <b><span class="ja">Markdown表整形＆CSV/TSV変換</span><span class="en">Markdown table fixer</span></b>
+        <span><span class="ja">崩れた表・CSV・TSVを貼るだけで、列揃え・エスケープ診断・変換</span><span class="en">paste a table, CSV or TSV; pad columns, fix alignment and convert</span></span>
+      </a>
+      <a class="rellink" href="../json-to-csv-converter/">
+        <b><span class="ja">JSON ⇔ CSV変換（自動フラット化）</span><span class="en">JSON ⇔ CSV converter</span></b>
+        <span><span class="ja">ネストしたJSONを平坦化してCSV・TSV・JSONLへ、逆変換も</span><span class="en">auto-flatten nested JSON into CSV, TSV or JSONL and back</span></span>
+      </a>
+      <a class="rellink" href="../regex-tester/">
+        <b><span class="ja">正規表現テスター</span><span class="en">Regex tester</span></b>
+        <span><span class="ja">一致をその場でハイライト、キャプチャ・置換プレビュー付き</span><span class="en">live match highlighting with capture groups and a replace preview</span></span>
+      </a>
+      <a class="rellink" href="../csv-inspector/">
+        <b><span class="ja">CSVインスペクター</span><span class="en">CSV inspector</span></b>
+        <span><span class="ja">文字コード・区切り・列の型・列数のずれ・重複行。</span><span class="en">encoding, delimiter, column types, ragged rows, duplicates</span></span>
+      </a>
+      <a class="rellink" href="../csv-encoding-fixer/">
+        <b><span class="ja">CSV文字コード変換＆明細整形</span><span class="en">CSV encoding fixer</span></b>
+        <span><span class="ja">Shift_JIS・EUC-JPのCSVを判定してUTF-8へ、日付と金額も整える</span><span class="en">detect Shift_JIS / EUC-JP and convert CSV to UTF-8, tidy dates and amounts</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <p><span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span><span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a></span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span></p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="https://x.com/intent/tweet?text=2%E3%81%A4%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A0%E3%81%91%E3%81%A7%E3%80%81%E8%A1%8C%E5%8D%98%E4%BD%8D%E3%81%AE%E5%B7%AE%E5%88%86%E3%82%92%E3%81%9D%E3%81%AE%E5%A0%B4%E3%81%A7%E6%AF%94%E8%BC%83%E3%80%82%E8%BF%BD%E5%8A%A0%E3%83%BB%E5%89%8A%E9%99%A4%E3%83%BB%E5%A4%89%E6%9B%B4%E3%82%92%E8%A1%8C%E7%95%AA%E5%8F%B7%E3%81%A4%E3%81%8D%E3%81%A7%E8%89%B2%E5%88%86%E3%81%91%E3%80%81%E5%A4%89%E6%9B%B4%E8%A1%8C%E3%81%AF%E6%96%87%E5%AD%97%E5%8D%98%E4%BD%8D%E3%81%A7%E3%82%82%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88%E3%80%82%E5%A4%A7%E6%96%87%E5%AD%97%E5%B0%8F%E6%96%87%E5%AD%97%E3%83%BB%E7%A9%BA%E7%99%BD%E3%83%BB%E7%A9%BA%E8%A1%8C%E3%81%AE%E7%84%A1%E8%A6%96%E3%80%81Unified%20diff%20%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%82%82%E3%80%82%E5%85%A5%E5%8A%9B%E3%81%AF%E3%81%A9%E3%81%93%E3%81%AB%E3%82%82%E9%80%81%E4%BF%A1%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E7%84%A1%E6%96%99%E3%83%BB%E7%99%BB%E9%8C%B2%E4%B8%8D%E8%A6%81%E3%83%BB%E3%82%A2%E3%83%83%E3%83%97%E3%83%AD%E3%83%BC%E3%83%890%E3%80%82PocketKit&amp;url=https%3A%2F%2Flinkguard-tools.github.io%2Ftools%2Ftext-diff-checker%2F" target="_blank" rel="noopener noreferrer"><span class="ja">Xでシェア</span><span class="en">Share on X</span></a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+
+  (function () {
+    var jaTitle = document.title;
+    var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+    function setLang(lang, remember) {
+      lang = (lang === 'en') ? 'en' : 'ja';
+      document.documentElement.lang = lang;
+      document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+      var buttons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+      }
+      if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+    setLang(fromUrl || saved || browser, false);
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-lang'), true); });
+    }
+  })();
+
+/* ---------------------------------------------------------------- core */
+/*==CORE-START==*/
+/* --------------------------------------------------------------------------
+   text-diff-checker core — pure functions (no DOM, no network)
+   -------------------------------------------------------------------------- */
+var DF_MAX_LINES = 4000;
+var DF_MAX_D = 1200;
+
+function dfNormNewlines(s) {
+  return String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+}
+
+function dfStripBom(s) {
+  s = String(s == null ? '' : s);
+  if (s.length && s.charCodeAt(0) === 0xFEFF) { return s.slice(1); }
+  return s;
+}
+
+function dfClean(s) {
+  return dfNormNewlines(dfStripBom(s));
+}
+
+function dfSplitLines(s) {
+  s = dfClean(s);
+  if (s === '') { return []; }
+  var lines = s.split('\n');
+  if (lines.length > 1 && lines[lines.length - 1] === '') { lines.pop(); }
+  return lines;
+}
+
+function dfLineKey(text, opts) {
+  var k = text;
+  if (opts && opts.ignoreWhitespace) { k = k.replace(/\s+/g, ' ').trim(); }
+  if (opts && opts.ignoreCase) { k = k.toLowerCase(); }
+  return k;
+}
+
+function dfTokenize(s) {
+  var out = [];
+  var i = 0;
+  var n = s.length;
+  while (i < n) {
+    var c = s.charAt(i);
+    var code = s.charCodeAt(i);
+    if (code >= 0xD800 && code <= 0xDBFF && i + 1 < n) {
+      var d = s.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) { out.push(s.slice(i, i + 2)); i += 2; continue; }
+    }
+    if (/\s/.test(c)) {
+      var j = i + 1;
+      while (j < n) {
+        var cj = s.charAt(j);
+        var cj2 = s.charCodeAt(j);
+        if (cj2 >= 0xD800 && cj2 <= 0xDBFF && j + 1 < n) { break; }
+        if (!/\s/.test(cj)) { break; }
+        j++;
+      }
+      out.push(s.slice(i, j));
+      i = j;
+    } else if (/[A-Za-z0-9_]/.test(c)) {
+      var j2 = i + 1;
+      while (j2 < n && /[A-Za-z0-9_]/.test(s.charAt(j2))) { j2++; }
+      out.push(s.slice(i, j2));
+      i = j2;
+    } else {
+      out.push(c);
+      i++;
+    }
+  }
+  return out;
+}
+
+function dfTokenKey(tok, opts) {
+  var k = tok;
+  if (opts && opts.ignoreWhitespace && /^\s+$/.test(k)) { k = ' '; }
+  if (opts && opts.ignoreCase) { k = k.toLowerCase(); }
+  return k;
+}
+
+/* Classic Myers O((N+M)D) with a trace, guarded by DF_MAX_D.
+   Returns null when the edit distance would exceed the guard. */
+function dfMyers(a, b, eq) {
+  var N = a.length;
+  var M = b.length;
+  var max = N + M;
+  var lim = Math.min(max, DF_MAX_D);
+  var off = lim + 1;
+  var v = new Int32Array(2 * lim + 3);
+  var trace = [];
+  var found = -1;
+  for (var d = 0; d <= lim; d++) {
+    trace.push(v.slice(0));
+    for (var k = -d; k <= d; k += 2) {
+      var x;
+      if (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) {
+        x = v[off + k + 1];
+      } else {
+        x = v[off + k - 1] + 1;
+      }
+      var y = x - k;
+      while (x < N && y < M && eq(a[x], b[y])) { x++; y++; }
+      v[off + k] = x;
+      if (x >= N && y >= M) { found = d; break; }
+    }
+    if (found >= 0) { break; }
+  }
+  if (found < 0) { return null; }
+  var ops = [];
+  var bx = N;
+  var by = M;
+  for (var dd = found; dd > 0; dd--) {
+    var vp = trace[dd];
+    var kk = bx - by;
+    var pk;
+    if (kk === -dd || (kk !== dd && vp[off + kk - 1] < vp[off + kk + 1])) {
+      pk = kk + 1;
+    } else {
+      pk = kk - 1;
+    }
+    var px = vp[off + pk];
+    var py = px - pk;
+    while (bx > px && by > py) { ops.push(['eq', bx - 1, by - 1]); bx--; by--; }
+    if (bx === px) { ops.push(['ins', bx, by - 1]); by--; }
+    else { ops.push(['del', bx - 1, by]); bx--; }
+  }
+  while (bx > 0 && by > 0) { ops.push(['eq', bx - 1, by - 1]); bx--; by--; }
+  while (bx > 0) { ops.push(['del', bx - 1, by]); bx--; }
+  while (by > 0) { ops.push(['ins', bx, by - 1]); by--; }
+  ops.reverse();
+  return ops;
+}
+
+/* Sequence diff with common prefix / suffix trimming.
+   Each op: { op: 'eq'|'del'|'ins', ai, bi } — ai is an index into a, bi into b (-1 when absent). */
+function dfDiffSeq(a, b, eq) {
+  var n = a.length;
+  var m = b.length;
+  var pre = 0;
+  while (pre < n && pre < m && eq(a[pre], b[pre])) { pre++; }
+  var suf = 0;
+  while (suf < n - pre && suf < m - pre && eq(a[n - 1 - suf], b[m - 1 - suf])) { suf++; }
+  var am = a.slice(pre, n - suf);
+  var bm = b.slice(pre, m - suf);
+  var mid = [];
+  var overflow = false;
+  var i;
+  if (am.length === 0) {
+    for (i = 0; i < bm.length; i++) { mid.push({ op: 'ins', ai: -1, bi: pre + i }); }
+  } else if (bm.length === 0) {
+    for (i = 0; i < am.length; i++) { mid.push({ op: 'del', ai: pre + i, bi: -1 }); }
+  } else {
+    var raw = dfMyers(am, bm, eq);
+    if (raw === null) {
+      overflow = true;
+      for (i = 0; i < am.length; i++) { mid.push({ op: 'del', ai: pre + i, bi: -1 }); }
+      for (i = 0; i < bm.length; i++) { mid.push({ op: 'ins', ai: -1, bi: pre + i }); }
+    } else {
+      for (i = 0; i < raw.length; i++) {
+        var r = raw[i];
+        if (r[0] === 'eq') { mid.push({ op: 'eq', ai: pre + r[1], bi: pre + r[2] }); }
+        else if (r[0] === 'del') { mid.push({ op: 'del', ai: pre + r[1], bi: -1 }); }
+        else { mid.push({ op: 'ins', ai: -1, bi: pre + r[2] }); }
+      }
+    }
+  }
+  var out = [];
+  for (i = 0; i < pre; i++) { out.push({ op: 'eq', ai: i, bi: i }); }
+  for (i = 0; i < mid.length; i++) { out.push(mid[i]); }
+  for (i = 0; i < suf; i++) { out.push({ op: 'eq', ai: n - suf + i, bi: m - suf + i }); }
+  out.overflow = overflow;
+  return out;
+}
+
+function dfPushSeg(arr, t, text) {
+  var last = arr.length ? arr[arr.length - 1] : null;
+  if (last && last.t === t) { last.text += text; }
+  else { arr.push({ t: t, text: text }); }
+}
+
+/* Token-level (word / CJK character) diff inside a changed line pair.
+   oldSegs gets eq + del tokens; newSegs gets eq + ins tokens. */
+function dfInline(oldText, newText, opts) {
+  var ta = dfTokenize(oldText);
+  var tb = dfTokenize(newText);
+  var ka = [];
+  var kb = [];
+  var i;
+  for (i = 0; i < ta.length; i++) { ka.push(dfTokenKey(ta[i], opts)); }
+  for (i = 0; i < tb.length; i++) { kb.push(dfTokenKey(tb[i], opts)); }
+  var ops = dfDiffSeq(ka, kb, function (x, y) { return x === y; });
+  var oldSegs = [];
+  var newSegs = [];
+  for (i = 0; i < ops.length; i++) {
+    var o = ops[i];
+    if (o.op === 'eq') {
+      dfPushSeg(oldSegs, 'eq', ta[o.ai]);
+      dfPushSeg(newSegs, 'eq', tb[o.bi]);
+    } else if (o.op === 'del') {
+      dfPushSeg(oldSegs, 'del', ta[o.ai]);
+    } else {
+      dfPushSeg(newSegs, 'ins', tb[o.bi]);
+    }
+  }
+  return { oldSegs: oldSegs, newSegs: newSegs, overflow: !!ops.overflow };
+}
+
+/* Line-level diff: items are [{ no, text }] (no = 1-based line number in the original text).
+   Rows: equal | change | del | ins */
+function dfBuildRows(oldItems, newItems, opts) {
+  var ok = [];
+  var nk = [];
+  var i;
+  for (i = 0; i < oldItems.length; i++) { ok.push(dfLineKey(oldItems[i].text, opts)); }
+  for (i = 0; i < newItems.length; i++) { nk.push(dfLineKey(newItems[i].text, opts)); }
+  var ops = dfDiffSeq(ok, nk, function (x, y) { return x === y; });
+  var rows = [];
+  var added = 0;
+  var removed = 0;
+  var changed = 0;
+  var unchanged = 0;
+  var idx = 0;
+  while (idx < ops.length) {
+    var op = ops[idx];
+    if (op.op === 'eq') {
+      rows.push({
+        type: 'equal',
+        oldNo: oldItems[op.ai].no,
+        newNo: newItems[op.bi].no,
+        text: oldItems[op.ai].text
+      });
+      unchanged++;
+      idx++;
+      continue;
+    }
+    var dels = [];
+    var ins = [];
+    while (idx < ops.length && ops[idx].op !== 'eq') {
+      if (ops[idx].op === 'del') { dels.push(oldItems[ops[idx].ai]); }
+      else { ins.push(newItems[ops[idx].bi]); }
+      idx++;
+    }
+    var pairs = Math.min(dels.length, ins.length);
+    var p;
+    for (p = 0; p < pairs; p++) {
+      var inl = dfInline(dels[p].text, ins[p].text, opts);
+      rows.push({
+        type: 'change',
+        oldNo: dels[p].no,
+        newNo: ins[p].no,
+        oldText: dels[p].text,
+        newText: ins[p].text,
+        oldSegs: inl.oldSegs,
+        newSegs: inl.newSegs
+      });
+      changed++;
+    }
+    for (p = pairs; p < dels.length; p++) {
+      rows.push({ type: 'del', oldNo: dels[p].no, newNo: null, text: dels[p].text });
+    }
+    for (p = pairs; p < ins.length; p++) {
+      rows.push({ type: 'ins', oldNo: null, newNo: ins[p].no, text: ins[p].text });
+    }
+    added += ins.length;
+    removed += dels.length;
+  }
+  return {
+    rows: rows,
+    added: added,
+    removed: removed,
+    changed: changed,
+    unchanged: unchanged,
+    overflow: !!ops.overflow
+  };
+}
+
+/* Unified diff preview text (context 3). Rows come from dfBuildRows. */
+function dfUnified(rows, names) {
+  if (!rows || !rows.length) { return ''; }
+  names = names || { old: 'old', new: 'new' };
+  var lines = [];
+  var i;
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.type === 'equal') {
+      lines.push({ t: 'eq', oldNo: r.oldNo, newNo: r.newNo, text: r.text });
+    } else if (r.type === 'del') {
+      lines.push({ t: 'del', oldNo: r.oldNo, newNo: null, text: r.text });
+    } else if (r.type === 'ins') {
+      lines.push({ t: 'ins', oldNo: null, newNo: r.newNo, text: r.text });
+    } else if (r.type === 'change') {
+      lines.push({ t: 'del', oldNo: r.oldNo, newNo: null, text: r.oldText });
+      lines.push({ t: 'ins', oldNo: null, newNo: r.newNo, text: r.newText });
+    }
+  }
+  var change = [];
+  for (i = 0; i < lines.length; i++) { if (lines[i].t !== 'eq') { change.push(i); } }
+  if (!change.length) { return ''; }
+  var ctx = 3;
+  var ranges = [];
+  var s = Math.max(0, change[0] - ctx);
+  var e = Math.min(lines.length - 1, change[0] + ctx);
+  for (i = 1; i < change.length; i++) {
+    var cs = Math.max(0, change[i] - ctx);
+    var ce = Math.min(lines.length - 1, change[i] + ctx);
+    if (cs <= e + 1) {
+      if (ce > e) { e = ce; }
+    } else {
+      ranges.push([s, e]);
+      s = cs;
+      e = ce;
+    }
+  }
+  ranges.push([s, e]);
+  var oldPre = [0];
+  var newPre = [0];
+  for (i = 0; i < lines.length; i++) {
+    oldPre.push(oldPre[i] + (lines[i].oldNo != null ? 1 : 0));
+    newPre.push(newPre[i] + (lines[i].newNo != null ? 1 : 0));
+  }
+  var out = ['--- ' + names.old, '+++ ' + names.new];
+  for (var ri = 0; ri < ranges.length; ri++) {
+    var a = ranges[ri][0];
+    var b = ranges[ri][1];
+    var oldBefore = oldPre[a];
+    var newBefore = newPre[a];
+    var oldLen = oldPre[b + 1] - oldPre[a];
+    var newLen = newPre[b + 1] - newPre[a];
+    var oldStart = oldLen ? oldBefore + 1 : oldBefore;
+    var newStart = newLen ? newBefore + 1 : newBefore;
+    out.push('@@ -' + oldStart + ',' + oldLen + ' +' + newStart + ',' + newLen + ' @@');
+    for (i = a; i <= b; i++) {
+      var ln = lines[i];
+      var sign = ln.t === 'eq' ? ' ' : (ln.t === 'del' ? '-' : '+');
+      out.push(sign + ln.text);
+    }
+  }
+  return out.join('\n') + '\n';
+}
+
+/* Full comparison from two raw texts. */
+function dfRun(oldText, newText, opts) {
+  opts = opts || {};
+  var rawOld = String(oldText == null ? '' : oldText);
+  var rawNew = String(newText == null ? '' : newText);
+  var res = {
+    state: 'diff',
+    oldCount: 0,
+    newCount: 0,
+    ignored: { old: 0, new: 0 },
+    stats: null,
+    rows: [],
+    unified: '',
+    warnings: [],
+    errors: [],
+    overflow: false,
+    options: opts
+  };
+  var oldClean = dfClean(rawOld);
+  var newClean = dfClean(rawNew);
+  if (oldClean === '' && newClean === '') { res.state = 'empty'; return res; }
+  var oldLines = dfSplitLines(rawOld);
+  var newLines = dfSplitLines(rawNew);
+  res.oldCount = oldLines.length;
+  res.newCount = newLines.length;
+  if (oldLines.length > DF_MAX_LINES || newLines.length > DF_MAX_LINES) {
+    res.state = 'error';
+    res.errors.push({ code: 'too-many-lines', n: Math.max(oldLines.length, newLines.length) });
+    return res;
+  }
+  var oldItems = [];
+  var newItems = [];
+  var i;
+  for (i = 0; i < oldLines.length; i++) { oldItems.push({ no: i + 1, text: oldLines[i] }); }
+  for (i = 0; i < newLines.length; i++) { newItems.push({ no: i + 1, text: newLines[i] }); }
+  if (opts.ignoreBlank) {
+    var o2 = [];
+    var n2 = [];
+    for (i = 0; i < oldItems.length; i++) { if (oldItems[i].text.trim() !== '') { o2.push(oldItems[i]); } }
+    for (i = 0; i < newItems.length; i++) { if (newItems[i].text.trim() !== '') { n2.push(newItems[i]); } }
+    res.ignored = { old: oldItems.length - o2.length, new: newItems.length - n2.length };
+    oldItems = o2;
+    newItems = n2;
+  }
+  var built = dfBuildRows(oldItems, newItems, opts);
+  res.rows = built.rows;
+  res.overflow = built.overflow;
+  var eq = built.unchanged;
+  var total = Math.max(oldItems.length, newItems.length);
+  var sim = total === 0 ? 100 : Math.round(eq / total * 100);
+  res.stats = {
+    added: built.added,
+    removed: built.removed,
+    changed: built.changed,
+    unchanged: eq,
+    similarity: sim,
+    oldCompared: oldItems.length,
+    newCompared: newItems.length
+  };
+  if (/\r/.test(rawOld) || /\r/.test(rawNew) || opts.crlfHint) { res.warnings.push({ code: 'crlf' }); }
+  var tOld = oldClean !== '' && /\n$/.test(oldClean);
+  var tNew = newClean !== '' && /\n$/.test(newClean);
+  if (tOld !== tNew) { res.warnings.push({ code: 'trailing-newline' }); }
+  if (res.ignored.old + res.ignored.new > 0) {
+    res.warnings.push({ code: 'blank-ignored', n: res.ignored.old + res.ignored.new });
+  }
+  if (built.added === 0 && built.removed === 0) {
+    res.state = 'same';
+    if (oldClean !== newClean) { res.warnings.push({ code: 'equal-after-options' }); }
+  } else {
+    res.state = 'diff';
+  }
+  if (built.overflow) { res.warnings.push({ code: 'overflow' }); }
+  res.unified = dfUnified(res.rows, opts.names || { old: 'old', new: 'new' });
+  return res;
+}
+
+/* Collapse unchanged rows beyond `ctx` lines around a change into { skip: n } items. */
+function dfContextItems(rows, ctx) {
+  if (!rows || !rows.length) { return []; }
+  if (ctx == null || ctx < 0) {
+    var all = [];
+    for (var q = 0; q < rows.length; q++) { all.push({ row: rows[q] }); }
+    return all;
+  }
+  var change = [];
+  var i;
+  for (i = 0; i < rows.length; i++) { if (rows[i].type !== 'equal') { change.push(i); } }
+  if (!change.length) { return []; }
+  var keep = {};
+  for (i = 0; i < change.length; i++) {
+    var lo = Math.max(0, change[i] - ctx);
+    var hi = Math.min(rows.length - 1, change[i] + ctx);
+    for (var j = lo; j <= hi; j++) { keep[j] = true; }
+  }
+  var out = [];
+  var run = 0;
+  for (i = 0; i < rows.length; i++) {
+    if (keep[i]) {
+      if (run > 0) { out.push({ skip: run }); run = 0; }
+      out.push({ row: rows[i] });
+    } else {
+      run++;
+    }
+  }
+  if (run > 0) { out.push({ skip: run }); }
+  return out;
+}
+
+function dfMsg(code, en, arg) {
+  var M = {
+    'empty': [
+      '2つのテキストを入力すると、ここに差分が表示されます。',
+      'Paste two texts and their differences appear here.'
+    ],
+    'same': [
+      '差分はありません。2つのテキストは一致しています。',
+      'No differences — the two texts are identical.'
+    ],
+    'trailing-newline': [
+      '末尾の改行が片方だけにあります（最後の改行は比較から外しています）。',
+      'Only one side ends with a newline (the final newline is not compared).'
+    ],
+    'crlf': [
+      'CRLF（Windows の改行）を LF にそろえて比較しました。',
+      'CRLF (Windows) line endings were normalized to LF for comparison.'
+    ],
+    'equal-after-options': [
+      '選択したオプションを無視すると、差分はありません。',
+      'With the selected options ignored, the texts are identical.'
+    ],
+    'blank-ignored': [
+      '空行を ' + (arg == null ? '' : arg) + ' 行まとめて無視しました。',
+      'Ignored ' + (arg == null ? '' : arg) + ' blank line(s).'
+    ],
+    'overflow': [
+      '差分が多すぎる部分は「削除＋追加」のかたまりとして表示しています。',
+      'Parts with too many differences are shown as a block of removals and additions.'
+    ],
+    'too-many-lines': [
+      '行数が多すぎます（1つのテキストにつき最大 4,000 行）。分けて比較してください。',
+      'Too many lines (max 4,000 per text). Split the text and compare in parts.'
+    ],
+    'render-limit': [
+      '表示は先頭 ' + (arg == null ? '' : arg) + ' 行までです（コピーには全体が入ります）。',
+      'Showing the first ' + (arg == null ? '' : arg) + ' rows (copy includes everything).'
+    ]
+  };
+  var row = M[code];
+  if (!row) { return code; }
+  return en ? row[1] : row[0];
+}
+
+function dfSamples() {
+  return {
+    doc: {
+      old: [
+        '第1条（目的）',
+        '本契約は、甲が乙に提供するソフトウェアの利用条件を定めるものとする。',
+        '',
+        '第2条（期間）',
+        '本契約の有効期間は、2026年1月1日から2026年12月31日までとする。',
+        '期間満了の1か月前までに双方から申し出がない場合、1年間更新される。',
+        '',
+        '第3条（料金）',
+        '利用料金は月額 9,800 円（税別）とし、毎月末日までに支払うものとする。'
+      ].join('\n'),
+      new: [
+        '第1条（目的）',
+        '本契約は、甲が乙に提供するソフトウェアおよびサポートの利用条件を定めるものとする。',
+        '',
+        '第2条（期間）',
+        '本契約の有効期間は、2026年1月1日から2027年12月31日までとする。',
+        '期間満了の1か月前までに双方から申し出がない場合、1年間更新される。',
+        '',
+        '第3条（料金）',
+        '利用料金は月額 9,800 円（税込）とし、毎月末日までに支払うものとする。'
+      ].join('\n')
+    },
+    config: {
+      old: [
+        '{',
+        '  "name": "pocketkit-app",',
+        '  "version": "1.2.0",',
+        '  "port": 3000,',
+        '  "debug": true,',
+        '  "features": ["export", "search"]',
+        '}'
+      ].join('\n'),
+      new: [
+        '{',
+        '  "name": "pocketkit-app",',
+        '  "version": "1.3.0",',
+        '  "port": 8080,',
+        '  "debug": false,',
+        '  "features": ["export", "search", "diff"]',
+        '}'
+      ].join('\n')
+    },
+    code: {
+      old: [
+        'id,name,plan',
+        '1,佐藤,free',
+        '2,鈴木,pro',
+        '3,高橋,free'
+      ].join('\n'),
+      new: [
+        'id,name,plan',
+        '1,佐藤,pro',
+        '2,鈴木,pro',
+        '4,田中,free'
+      ].join('\n')
+    }
+  };
+}
+/*==CORE-END==*/
+(function () {
+  var oldEl = document.getElementById('oldText');
+  var newEl = document.getElementById('newText');
+  var oldFileEl = document.getElementById('oldFile');
+  var newFileEl = document.getElementById('newFile');
+  var oldInfoEl = document.getElementById('oldInfo');
+  var newInfoEl = document.getElementById('newInfo');
+  var samplesEl = document.getElementById('samples');
+  var swapEl = document.getElementById('swap');
+  var clearEl = document.getElementById('clear');
+  var optCaseEl = document.getElementById('optCase');
+  var optWsEl = document.getElementById('optWs');
+  var optBlankEl = document.getElementById('optBlank');
+  var optContextEl = document.getElementById('optContext');
+  var statusEl = document.getElementById('status');
+  var statsEl = document.getElementById('stats');
+  var warningsEl = document.getElementById('warnings');
+  var diffEl = document.getElementById('diff');
+  var diffNoteEl = document.getElementById('diffNote');
+  var copyUnifiedEl = document.getElementById('copyUnified');
+  var downloadEl = document.getElementById('downloadDiff');
+  var copyStatusEl = document.getElementById('copyStatus');
+  var unifiedEl = document.getElementById('unifiedOut');
+
+  var RENDER_MAX = 1500;
+  var state = { res: null, timer: 0, oldFile: '', newFile: '', sample: 'doc', copyTimer: 0, oldCrlf: false, newCrlf: false };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ja';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function jp(ja, en) {
+    return '<span class="ja">' + ja + '</span><span class="en">' + en + '</span>';
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  function tile(value, label) {
+    return '<div><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function fd(cls, badge, text) {
+    return '<li class="fd ' + cls + '"><span class="fbadge">' + badge + '</span><span class="fdtext">' + text + '</span></li>';
+  }
+
+  function countLines(s) {
+    if (!s) { return 0; }
+    var t = dfClean(s);
+    var n = t.split('\n').length;
+    if (n > 1 && t.charAt(t.length - 1) === '\n') { n--; }
+    return n;
+  }
+
+  function infoText(text, fileName) {
+    var en = lang() === 'en';
+    var lines = countLines(text);
+    var chars = text ? text.length : 0;
+    var base = en ? (lines + ' line' + (lines === 1 ? '' : 's') + ' · ' + chars + ' chars')
+                  : (lines + ' 行 · ' + chars + ' 文字');
+    if (fileName) {
+      base = (en ? 'File: ' : 'ファイル: ') + fileName + ' · ' + base;
+    }
+    return base;
+  }
+
+  function renderInfo() {
+    oldInfoEl.textContent = infoText(oldEl.value, state.oldFile);
+    newInfoEl.textContent = infoText(newEl.value, state.newFile);
+  }
+
+  function segsHtml(segs, kind) {
+    var out = '';
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      if (s.t === 'eq') { out += esc(s.text); }
+      else if (kind === 'old' && s.t === 'del') { out += '<del>' + esc(s.text) + '</del>'; }
+      else if (kind === 'new' && s.t === 'ins') { out += '<ins>' + esc(s.text) + '</ins>'; }
+    }
+    return out;
+  }
+
+  function rowHtml(r) {
+    if (r.type === 'equal') {
+      return '<div class="df-line df-eq"><span class="df-no">' + r.oldNo + '</span><span class="df-no">' + r.newNo +
+        '</span><span class="df-sign"> </span><span class="df-text">' + esc(r.text) + '</span></div>';
+    }
+    if (r.type === 'del') {
+      return '<div class="df-line df-del"><span class="df-no">' + r.oldNo + '</span><span class="df-no"></span>' +
+        '<span class="df-sign">-</span><span class="df-text">' + esc(r.text) + '</span></div>';
+    }
+    if (r.type === 'ins') {
+      return '<div class="df-line df-ins"><span class="df-no"></span><span class="df-no">' + r.newNo + '</span>' +
+        '<span class="df-sign">+</span><span class="df-text">' + esc(r.text) + '</span></div>';
+    }
+    return '<div class="df-pair">' +
+      '<div class="df-line df-chg df-chg-old"><span class="df-no">' + r.oldNo + '</span><span class="df-no"></span>' +
+      '<span class="df-sign">-</span><span class="df-text">' + segsHtml(r.oldSegs, 'old') + '</span></div>' +
+      '<div class="df-line df-chg df-chg-new"><span class="df-no"></span><span class="df-no">' + r.newNo + '</span>' +
+      '<span class="df-sign">+</span><span class="df-text">' + segsHtml(r.newSegs, 'new') + '</span></div>' +
+      '</div>';
+  }
+
+  function skipHtml(n) {
+    return '<div class="df-skip">' + jp('⋯ ' + n + ' 行省略（同じ内容） ⋯', '⋯ ' + n + ' unchanged line' + (n === 1 ? '' : 's') + ' hidden ⋯') + '</div>';
+  }
+
+  function renderStatus(res) {
+    var en = lang() === 'en';
+    if (!res || res.state === 'empty') { statusEl.textContent = dfMsg('empty', en); return; }
+    if (res.state === 'error') { statusEl.textContent = dfMsg(res.errors[0].code, en, res.errors[0].n); return; }
+    if (res.state === 'same') { statusEl.textContent = dfMsg('same', en); return; }
+    var st = res.stats;
+    statusEl.textContent = en
+      ? 'Differences found: +' + st.added + ' / −' + st.removed + ' lines (' + st.changed + ' changed) · ' + st.similarity + '% match'
+      : '差分あり: 追加 ' + st.added + ' 行 / 削除 ' + st.removed + ' 行 / 変更 ' + st.changed + ' 行 ・ 一致率 ' + st.similarity + '%';
+  }
+
+  function renderStats(res) {
+    var en = lang() === 'en';
+    if (!res || res.state === 'empty' || res.state === 'error') {
+      statsEl.innerHTML = tile('—', en ? 'Added' : '追加') + tile('—', en ? 'Removed' : '削除') +
+        tile('—', en ? 'Changed' : '変更') + tile('—', en ? 'Match' : '一致率');
+      return;
+    }
+    var st = res.stats;
+    statsEl.innerHTML =
+      tile('+' + st.added, en ? 'Added' : '追加') +
+      tile('−' + st.removed, en ? 'Removed' : '削除') +
+      tile(String(st.changed), en ? 'Changed' : '変更') +
+      tile(st.similarity + '%', en ? 'Match' : '一致率');
+  }
+
+  function renderWarnings(res) {
+    var en = lang() === 'en';
+    var html = '';
+    if (res && res.warnings) {
+      for (var i = 0; i < res.warnings.length; i++) {
+        var w = res.warnings[i];
+        var cls = (w.code === 'overflow' || w.code === 'equal-after-options') ? 'fd-warn' : 'fd-info';
+        var badge = cls === 'fd-warn' ? (en ? 'NOTE' : '注意') : (en ? 'INFO' : '情報');
+        html += fd(cls, badge, esc(dfMsg(w.code, en, w.n)));
+      }
+    }
+    warningsEl.innerHTML = html;
+  }
+
+  function renderDiff(res) {
+    var en = lang() === 'en';
+    diffNoteEl.textContent = '';
+    if (!res || res.state === 'empty') {
+      diffEl.innerHTML = '<div class="df-empty">' + esc(dfMsg('empty', en)) + '</div>';
+      return;
+    }
+    if (res.state === 'error') {
+      diffEl.innerHTML = '<div class="df-empty">' + esc(dfMsg(res.errors[0].code, en, res.errors[0].n)) + '</div>';
+      return;
+    }
+    if (res.state === 'same') {
+      diffEl.innerHTML = '<div class="df-empty df-same">✓ ' + esc(dfMsg('same', en)) + '</div>';
+      return;
+    }
+    var ctx = optContextEl.checked ? 3 : -1;
+    var items = dfContextItems(res.rows, ctx);
+    var out = [];
+    var n = items.length > RENDER_MAX ? RENDER_MAX : items.length;
+    for (var i = 0; i < n; i++) {
+      var it = items[i];
+      if (it.skip != null) { out.push(skipHtml(it.skip)); }
+      else { out.push(rowHtml(it.row)); }
+    }
+    if (items.length > RENDER_MAX) {
+      out.push(skipHtml(items.length - RENDER_MAX));
+      diffNoteEl.textContent = dfMsg('render-limit', en, RENDER_MAX);
+    }
+    diffEl.innerHTML = out.join('');
+  }
+
+  function render() {
+    var en = lang() === 'en';
+    var opts = {
+      ignoreCase: !!optCaseEl.checked,
+      ignoreWhitespace: !!optWsEl.checked,
+      ignoreBlank: !!optBlankEl.checked,
+      crlfHint: state.oldCrlf || state.newCrlf,
+      names: en ? { old: 'before', new: 'after' } : { old: '変更前', new: '変更後' }
+    };
+    var res = dfRun(oldEl.value, newEl.value, opts);
+    state.res = res;
+    renderInfo();
+    renderStatus(res);
+    renderStats(res);
+    renderWarnings(res);
+    renderDiff(res);
+    if (unifiedEl) { unifiedEl.textContent = res.unified; }
+    var has = !!res.unified;
+    copyUnifiedEl.disabled = !has;
+    downloadEl.disabled = !has;
+  }
+
+  function schedule() {
+    if (state.timer) { clearTimeout(state.timer); }
+    state.timer = setTimeout(function () { state.timer = 0; render(); }, 180);
+  }
+
+  function loadSample(id) {
+    var all = dfSamples();
+    var s = all[id] || all.doc;
+    state.sample = id;
+    state.oldFile = '';
+    state.newFile = '';
+    state.oldCrlf = false;
+    state.newCrlf = false;
+    oldEl.value = s.old;
+    newEl.value = s.new;
+    var btns = samplesEl.querySelectorAll('.df-sample');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-sample') === id) { btns[i].classList.add('is-active'); }
+      else { btns[i].classList.remove('is-active'); }
+    }
+    render();
+  }
+
+  function swapAll() {
+    var t = oldEl.value;
+    oldEl.value = newEl.value;
+    newEl.value = t;
+    var f = state.oldFile;
+    state.oldFile = state.newFile;
+    state.newFile = f;
+    var c = state.oldCrlf;
+    state.oldCrlf = state.newCrlf;
+    state.newCrlf = c;
+    render();
+  }
+
+  function clearAll() {
+    oldEl.value = '';
+    newEl.value = '';
+    state.oldFile = '';
+    state.newFile = '';
+    state.oldCrlf = false;
+    state.newCrlf = false;
+    oldFileEl.value = '';
+    newFileEl.value = '';
+    var btns = samplesEl.querySelectorAll('.df-sample');
+    for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('is-active'); }
+    render();
+  }
+
+  function clearSampleMarks() {
+    var btns = samplesEl.querySelectorAll('.df-sample');
+    for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('is-active'); }
+  }
+
+  function readFile(file, which) {
+    if (!file) { return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result == null ? '' : reader.result);
+      clearSampleMarks();
+      if (which === 'old') {
+        oldEl.value = text;
+        state.oldFile = file.name;
+        state.oldCrlf = /\r/.test(text);
+      } else {
+        newEl.value = text;
+        state.newFile = file.name;
+        state.newCrlf = /\r/.test(text);
+      }
+      render();
+    };
+    reader.readAsText(file);
+  }
+
+  function flashCopy(msg) {
+    copyStatusEl.textContent = msg;
+    if (state.copyTimer) { clearTimeout(state.copyTimer); }
+    state.copyTimer = setTimeout(function () { copyStatusEl.textContent = ''; state.copyTimer = 0; }, 2000);
+  }
+
+  /* ---------------------------------------------------------------- wiring */
+
+  oldEl.addEventListener('input', function () { state.oldCrlf = false; schedule(); });
+  newEl.addEventListener('input', function () { state.newCrlf = false; schedule(); });
+  optCaseEl.addEventListener('change', render);
+  optWsEl.addEventListener('change', render);
+  optBlankEl.addEventListener('change', render);
+  optContextEl.addEventListener('change', render);
+
+  oldFileEl.addEventListener('change', function () { readFile(oldFileEl.files && oldFileEl.files[0], 'old'); });
+  newFileEl.addEventListener('change', function () { readFile(newFileEl.files && newFileEl.files[0], 'new'); });
+
+  samplesEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== samplesEl && !(t.classList && t.classList.contains('df-sample'))) { t = t.parentNode; }
+    if (t && t !== samplesEl) { loadSample(t.getAttribute('data-sample')); }
+  });
+  swapEl.addEventListener('click', swapAll);
+  clearEl.addEventListener('click', clearAll);
+
+  copyUnifiedEl.addEventListener('click', function () {
+    if (!state.res || !state.res.unified) { return; }
+    var en = lang() === 'en';
+    copyText(state.res.unified, function () { flashCopy(en ? 'Copied' : 'コピーしました'); });
+  });
+
+  downloadEl.addEventListener('click', function () {
+    if (!state.res || !state.res.unified) { return; }
+    var blob = new Blob([state.res.unified], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'pocketkit-text-diff.diff';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  var langBtns = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < langBtns.length; i++) {
+    langBtns[i].addEventListener('click', function () { setTimeout(render, 0); });
+  }
+
+  loadSample('doc');
+})();
+</script>
+</body>
+</html>
