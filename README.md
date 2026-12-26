@@ -50,9 +50,9 @@ Each tool is one HTML file. Open it in a browser and the file you drop in is rea
 | [JWT decoder — header, payload, expiry countdown](https://linkguard-tools.github.io/tools/jwt-decoder/) | Paste a JWT to decode its header and payload locally: claim meanings, a live countdown to exp, nbf and iat, alg warnings (none, missing signature) and the signature length. No signature verification — nothing uploaded |
 | [Text diff checker — line and word highlights](https://linkguard-tools.github.io/tools/text-diff-checker/) | Paste two texts to compare them line by line: added, removed and changed lines with line numbers, word-level highlights, ignore case/whitespace/blank lines, unified diff copy and .diff download. Nothing uploaded |
 
-## 25 paid tools (bought once)
+## 26 paid tools (bought once)
 
-Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
+Desktop apps, Notion templates, a WordPress plugin, Chrome extensions and an Excel pack. One-time purchase on BOOTH; on Gumroad the extensions also have optional Pro plans.
 
 **Desktop apps (Windows / macOS / Linux, Python 3.10+)**
 
@@ -79,6 +79,10 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 - [LIFE IS RPG](https://linkguard-tools.github.io/#life-is-rpg) — gamified Notion life OS v2.1: one-tap checkboxes, Lv.1 start, 11 databases with the backstage ones kept on a settings page, bosses and titles, 8 themes (EN + JA), no AI
 
+**Excel pack (no install)**
+
+- [2027 Japan Tax Filing Spreadsheet Pack](https://linkguard-tools.github.io/#tax-prep-2027) — zero-install Excel / Google Sheets workbook ×2 (7 sheets, 625 formulas, 0 errors), a Notion import pack and a 43-item checklist for the Reiwa 8 tax year (filed 16 Feb – 15 Mar 2027); ¥1,980 on BOOTH / $14 on Gumroad ($10.50 with POCKET25); sold on its own (not in the All-Access Bundle)
+
 **WordPress**
 
 - [InvoiceKit](https://linkguard-tools.github.io/#invoicekit) — qualified invoices, delivery notes and receipts for WooCommerce
@@ -95,7 +99,7 @@ Desktop apps, Notion templates, a WordPress plugin and Chrome extensions. One-ti
 
 The site behind https://linkguard-tools.github.io/, published with GitHub Pages from `main`:
 
-- `index.html` — the store page (25 paid tools and 37 free tools, both languages)
+- `index.html` — the store page (26 paid tools and 37 free tools, both languages)
 - `tools/` — the 37 free browser tools and their index
 - `privacy.html`, `terms.html`, `uninstall.html` — legal pages
 - `sitemap.xml`, `robots.txt`
