@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027年 確定申告パック 無料Web体験版 — 簡易シミュレーション＆43項目チェックリストお試し | PocketKit</title>
+<meta name="description" content="2027年 確定申告・副業＆フリーランス実務パックの無料Web体験版。売上・経費・青色申告区分（65万／55万／10万／白色）を選ぶだけで課税所得と税の目安をその場で試算し、43項目チェックリストの先頭10項目を実際にチェックできます。インストール不要・登録不要・入力は送信されません。">
+<link rel="canonical" href="https://linkguard-tools.github.io/tools/tax-prep-2027-demo/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="2027年 確定申告パック 無料Web体験版 — 簡易シミュレーション＆43項目チェックリストお試し | PocketKit">
+<meta name="twitter:title" content="2027年 確定申告パック 無料Web体験版 — 簡易シミュレーション＆43項目チェックリストお試し | PocketKit">
+<meta name="twitter:description" content="売上・経費・青色申告区分（65万／55万／10万）を選ぶだけで課税所得と税の目安をその場で試算。43項目チェックリストの先頭10項目も実際にチェック可能。インストール不要・送信ゼロ・登録不要の無料体験版。">
+<meta name="twitter:image" content="https://linkguard-tools.github.io/og.png">
+<meta name="twitter:image:alt" content="2027年 確定申告パック 無料Web体験版 | PocketKit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketKit">
+<meta property="og:title" content="2027年 確定申告パック 無料Web体験版 — 簡易シミュレーション＆43項目チェックリストお試し | PocketKit">
+<meta property="og:description" content="売上・経費・青色申告区分（65万／55万／10万）を選ぶだけで課税所得と税の目安をその場で試算。43項目チェックリストの先頭10項目も実際にチェック可能。インストール不要・送信ゼロ・登録不要の無料体験版。">
+<meta property="og:url" content="https://linkguard-tools.github.io/tools/tax-prep-2027-demo/">
+<meta property="og:image" content="https://linkguard-tools.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101420'/%3E%3Cpath d='M26 23v-3.5a6 6 0 0 1 12 0V23' stroke='%23ffcd6e' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='22' width='38' height='27' rx='7' fill='%23ffb020'/%3E%3Crect x='13' y='22' width='38' height='9' rx='4.5' fill='%23ffcd6e'/%3E%3Crect x='28' y='27' width='8' height='9' rx='2' fill='%23111017'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #0d0e12; --ink-2: #2f323b; --muted: #6b7080;
+    --line: #e6e7ee; --line-2: #f0f1f5; --bg: #fafafb; --card: #fff;
+    --radius: 18px; --max: 1120px;
+    --shadow-sm: 0 1px 2px rgba(13,14,18,.05), 0 6px 18px rgba(13,14,18,.04);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --amber: #b45309; --amber-dark: #8a3f05; --amber-bg: #fff8e6; --amber-line: #f0d9a8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.15; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  img, svg { max-width: 100%; }
+  ::selection { background: #0d0e12; color: #fff; }
+
+  .en { display: none; }
+  html[lang="en"] .ja { display: none; }
+  html[lang="en"] .en { display: inline; }
+  html[lang="en"] .en.block { display: block; }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,251,.88);
+    backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid rgba(230,231,238,.85);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(145deg, #2b2e37, #0d0e12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(13,14,18,.22);
+  }
+  .logo-name { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; margin-left: 4px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
+    padding: 6px 0; border-bottom: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); border-color: var(--line); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 5px 10px; color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav-cta {
+    text-decoration: none; background: var(--ink); color: #fff; font-size: 13px;
+    font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #23262e; }
+  .nav-badge { font-family: var(--mono); font-size: 10.5px; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 640px) { .nav-badge { display: none; } }
+
+  /* hero */
+  .hero { padding: 44px 0 26px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--bg)); }
+  .hero h1 { font-size: clamp(26px, 3.4vw, 40px); margin-top: 12px; letter-spacing: -0.045em; }
+  .hero h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .hero .lead { margin-top: 14px; color: var(--ink-2); max-width: 48em; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  }
+
+  /* sections */
+  .app { padding: 26px 0 8px; }
+  .stepno { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--amber); margin: 14px 0 4px; }
+  .sec-h { font-size: clamp(20px, 2.6vw, 28px); letter-spacing: -0.03em; }
+  .sec-lead { margin-top: 8px; color: var(--ink-2); font-size: 14px; max-width: 60em; line-height: 1.75; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 22px; margin-top: 14px;
+  }
+  .field { margin-bottom: 14px; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; line-height: 1.55;
+  }
+  input[type="text"]:focus, select:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid #0d0e12; outline-offset: 1px;
+  }
+  .yenwrap { position: relative; }
+  .yenwrap .yen { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 13px; color: var(--muted); pointer-events: none; }
+  .yenwrap input { padding-left: 26px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid transparent; background: #fff; color: var(--ink);
+    cursor: pointer; font-family: inherit; line-height: 1.4;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #23262e; }
+  .btn-ghost { border-color: var(--line); color: var(--ink-2); background: #fff; }
+  .btn-ghost:hover { border-color: #cfd2dc; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: var(--amber-dark); }
+  .hint { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.65; }
+  .toolnote { margin-top: 14px; font-size: 12.5px; color: var(--muted); max-width: 66em; line-height: 1.7; }
+
+  .sim-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 22px; }
+  @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+  .resgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 420px) { .resgrid { grid-template-columns: 1fr; } }
+  .res { background: #fbfbfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 11px; }
+  .res b { display: block; font-size: 18px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .res .rl { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--muted); margin-top: 1px; }
+  .res .rl .en { font-family: var(--mono); }
+  .res.hot { background: var(--amber-bg); border-color: var(--amber-line); }
+  .res.hot b { color: var(--amber-dark); }
+  .diffbox { margin-top: 12px; background: linear-gradient(180deg, #fffdf5, var(--amber-bg)); border: 1px solid var(--amber-line); border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.65; color: #5a4708; }
+  .diffbox b { font-size: 15px; color: var(--amber-dark); }
+  .diffbox .small { display: block; margin-top: 4px; font-size: 11.5px; color: #7a6417; }
+
+  .cmpwrap { margin-top: 16px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 540px; }
+  .cmp th, .cmp td { padding: 8px 11px; border-bottom: 1px solid var(--line-2); text-align: left; white-space: nowrap; }
+  .cmp th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; color: var(--muted); background: #fbfbfd; font-weight: 600; }
+  .cmp td.num, .cmp th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .cmp tr.sel td { background: var(--amber-bg); font-weight: 700; }
+  .cmp tr.sel td:first-child::before { content: "▶ "; color: var(--amber); }
+  .cmp tbody tr:last-child td { border-bottom: none; }
+
+  /* checklist */
+  .progress-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .progress-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .bar { height: 10px; background: #eceef4; border-radius: 999px; overflow: hidden; margin-top: 8px; min-width: 220px; }
+  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), #e0a030); border-radius: 999px; transition: width .2s ease; }
+  .progress-count { font-size: 20px; font-weight: 800; color: var(--amber); font-family: var(--mono); white-space: nowrap; }
+  .progress-count small { font-size: 11px; color: var(--muted); font-weight: 600; font-family: var(--sans); }
+  .cl-tools { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .saved { font-size: 12px; color: var(--muted); }
+  .saved.ok { color: #12803f; font-weight: 700; }
+  .phase { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .phase.done { border-color: #f0d9a8; }
+  .phase.done .phase-head { background: var(--amber-bg); }
+  .phase-head { display: flex; align-items: flex-start; gap: 11px; padding: 11px 14px; background: #fbfbfd; border-bottom: 1px solid var(--line); }
+  .phase-num { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: var(--amber); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .phase-title { font-size: 15px; margin: 0; }
+  .phase-note { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; }
+  .phase-count { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--amber-dark); white-space: nowrap; background: #fff2e0; border-radius: 999px; padding: 3px 9px; }
+  .phase ul { list-style: none; margin: 0; padding: 4px 0; }
+  .phase li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 14px; border-bottom: 1px dashed #e6ecf2; }
+  .phase li:last-child { border-bottom: none; }
+  .phase li:hover { background: #fbfdff; }
+  .phase input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none; width: 20px; height: 20px; flex: 0 0 20px; margin: 2px 0 0;
+    border: 2px solid #9fb2c6; border-radius: 6px; background: #fff; display: inline-grid; place-content: center; cursor: pointer;
+  }
+  .phase input[type="checkbox"]::after {
+    content: ""; width: 11px; height: 6px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+    transform: rotate(-45deg) translate(1px, -2px); display: none;
+  }
+  .phase input[type="checkbox"]:checked { background: var(--amber); border-color: var(--amber); }
+  .phase input[type="checkbox"]:checked::after { display: block; }
+  .phase label { cursor: pointer; flex: 1; font-size: 13.5px; line-height: 1.6; }
+  .phase input[type="checkbox"]:checked + label { color: #7b8794; text-decoration: line-through; text-decoration-color: #a8b4c0; }
+
+  .callout { margin-top: 16px; background: linear-gradient(180deg, #fffdf5, var(--amber-bg)); border: 1px solid var(--amber-line); border-radius: 12px; padding: 13px 15px; font-size: 13.5px; color: #5a4708; line-height: 1.7; }
+  .callout .row { margin-top: 10px; }
+  .complete-note { margin-top: 12px; font-size: 13px; font-weight: 700; color: #0f6b36; background: #eef9f2; border: 1px solid #d6efdf; border-radius: 10px; padding: 9px 12px; }
+
+  /* cta */
+  .cta { background: #0d0e12; color: #f4f5f8; padding: 46px 0; margin-top: 34px; }
+  .cta .eyebrow { color: #9aa0b0; }
+  .cta h2 { color: #fff; font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
+  .cta p { margin-top: 12px; color: #b9bfcd; font-size: 14.5px; max-width: 52em; }
+  .cta .row { margin-top: 20px; }
+  .cta .btn-primary { background: #fff; color: #0d0e12; }
+  .cta .btn-primary:hover { background: #e9ebf2; }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+  .cta .btn-ghost:hover { border-color: rgba(255,255,255,.6); }
+  .cta .btn-amber { background: #ffcd6e; color: #3a2a05; }
+  .cta .btn-amber:hover { background: #ffd98c; }
+  .cta small { display: block; margin-top: 12px; color: #8b93a5; font-size: 12px; line-height: 1.7; max-width: 60em; }
+  .incl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; max-width: 880px; }
+  @media (max-width: 720px) { .incl { grid-template-columns: 1fr; } }
+  .incl li { border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #d8dce7; line-height: 1.6; }
+  .incl b { color: #fff; }
+
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--line); background: var(--bg); }
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .foot p { font-size: 12px; color: var(--muted); }
+  .foot a { font-size: 12.5px; color: var(--ink-2); text-decoration: none; margin-right: 14px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .brandline { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #0f6b36; }
+  .foot .brandline b { font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://linkguard-tools.github.io/#organization",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "logo": { "@type": "ImageObject", "url": "https://linkguard-tools.github.io/og.png", "width": 1200, "height": 630 },
+   "email": "pocketkit.support@gmail.com",
+   "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "email": "pocketkit.support@gmail.com", "availableLanguage": ["Japanese", "English"] }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://linkguard-tools.github.io/#website",
+   "name": "PocketKit",
+   "url": "https://linkguard-tools.github.io/",
+   "inLanguage": ["ja", "en"],
+   "publisher": { "@id": "https://linkguard-tools.github.io/#organization" }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://linkguard-tools.github.io/tools/tax-prep-2027-demo/#webapp",
+   "name": "2027年 確定申告パック 無料Web体験版（簡易シミュレーション＆43項目チェックリストお試し）",
+   "alternateName": "2027 Tax Filing Pack — free web demo",
+   "url": "https://linkguard-tools.github.io/tools/tax-prep-2027-demo/",
+   "description": "2027年 確定申告・副業＆フリーランス実務パックの無料Web体験版。売上・経費・青色申告区分から課税所得と税の目安を試算し、43項目チェックリストの先頭10項目をブラウザで試せる。入力は送信されません。",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript. Runs entirely in the browser; nothing is uploaded.",
+   "isAccessibleForFree": true,
+   "inLanguage": ["ja", "en"],
+   "image": "https://linkguard-tools.github.io/og.png",
+   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+   "publisher": { "@id": "https://linkguard-tools.github.io/#organization" },
+   "isPartOf": { "@id": "https://linkguard-tools.github.io/#website" }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "PocketKit", "item": "https://linkguard-tools.github.io/" },
+    { "@type": "ListItem", "position": 2, "name": "無料ブラウザツール", "item": "https://linkguard-tools.github.io/tools/" },
+    { "@type": "ListItem", "position": 3, "name": "2027年 確定申告パック 無料Web体験版", "item": "https://linkguard-tools.github.io/tools/tax-prep-2027-demo/" }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body data-title-en="2027 Tax Filing Pack — free web demo: quick estimate &amp; first 10 checklist items | PocketKit">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="../../index.html" aria-label="PocketKit">
+      <span class="logo-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+          <rect x="3" y="8" width="18" height="12" rx="3"/>
+          <path d="M3 12.5h18"/>
+        </svg></span>
+      <span class="logo-name">PocketKit</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="#sim"><span class="ja">簡易シミュレーション</span><span class="en">Quick estimate</span></a>
+      <a href="#checklist"><span class="ja">チェックリストお試し</span><span class="en">Checklist demo</span></a>
+      <a href="../../index.html#tax-prep-2027"><span class="ja">商品ページ</span><span class="en">Product page</span></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-badge">🔒 <span class="ja">0アップロード</span><span class="en">0 uploads</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="#buy"><span class="ja">完全版を見る</span><span class="en">Full pack</span></a>
+    </div>
+  </div>
+</header>
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="ja">無料Web体験版 ／ インストール不要 ／ 送信ゼロ</span><span class="en">Free web demo · no install · zero uploads</span></p>
+    <h1>
+      <span class="ja">2027年 確定申告パックを、<br><span class="thin">1分、触ってから決める。</span></span>
+      <span class="en">Try the 2027 tax pack<br><span class="thin">for a minute before you buy.</span></span>
+    </h1>
+    <p class="lead">
+      <span class="ja">売上・経費・青色申告の区分（65万／55万／10万／白色）を選ぶと、課税所得と税の目安をその場で計算。43項目の提出前チェックリストのうち先頭10項目も、実際にチェックしてこの端末に保存できます。開くだけ・約1分・無料。入力はどこにも送信しません。</span>
+      <span class="en">Pick your sales, expenses and filing category (blue 650k / 550k / 100k, or white) and see an estimate of taxable income and tax on the spot. You can also tick the first 10 of the 43 pre-submit checklist items and save them in this browser. No install, about a minute, free — nothing is uploaded.</span>
+    </p>
+    <ul class="chips">
+      <li class="chip"><span class="ja">100%ブラウザ完結</span><span class="en">Runs in your browser</span></li>
+      <li class="chip"><span class="ja">登録不要</span><span class="en">No sign-up</span></li>
+      <li class="chip"><span class="ja">サーバー送信なし</span><span class="en">No server of ours</span></li>
+      <li class="chip"><span class="ja">無料・回数制限なし</span><span class="en">Free, unlimited</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ① 簡易シミュレーション -->
+<section class="app" id="sim">
+  <div class="wrap">
+    <p class="stepno">STEP 1</p>
+    <h2 class="sec-h"><span class="ja">簡易シミュレーション — 課税所得と税の目安</span><span class="en">Quick estimate — taxable income and tax</span></h2>
+    <p class="sec-lead">
+      <span class="ja">完全版の同梱Excel「年間ダッシュボード」と同じ考え方で、目安をその場で出します（基礎控除は令和8年分：合計所得4,890,000円以下104万円／6,550,000円以下67万円／2,350万円以下62万円ほか、所得税は速算表＋復興特別所得税2.1%、住民税は所得割10%＋均等割5,000円の仮置き）。</span>
+      <span class="en">The same approach as the full pack's Excel dashboard: basic deduction for Reiwa 8 (¥1.04M up to ¥4.89M of income, ¥670k up to ¥6.55M, ¥620k up to ¥23.5M and so on), income tax by the official rate table plus the 2.1% reconstruction surtax, and resident tax as a flat 10% plus ¥5,000.</span>
+    </p>
+
+    <div class="panel">
+      <div class="sim-grid">
+        <div>
+          <div class="field">
+            <label class="lbl" for="revenue"><span class="ja">売上（年間・税抜）</span><span class="en">Sales (yearly, before tax)</span></label>
+            <div class="yenwrap"><span class="yen" aria-hidden="true">¥</span><input type="text" id="revenue" inputmode="numeric" autocomplete="off" value="4,600,000" aria-describedby="simNote"></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="expense"><span class="ja">経費（年間・家事按分後）</span><span class="en">Expenses (yearly, after household-use allocation)</span></label>
+            <div class="yenwrap"><span class="yen" aria-hidden="true">¥</span><input type="text" id="expense" inputmode="numeric" autocomplete="off" value="221,510"></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="blue"><span class="ja">申告の区分（青色申告特別控除）</span><span class="en">Filing category (blue-return deduction)</span></label>
+            <select id="blue">
+              <option value="65" selected>青色申告（65万円控除）／ Blue 650,000</option>
+              <option value="55">青色申告（55万円控除）／ Blue 550,000</option>
+              <option value="10">青色申告（10万円控除）／ Blue 100,000</option>
+              <option value="0">白色申告（控除なし）／ White (no deduction)</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label class="lbl" for="salary"><span class="ja">給与所得（副業の場合・任意）</span><span class="en">Salary income (side job, optional)</span></label>
+              <div class="yenwrap"><span class="yen" aria-hidden="true">¥</span><input type="text" id="salary" inputmode="numeric" autocomplete="off" value="0"></div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="otherded"><span class="ja">その他の所得控除（任意）</span><span class="en">Other income deductions (optional)</span></label>
+              <div class="yenwrap"><span class="yen" aria-hidden="true">¥</span><input type="text" id="otherded" inputmode="numeric" autocomplete="off" value="0"></div>
+            </div>
+          </div>
+          <p class="hint" id="simNote">
+            <span class="ja">「その他の所得控除」は、社会保険料・iDeCo・小規模企業共済・生命保険・地震保険・医療費・ふるさと納税などの合計です（完全版のExcel「控除漏れチェック」12項目で自動集計）。売上は税抜、経費は家事按分後の金額で入力してください。</span>
+            <span class="en">“Other income deductions” is the total of social insurance, iDeCo, small-business mutual aid, life insurance, earthquake insurance, medical expenses, hometown tax and more (auto-totalled in the full pack's 12-item deduction checklist). Enter sales before tax and expenses after household allocation.</span>
+          </p>
+          <div class="row" style="margin-top:12px">
+            <button type="button" class="btn btn-ghost" id="resetSim" style="padding:8px 14px;font-size:13px"><span class="ja">サンプル値に戻す</span><span class="en">Reset to sample values</span></button>
+          </div>
+        </div>
+        <div>
+          <div class="resgrid" id="resgrid" aria-live="polite"></div>
+          <div class="diffbox" id="diffbox" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="cmpwrap">
+        <table class="cmp" id="cmp">
+          <thead>
+            <tr>
+              <th><span class="ja">申告の区分</span><span class="en">Category</span></th>
+              <th class="num"><span class="ja">青色申告特別控除</span><span class="en">Blue deduction</span></th>
+              <th class="num"><span class="ja">課税所得（目安）</span><span class="en">Taxable income</span></th>
+              <th class="num"><span class="ja">所得税＋復興＋住民税（目安）</span><span class="en">Income + resident tax</span></th>
+              <th class="num"><span class="ja">65万円との差額</span><span class="en">vs Blue 650k</span></th>
+            </tr>
+          </thead>
+          <tbody id="cmpbody"></tbody>
+        </table>
+      </div>
+
+      <p class="toolnote">
+        <span class="ja"><b>参考試算であり、税理士業務ではありません。</b>この体験版の計算は一般的な前提による目安であり、税務相談・税務書類の作成・税務代理などの税理士業務を行うものではありません。控除の要件（複式簿記・e-Tax送信・期限内申告など）や実際の税額は、国税庁e-Tax・国税庁の公式資料、または税理士・税務署にご確認ください。源泉徴収・住宅ローン控除などの税額控除は含みません。</span>
+        <span class="en"><b>An estimate for reference — not a licensed tax accountant (zeirishi) service.</b> These figures are a rough guide on common assumptions and do not constitute tax advice or tax-document preparation. Confirm deduction requirements (double-entry bookkeeping, e-Tax filing, filing on time) and your actual tax with the National Tax Agency's e-Tax, official guidance, or a licensed tax accountant. Withholding and tax credits such as the housing-loan credit are not included.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ② チェックリストお試し -->
+<section class="app" id="checklist">
+  <div class="wrap">
+    <p class="stepno">STEP 2</p>
+    <h2 class="sec-h"><span class="ja">43項目チェックリスト — 先頭10項目のお試し</span><span class="en">43-item checklist — try the first 10 items</span></h2>
+    <p class="sec-lead">
+      <span class="ja">完全版には「年末整理 → 証憑集め → 記帳 → 控除確認 → e-Tax提出・提出後保存」の5フェーズ・全43項目のチェックリスト（checklist-2027.html）が入っています。ここでは先頭10項目を、本物と同じようにチェックして試せます。チェックはこの端末のブラウザに保存され、ページを開き直しても残ります。</span>
+      <span class="en">The full pack includes a 5-phase, 43-item pre-submit checklist (checklist-2027.html): year-end cleanup, gathering evidence, bookkeeping, deductions, then e-Tax filing and archiving. Here you can tick the first 10 items just like the real thing. Ticks are saved in this browser and stay when you reopen the page.</span>
+    </p>
+
+    <div class="panel">
+      <div class="progress-head">
+        <div style="flex:1 1 240px;min-width:0">
+          <div class="progress-title"><span class="ja">お試し進捗（先頭10項目）</span><span class="en">Demo progress (first 10 items)</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="clBarWrap"><i id="clBar"></i></div>
+        </div>
+        <div class="progress-count"><span id="clDone">0</span> / 10 <small><span class="ja">項目</span><span class="en">items</span></small></div>
+      </div>
+      <div class="cl-tools">
+        <button type="button" class="btn btn-ghost" id="clReset" style="padding:7px 12px;font-size:12.5px"><span class="ja">お試しをリセット</span><span class="en">Reset the demo ticks</span></button>
+        <span class="saved" id="clSaved"><span class="ja">まだ保存されていません</span><span class="en">Not saved yet</span></span>
+      </div>
+
+      <div id="clList"></div>
+      <div class="complete-note" id="clComplete" hidden>
+        <span class="ja">🎉 お試し10項目をすべてチェックしました。残り33項目とExcel自動集計は完全版で続けられます。</span>
+        <span class="en">🎉 You ticked all 10 demo items. The remaining 33 items and the Excel auto-totals continue in the full pack.</span>
+      </div>
+
+      <div class="callout">
+        <p>
+          <span class="ja"><b>ここから先は完全版へ。</b>残り33項目（全43項目）＋Excel自動集計（7シート・数式625本・エラー0件）＋控除漏れチェック12項目＋Notionインポートパック（CSV 4本）＋マニュアルは、完全版パックに含まれています。</span>
+          <span class="en"><b>The rest is in the full pack.</b> The other 33 items (43 in total), the Excel auto-totals (7 sheets, 625 formulas, zero errors), the 12-item deduction checklist, the Notion import pack (4 CSVs) and the manual are all included.</span>
+        </p>
+        <div class="row">
+          <a class="btn btn-amber" href="#buy"><span class="ja">完全版（BOOTH ¥1,980／Gumroad $10.50）を見る ↓</span><span class="en">See the full pack (BOOTH ¥1,980 / Gumroad $10.50) ↓</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 購入CTA -->
+<section class="cta" id="buy">
+  <div class="wrap">
+    <p class="eyebrow">PocketKit ／ <span class="ja">完全版</span><span class="en">Full pack</span></p>
+    <h2><span class="ja">完全版：2027年 確定申告・副業＆フリーランス実務パック</span><span class="en">Full pack: 2027 Japan Tax Filing Spreadsheet Pack for Side Hustlers &amp; Freelancers</span></h2>
+    <p>
+      <span class="ja">令和8年分（2027年2月16日〜3月15日の申告）対応。インストール不要のExcel／Googleスプレッドシート用ワークブック2冊（サンプル入り・空欄版）＋Notionインポートパック＋43項目チェックリスト＋マニュアルを、ZIP 1つにまとめた買い切りの実務パックです。</span>
+      <span class="en">Built for the Reiwa 8 tax year (filed 16 Feb – 15 Mar 2027): two zero-install Excel / Google Sheets workbooks (sample + blank), a Notion import pack, the 43-item checklist and a manual, bundled in one downloadable ZIP for a one-time purchase.</span>
+    </p>
+    <ul class="incl">
+      <li><span class="ja"><b>Excelワークブック2冊</b> — 7シート（年間ダッシュボード・売上帳110行・経費帳215行・勘定科目／按分マスタ・控除漏れチェック・提出スケジュール）・数式625本・エラー0件。サンプル入りと空欄版。</span><span class="en"><b>Two Excel workbooks</b> — 7 sheets (annual dashboard, 110-row sales ledger, 215-row expense ledger, accounts &amp; allocation master, deduction checklist, filing schedule), 625 formulas, zero errors; sample and blank editions.</span></li>
+      <li><span class="ja"><b>控除漏れチェック12項目</b> — 所得控除10項目（基礎控除・青色申告特別控除・社会保険料・iDeCo・小規模企業共済・生命保険・地震保険・医療費・ふるさと納税・その他所得控除）＋税額控除2項目（住宅ローン控除・その他）と証憑の取得状況。</span><span class="en"><b>12-item deduction checklist</b> — 10 income deductions (basic, blue-return, social insurance, iDeCo, small-business mutual aid, life insurance, earthquake insurance, medical, hometown tax, other) + 2 tax credits (housing loan, other), with a proof tracker.</span></li>
+      <li><span class="ja"><b>提出前チェックリスト43項目</b>（HTML） — 5フェーズ・ブラウザ保存・印刷／PDF対応。Notionインポートパック（CSV 4本＋セットアップ手順）とマニュアル付き。</span><span class="en"><b>43-item pre-submit checklist</b> (HTML) — 5 phases, browser-saved, print/PDF friendly. Plus the Notion import pack (4 CSVs + setup guide) and the manual.</span></li>
+      <li><span class="ja"><b>令和8年分の制度に対応</b> — インボイス経過措置（2026年10月1日〜70%）のメモ、家事按分ルール6・よくある迷い例15・勘定科目25つき。</span><span class="en"><b>Built for Reiwa 8</b> — a memo on the invoice transition measure (70% from 1 Oct 2026), six allocation rules, 15 “is this deductible?” examples and 25 accounts.</span></li>
+    </ul>
+    <div class="row">
+      <a class="btn btn-amber" href="https://linkguard.booth.pm/items/9517129?utm_source=pocketkit_demo&amp;utm_medium=web&amp;utm_campaign=tax_prep_2027&amp;utm_content=cta" target="_blank" rel="noopener noreferrer"><span class="ja">BOOTHで購入する（¥1,980）</span><span class="en">Buy on BOOTH · ¥1,980</span></a>
+      <a class="btn btn-ghost" href="https://linkguard.gumroad.com/l/tax-prep-2027?utm_source=pocketkit_demo&amp;utm_medium=web&amp;utm_campaign=tax_prep_2027&amp;utm_content=cta&amp;code=POCKET25" target="_blank" rel="noopener noreferrer"><span class="ja">Gumroad $14 → $10.50（POCKET25）</span><span class="en">Gumroad $14 → $10.50 (POCKET25)</span></a>
+    </div>
+    <small>
+      <span class="ja">発売記念お試し価格（通常 ¥3,480）。Gumroadはコード POCKET25 で25%OFFの $10.50。買い切り・インストール不要・アカウント不要で、データは手元のExcel・Googleスプレッドシート・Notion・ブラウザの中だけ。このパックは単品販売で、ぜんぶ入りパック（全25商品）にも月額メンバーシップにも含まれません。表示価格は税の扱いがチャネルごとに異なります。最新の条件は各商品ページでご確認ください。制度・税率・期限は令和8年4月1日現在の国税庁公表資料および2026年12月時点の情報に基づく目安です。</span>
+      <span class="en">Launch price (regular ¥3,480). On Gumroad, code POCKET25 takes 25% off to $10.50. Buy once, no install, no account; data stays in your own Excel, Google Sheets, Notion and browser. Sold on its own — not included in the All-Access Bundle (25 tools) or the monthly membership. Tax treatment of listed prices differs by channel; check the product pages for current terms. Rules and deadlines are a guide based on NTA publications and information as of December 2026.</span>
+    </small>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap foot">
+    <p>
+      <span class="ja">© 2026 PocketKit ／ <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a> ／ この試算は参考値であり税理士業務ではありません</span>
+      <span class="en">© 2026 PocketKit · <a href="mailto:pocketkit.support@gmail.com">pocketkit.support@gmail.com</a> · An estimate for reference, not a tax accountant service</span>
+      <span class="brandline"><b>🔒 <span class="ja">100%ブラウザ完結・サーバー送信ゼロ</span><span class="en">100% in your browser · zero uploads</span></b> — Made by PocketKit</span>
+    </p>
+    <p>
+      <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
+      <a href="../../index.html#tax-prep-2027"><span class="ja">確定申告パック</span><span class="en">Tax pack</span></a>
+      <a href="../../index.html">PocketKit</a>
+      <a href="../../privacy.html"><span class="ja">プライバシー</span><span class="en">Privacy</span></a>
+      <a href="../../terms.html"><span class="ja">利用条件</span><span class="en">Terms</span></a>
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ---------- language toggle (same behaviour as the other PocketKit tool pages) ---------- */
+(function () {
+  var jaTitle = document.title;
+  var enTitle = document.body.getAttribute('data-title-en') || jaTitle;
+  window.__pkSetLang = function (lang, remember) {
+    lang = (lang === 'en') ? 'en' : 'ja';
+    document.documentElement.lang = lang;
+    document.title = (lang === 'en' && enTitle) ? enTitle : jaTitle;
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-lang') === lang));
+    }
+    if (remember) { try { localStorage.setItem('lg-lang', lang); } catch (e) {} }
+  };
+  var saved = null;
+  try { saved = localStorage.getItem('lg-lang'); } catch (e) {}
+  var fromUrl = null;
+  try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var browser = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+  window.__pkSetLang(fromUrl || saved || browser, false);
+  var buttons = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () { window.__pkSetLang(this.getAttribute('data-lang'), true); });
+  }
+})();
+
+/* ---------- STEP 1: simplified tax estimate (same formulas as the full pack's Excel dashboard) ---------- */
+(function () {
+  "use strict";
+  var revEl = document.getElementById('revenue');
+  var expEl = document.getElementById('expense');
+  var blueEl = document.getElementById('blue');
+  var salEl = document.getElementById('salary');
+  var dedEl = document.getElementById('otherded');
+  var resEl = document.getElementById('resgrid');
+  var diffEl = document.getElementById('diffbox');
+  var cmpEl = document.getElementById('cmpbody');
+  var resetBtn = document.getElementById('resetSim');
+
+  var DEFAULTS = { revenue: 4600000, expense: 221510, blue: '65', salary: 0, otherded: 0 };
+
+  function num(el) {
+    var d = String(el.value || '').replace(/[^0-9]/g, '');
+    if (!d) return 0;
+    var n = parseInt(d, 10);
+    return isFinite(n) ? Math.min(n, 999999999999) : 0;
+  }
+  function yen(n) {
+    var neg = n < 0;
+    var s = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '−' : '') + '¥' + s;
+  }
+  function basicDeduction(total) {
+    if (total <= 0) return 0;
+    if (total <= 4890000) return 1040000;
+    if (total <= 6550000) return 670000;
+    if (total <= 23500000) return 620000;
+    if (total <= 24000000) return 480000;
+    if (total <= 24500000) return 320000;
+    if (total <= 25000000) return 160000;
+    return 0;
+  }
+  function incomeTaxOf(taxable) {
+    if (taxable <= 0) return 0;
+    if (taxable <= 1949000) return Math.floor(taxable * 0.05);
+    if (taxable <= 3299000) return Math.floor(taxable * 0.10 - 97500);
+    if (taxable <= 6949000) return Math.floor(taxable * 0.20 - 427500);
+    if (taxable <= 8999000) return Math.floor(taxable * 0.23 - 636000);
+    if (taxable <= 17999000) return Math.floor(taxable * 0.33 - 1536000);
+    if (taxable <= 39999000) return Math.floor(taxable * 0.40 - 2796000);
+    return Math.floor(taxable * 0.45 - 4796000);
+  }
+  function calc(blueKey, revenue, expense, salary, otherDed) {
+    var biz = Math.max(0, revenue - expense);
+    var total = biz + salary;
+    var blue = 0;
+    if (blueKey === '65') blue = Math.min(650000, biz);
+    else if (blueKey === '55') blue = Math.min(550000, biz);
+    else if (blueKey === '10') blue = Math.min(100000, biz);
+    var basic = basicDeduction(total);
+    var raw = total - blue - basic - otherDed;
+    var taxable = raw > 0 ? Math.floor(raw / 1000) * 1000 : 0;
+    var incTax = incomeTaxOf(taxable);
+    var surtax = Math.floor(incTax * 21 / 1000);
+    var incTotal = incTax + surtax;
+    var resident = 0;
+    if (total > 0) {
+      var rbase = Math.max(0, total - blue - 430000 - otherDed);
+      resident = Math.floor(rbase / 1000) * 100 + 5000;
+    }
+    return {
+      biz: biz, total: total, blue: blue, basic: basic, taxable: taxable,
+      incTax: incTax, surtax: surtax, incTotal: incTotal, resident: resident,
+      totalTax: incTotal + resident
+    };
+  }
+
+  function render() {
+    var revenue = num(revEl), expense = num(expEl), salary = num(salEl), otherDed = num(dedEl);
+    var key = blueEl.value;
+    var c = calc(key, revenue, expense, salary, otherDed);
+    var white = calc('0', revenue, expense, salary, otherDed);
+    var blue65 = calc('65', revenue, expense, salary, otherDed);
+
+    resEl.innerHTML =
+      '<div class="res"><b>' + yen(c.biz) + '</b><span class="rl"><span class="ja">事業所得（売上 − 経費）</span><span class="en">Business income</span></span></div>' +
+      '<div class="res"><b>' + yen(c.total) + '</b><span class="rl"><span class="ja">合計所得（＋給与所得）</span><span class="en">Total income (+ salary)</span></span></div>' +
+      '<div class="res"><b>−' + yen(c.blue) + '</b><span class="rl"><span class="ja">青色申告特別控除</span><span class="en">Blue-return deduction</span></span></div>' +
+      '<div class="res"><b>−' + yen(c.basic) + '</b><span class="rl"><span class="ja">基礎控除（令和8年分）</span><span class="en">Basic deduction (Reiwa 8)</span></span></div>' +
+      '<div class="res hot"><b>' + yen(c.taxable) + '</b><span class="rl"><span class="ja">課税所得（目安・1,000円未満切捨て）</span><span class="en">Taxable income (est.)</span></span></div>' +
+      '<div class="res"><b>' + yen(c.incTotal) + '</b><span class="rl"><span class="ja">所得税＋復興特別所得税（内訳 ' + yen(c.incTax) + ' ＋ ' + yen(c.surtax) + '）</span><span class="en">Income tax + 2.1% surtax</span></span></div>' +
+      '<div class="res"><b>' + yen(c.resident) + '</b><span class="rl"><span class="ja">住民税（目安・所得割10%＋均等割5,000円）</span><span class="en">Resident tax (est.)</span></span></div>' +
+      '<div class="res hot"><b>' + yen(c.totalTax) + '</b><span class="rl"><span class="ja">税の目安 合計（所得税等＋住民税）</span><span class="en">Total tax estimate</span></span></div>' +
+      (otherDed > 0 ? '<div class="res" style="grid-column:1/-1"><b>−' + yen(otherDed) + '</b><span class="rl"><span class="ja">その他の所得控除（入力値）</span><span class="en">Other income deductions (entered)</span></span></div>' : '');
+
+    var nameKey = { '65': '青色申告（65万円控除）', '55': '青色申告（55万円控除）', '10': '青色申告（10万円控除）', '0': '白色申告（控除なし）' }[key];
+    var nameKeyEn = { '65': 'Blue return (¥650k deduction)', '55': 'Blue return (¥550k deduction)', '10': 'Blue return (¥100k deduction)', '0': 'White return (no deduction)' }[key];
+    if (key !== '0') {
+      var dTax = white.taxable - c.taxable;
+      var dMoney = white.totalTax - c.totalTax;
+      diffEl.innerHTML =
+        '<span class="ja"><b>白色申告と比べた差額（目安）：課税所得 −' + yen(Math.max(0, dTax)) + ' ／ 税の目安 −' + yen(Math.max(0, dMoney)) + '</b><br>選択中：' + nameKey + '。控除の要件（複式簿記・e-Tax送信・期限内申告など）は国税庁の資料でご確認ください。</span>' +
+        '<span class="en"><b>Difference vs a white return (est.): taxable income −' + yen(Math.max(0, dTax)) + ' / tax −' + yen(Math.max(0, dMoney)) + '</b><br>Selected: ' + nameKeyEn + '. Check the deduction requirements with NTA guidance.</span>' +
+        '<span class="small"><span class="ja">※ 控除額は事業所得の範囲内（例：事業所得が控除額より小さい場合は事業所得まで）。</span><span class="en">The deduction is capped at your business income.</span></span>';
+    } else {
+      var dTax2 = white.taxable - blue65.taxable;
+      var dMoney2 = white.totalTax - blue65.totalTax;
+      diffEl.innerHTML =
+        '<span class="ja"><b>白色申告（控除なし）を選択中。青色申告（65万円控除）に切り替えると、課税所得 −' + yen(Math.max(0, dTax2)) + ' ／ 税の目安 −' + yen(Math.max(0, dMoney2)) + ' の差になります。</b><br>控除の要件（複式簿記・e-Tax送信・期限内申告など）は国税庁の資料でご確認ください。</span>' +
+        '<span class="en"><b>White return selected. Switching to the blue return (¥650k) would mean taxable income −' + yen(Math.max(0, dTax2)) + ' / tax −' + yen(Math.max(0, dMoney2)) + '.</b><br>Check the deduction requirements with NTA guidance.</span>';
+    }
+
+    var rows = ['65', '55', '10', '0'].map(function (k) {
+      var r = calc(k, revenue, expense, salary, otherDed);
+      var lbl = { '65': '青色申告 65万円', '55': '青色申告 55万円', '10': '青色申告 10万円', '0': '白色申告（控除なし）' }[k];
+      var lblEn = { '65': 'Blue 650k', '55': 'Blue 550k', '10': 'Blue 100k', '0': 'White (no deduction)' }[k];
+      var diff = r.totalTax - blue65.totalTax;
+      return '<tr class="' + (k === key ? 'sel' : '') + '">' +
+        '<td><span class="ja">' + lbl + '</span><span class="en">' + lblEn + '</span></td>' +
+        '<td class="num">−' + yen(r.blue) + '</td>' +
+        '<td class="num">' + yen(r.taxable) + '</td>' +
+        '<td class="num">' + yen(r.totalTax) + '</td>' +
+        '<td class="num">' + (diff === 0 ? '±¥0' : (diff > 0 ? '+' : '−') + yen(Math.abs(diff))) + '</td>' +
+        '</tr>';
+    }).join('');
+    cmpEl.innerHTML = rows;
+  }
+
+  [revEl, expEl, salEl, dedEl].forEach(function (el) {
+    el.addEventListener('input', function () {
+      var raw = String(el.value).replace(/[^0-9]/g, '');
+      var n = raw ? parseInt(raw, 10) : 0;
+      el.value = raw ? n.toLocaleString('en-US') : '0';
+      render();
+    });
+  });
+  blueEl.addEventListener('change', render);
+  resetBtn.addEventListener('click', function () {
+    revEl.value = DEFAULTS.revenue.toLocaleString('en-US');
+    expEl.value = DEFAULTS.expense.toLocaleString('en-US');
+    blueEl.value = DEFAULTS.blue;
+    salEl.value = '0';
+    dedEl.value = '0';
+    render();
+  });
+  render();
+})();
+
+/* ---------- STEP 2: first 10 items of the 43-item checklist, with localStorage ---------- */
+(function () {
+  "use strict";
+  var STORAGE_KEY = 'pocketkit-tax-prep-2027-demo-v1';
+  var TOTAL = 10;
+  var PHASES = [
+    {
+      id: 'p1', n: 1, full: 8,
+      titleJa: '年末整理', titleEn: 'Year-end cleanup',
+      noteJa: '12月〜1月上旬：1年分の数字を締める（全8項目）', noteEn: 'Dec–early Jan: close the year\'s numbers (8 items)',
+      items: [
+        { ja: '2026年1〜12月の売上・経費の入力漏れをチェックした', en: 'Checked for missing sales and expense entries from Jan–Dec 2026' },
+        { ja: '事業用口座・現金・クレジットカードの残高と帳簿を照合した', en: 'Reconciled business bank, cash and credit card balances with the ledger' },
+        { ja: '未入金の売上を洗い出し、入金状態と入金予定日を更新した', en: 'Listed unpaid sales and updated payment status and expected dates' },
+        { ja: '経費の「未分類」をすべて確定した勘定科目へ振り分けた', en: 'Assigned every uncategorized expense to a final account' },
+        { ja: '家事按分の率と根拠（面積比・使用時間など）を記録した', en: 'Recorded household-use allocation rates and their basis (floor area, hours, etc.)' },
+        { ja: '10万円以上の備品を確認し、減価償却の対象をメモした', en: 'Checked equipment over ¥100,000 and noted depreciation targets' },
+        { ja: 'インボイス登録状況・課税事業者かどうかを確認した', en: 'Confirmed invoice registration status and whether you are a taxable business' },
+        { ja: '確定申告の方式（青色65万／55万／10万／白色）を決めた', en: 'Chose the filing type (blue 650k / 550k / 100k, or white)' }
+      ]
+    },
+    {
+      id: 'p2', n: 2, full: 10,
+      titleJa: '証憑集め', titleEn: 'Gathering evidence',
+      noteJa: '1月：控除証明書・領収書・請求書をそろえる（全10項目のうち先頭2項目を体験）', noteEn: 'January: collect deduction certificates, receipts and invoices (first 2 of 10 items previewed)',
+      items: [
+        { ja: 'レシート・領収書・請求書を月別フォルダに整理した（PDF保存も）', en: 'Sorted receipts, invoices and bills into monthly folders (PDFs too)' },
+        { ja: 'クレジットカード・通帳の明細をダウンロードした', en: 'Downloaded credit card and bank statements' }
+      ]
+    }
+  ];
+
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  var listEl = document.getElementById('clList');
+  var doneEl = document.getElementById('clDone');
+  var barEl = document.getElementById('clBar');
+  var barWrap = document.getElementById('clBarWrap');
+  var savedEl = document.getElementById('clSaved');
+  var resetBtn = document.getElementById('clReset');
+  var completeEl = document.getElementById('clComplete');
+
+  function keyOf(pi, ii) { return PHASES[pi].id + '-' + ii; }
+
+  function build() {
+    var html = '';
+    for (var pi = 0; pi < PHASES.length; pi++) {
+      var ph = PHASES[pi];
+      html += '<div class="phase" id="phase-' + ph.id + '">' +
+        '<div class="phase-head"><div class="phase-num">' + ph.n + '</div>' +
+        '<div><h3 class="phase-title"><span class="ja">' + ph.titleJa + '</span><span class="en">' + ph.titleEn + '</span></h3>' +
+        '<p class="phase-note"><span class="ja">' + ph.noteJa + '</span><span class="en">' + ph.noteEn + '</span></p></div>' +
+        '<div class="phase-count" id="count-' + ph.id + '">0 / ' + ph.items.length + '</div></div><ul>';
+      for (var ii = 0; ii < ph.items.length; ii++) {
+        var k = keyOf(pi, ii);
+        html += '<li><input type="checkbox" id="cl-' + k + '" data-key="' + k + '"' + (state[k] ? ' checked' : '') + '>' +
+          '<label for="cl-' + k + '"><span class="ja">' + ph.items[ii].ja + '</span><span class="en">' + ph.items[ii].en + '</span></label></li>';
+      }
+      html += '</ul></div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var stamp = d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      savedEl.className = 'saved ok';
+      savedEl.innerHTML = '<span class="ja">✓ 保存済み ' + stamp + '（この端末のみ）</span><span class="en">✓ Saved ' + stamp + ' (this device only)</span>';
+    } catch (e) {
+      savedEl.className = 'saved';
+      savedEl.innerHTML = '<span class="ja">保存できません（ブラウザの設定を確認）</span><span class="en">Could not save (check browser settings)</span>';
+    }
+  }
+
+  function refresh() {
+    var done = 0;
+    var boxes = listEl.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < boxes.length; i++) { if (boxes[i].checked) done++; }
+    for (var pi = 0; pi < PHASES.length; pi++) {
+      var ph = PHASES[pi];
+      var cnt = 0, boxesP = listEl.querySelectorAll('#phase-' + ph.id + ' input[type="checkbox"]');
+      for (var j = 0; j < boxesP.length; j++) { if (boxesP[j].checked) cnt++; }
+      var cntEl = document.getElementById('count-' + ph.id);
+      if (cntEl) cntEl.textContent = cnt + ' / ' + boxesP.length;
+      var sec = document.getElementById('phase-' + ph.id);
+      if (sec) { if (cnt === boxesP.length) sec.classList.add('done'); else sec.classList.remove('done'); }
+    }
+    doneEl.textContent = String(done);
+    var pct = Math.round(done * 100 / TOTAL);
+    barEl.style.width = pct + '%';
+    barWrap.setAttribute('aria-valuenow', String(pct));
+    if (done === TOTAL) completeEl.hidden = false; else completeEl.hidden = true;
+  }
+
+  build();
+  refresh();
+
+  listEl.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t && t.type === 'checkbox' && t.getAttribute('data-key')) {
+      state[t.getAttribute('data-key')] = t.checked;
+      if (!t.checked) delete state[t.getAttribute('data-key')];
+      save();
+      refresh();
+    }
+  });
+
+  resetBtn.addEventListener('click', function () {
+    state = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    var boxes = listEl.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
+    savedEl.className = 'saved';
+    savedEl.innerHTML = '<span class="ja">まだ保存されていません</span><span class="en">Not saved yet</span>';
+    refresh();
+  });
+})();
+</script>
+</body>
+</html>
