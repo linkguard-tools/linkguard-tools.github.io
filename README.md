@@ -81,7 +81,7 @@ Desktop apps, Notion templates, a WordPress plugin, Chrome extensions and an Exc
 
 **Excel pack (no install)**
 
-- [2027 Japan Tax Filing Spreadsheet Pack](https://linkguard-tools.github.io/#tax-prep-2027) — zero-install Excel / Google Sheets workbook ×2 (7 sheets, 625 formulas, 0 errors), a Notion import pack and a 43-item checklist for the Reiwa 8 tax year (filed 16 Feb – 15 Mar 2027); ¥1,980 on BOOTH / $14 on Gumroad ($10.50 with POCKET25); sold on its own (not in the All-Access Bundle)
+- [2027 Japan Tax Filing Spreadsheet Pack](https://linkguard-tools.github.io/#tax-prep-2027) — zero-install Excel / Google Sheets workbook ×2 (9 sheets, 2,560 formulas + deduction reconciliation & CSV duplicate checks, 0 errors; plus platform fee & net payout, ¥200k line check, BOOTH CSV paste and filing transfer sheet), a Notion import pack and a 43-item checklist for the Reiwa 8 tax year (filed 16 Feb – 15 Mar 2027); ¥980 on BOOTH / $9 on Gumroad ($6.75 with POCKET25); sold on its own (not in the All-Access Bundle)
 
 **WordPress**
 
