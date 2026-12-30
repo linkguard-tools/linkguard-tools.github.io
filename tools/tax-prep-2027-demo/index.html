@@ -281,6 +281,17 @@
   .pv-card figcaption { padding: 9px 12px 11px; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
   .pv-card figcaption b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 1px; }
 
+  /* faq */
+  .faq { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .faq-item { padding: 13px 18px 14px; border-bottom: 1px solid var(--line-2); }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q { font-size: 14.5px; letter-spacing: -0.01em; line-height: 1.5; color: var(--ink); margin: 0; font-weight: 700; }
+  .faq-a { margin-top: 5px; font-size: 13.5px; line-height: 1.75; color: var(--ink-2); }
+  .faq-a a { color: var(--amber-dark); font-weight: 600; }
+  .faq-note { margin-top: 14px; }
+  .faq-note a { color: var(--amber-dark); font-weight: 700; text-decoration: underline; white-space: nowrap; }
+  @media (max-width: 620px) { .faq-item { padding: 12px 14px 13px; } .faq-note a { white-space: normal; } }
+
   /* dark CTA extras */
   .cta .assure { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .cta .assure li { font-size: 12px; color: #dfe3ee; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 11px; line-height: 1.5; }
@@ -367,6 +378,57 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "@id": "https://linkguard.github.io/tools/tax-prep-2027-demo/#faq",
+ "url": "https://linkguard.github.io/tools/tax-prep-2027-demo/",
+ "inLanguage": "ja",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Mac・Windows・Googleスプレッドシートで使えますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "はい。Excel 2016以降（Windows・Mac）でそのまま開けます。Googleスプレッドシートは .xlsx をアップロードしてインポートするだけで、数式・ドロップダウン・条件付き書式がそのまま動きます。インストールも追加ソフトも不要で、オフラインでも計算できます。この無料Web体験版はパソコン・スマホのブラウザだけで動きます。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "無料版と完全版（¥980）は何が違いますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "無料で試せるものは2つあります。①このWeb体験版（簡易試算とチェックリスト先頭10項目）、②BOOTHの無料お試し版Excel（¥0・同じ9シート・数式627本・売上30行／経費30行／BOOTH CSV貼付30行）。完全版（¥980）は数式2,562本に増え、売上110行・経費215行・BOOTH CSV貼付300行になり、43項目チェックリスト・Notionインポートパック・マニュアルが付きます。シート構成は同じなので、お試し版の感覚のまま乗り換えられます。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "BOOTHの売上CSVは何行まで貼れますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "完全版の「BOOTH CSV貼付」シートは300行（A29:A328）です。300行に達するとD26に「注意」、A329以降に入力すると「OVERFLOW：貼付範囲（300行）を超えています」と表示され、超えた行は集計されません。BOOTHの売上管理CSVは1回の発行が最大31日分なので、月ごとに分けて貼り直せば1年分が収まります。同じCSVの貼り重ねは重複として自動分類し、重複で注文ごと集計から外れた件数はD27に表示します（無料お試し版は30行）。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "返金はできますか？税理士に相談しなくても大丈夫ですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Gumroad版は14日間返金保証つきです（Gumroadの条件に従います）。BOOTH版はデジタル商品のためダウンロード後の返金は原則お受けしていませんが、動作しない場合は pocketkit.support@gmail.com までご連絡ください（個別対応）。本パックは記帳・試算・転記のテンプレートであり、税理士業務（税務相談・税務書類の作成・税務代理）ではありません。個別の税務判断や申告書の作成は、国税庁e-Tax・税務署・税理士にご確認ください。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "BOOTHでの購入にアカウントは必要ですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "BOOTHでの購入にはpixivアカウント（無料）でのログインが必要です。クレジットカード・PayPay・コンビニ・銀行決済に対応し、日本円・税込¥980です。pixivアカウントを作らずに買いたい場合は、Gumroad（英語UI・米ドル建て、$9がコード POCKET25 で$6.75）を使えます。"
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body data-title-en="2027 Tax Filing Pack — free web demo: quick estimate &amp; first 10 checklist items | PocketKit">
 <header class="nav">
@@ -383,6 +445,7 @@
       <a href="../"><span class="ja">無料ツール</span><span class="en">Free tools</span></a>
       <a href="#sim"><span class="ja">簡易シミュレーション</span><span class="en">Quick estimate</span></a>
       <a href="#checklist"><span class="ja">チェックリストお試し</span><span class="en">Checklist demo</span></a>
+      <a href="#faq"><span class="ja">よくある質問</span><span class="en">FAQ</span></a>
       <a href="../../index.html#tax-prep-2027"><span class="ja">商品ページ</span><span class="en">Product page</span></a>
     </nav>
     <div class="nav-right">
@@ -638,6 +701,46 @@
           <a class="btn btn-amber" href="#buy"><span class="ja">完全版を見る — BOOTH ¥980（日本円・買い切り） ↓</span><span class="en">See the full pack — BOOTH ¥980 (JPY, one-time) ↓</span></a>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ よくある質問 -->
+<section class="app" id="faq">
+  <div class="wrap">
+    <p class="stepno">FAQ</p>
+    <h2 class="sec-h"><span class="ja">よくある質問 — 買う前に迷う5つ</span><span class="en">FAQ — five things to know before you buy</span></h2>
+    <p class="sec-lead">
+      <span class="ja">対応環境・無料版との違い・BOOTH CSVの貼付上限・返金と税理士免責・BOOTHのログインについて、実際の仕様どおりにまとめました。</span>
+      <span class="en">What it runs on, how the free edition differs from the full pack, the BOOTH CSV row limit, refunds and the tax-advice disclaimer, and the BOOTH login — as it actually works.</span>
+    </p>
+    <div class="faq">
+      <div class="faq-item">
+        <h3 class="faq-q"><span class="ja">Q1. Mac・Windows・Googleスプレッドシートで使えますか？</span><span class="en">Q1. Does it work on Mac, Windows and Google Sheets?</span></h3>
+        <p class="faq-a"><span class="ja">はい。Excel 2016以降（Windows・Mac）でそのまま開けます。Googleスプレッドシートは .xlsx をアップロードしてインポートするだけで、数式・ドロップダウン・条件付き書式がそのまま動きます。インストールも追加ソフトも不要で、オフラインでも計算できます。この無料Web体験版はパソコン・スマホのブラウザだけで動きます。</span><span class="en">Yes. Open the .xlsx in Excel 2016 or later on Windows or Mac, or upload and import it into Google Sheets — formulas, dropdowns and conditional formatting keep working. No install and no extra software; it calculates offline too. This free web demo runs in any desktop or phone browser.</span></p>
+      </div>
+      <div class="faq-item">
+        <h3 class="faq-q"><span class="ja">Q2. 無料版と完全版（¥980）は何が違いますか？</span><span class="en">Q2. How is the free edition different from the ¥980 full pack?</span></h3>
+        <p class="faq-a"><span class="ja">無料で試せるものは2つあります。①このWeb体験版（簡易試算とチェックリスト先頭10項目）、②BOOTHの無料お試し版Excel（¥0・同じ9シート・数式627本・売上30行／経費30行／BOOTH CSV貼付30行）。完全版（¥980）は数式2,562本に増え、売上110行・経費215行・BOOTH CSV貼付300行になり、43項目チェックリスト・Notionインポートパック・マニュアルが付きます。シート構成は同じなので、お試し版の感覚のまま乗り換えられます。</span><span class="en">There are two free ways to try it: (1) this web demo (quick estimate plus the first 10 checklist items) and (2) the free trial Excel on BOOTH (¥0 — the same 9 sheets, 627 formulas, 30 sales rows, 30 expense rows and 30 BOOTH CSV rows). The full pack (¥980) has 2,562 formulas, 110 sales rows, 215 expense rows and 300 BOOTH CSV rows, plus the 43-item checklist, the Notion import pack and the manual. Same sheet layout, so you can move straight from the trial to the full pack.</span></p>
+      </div>
+      <div class="faq-item">
+        <h3 class="faq-q"><span class="ja">Q3. BOOTHの売上CSVは何行まで貼れますか？</span><span class="en">Q3. How many rows of the BOOTH sales CSV can I paste?</span></h3>
+        <p class="faq-a"><span class="ja">完全版の「BOOTH CSV貼付」シートは300行（A29:A328）です。300行に達するとD26に「注意」、A329以降に入力すると「OVERFLOW：貼付範囲（300行）を超えています」と表示され、超えた行は集計されません。BOOTHの売上管理CSVは1回の発行が最大31日分なので、月ごとに分けて貼り直せば1年分が収まります。同じCSVの貼り重ねは重複として自動分類し、重複で注文ごと集計から外れた件数はD27に表示します（無料お試し版は30行）。</span><span class="en">The full pack's BOOTH CSV sheet takes 300 rows (A29:A328). At 300 rows D26 shows 注意 (warning); typing in A329 or below shows OVERFLOW and rows past the limit are not counted. BOOTH issues at most 31 days per export, so pasting month by month fits a full year. Pasted duplicates are classified automatically, and D27 shows how many orders dropped out because of a duplicate (the free trial takes 30 rows).</span></p>
+      </div>
+      <div class="faq-item">
+        <h3 class="faq-q"><span class="ja">Q4. 返金はできますか？税理士に相談しなくても大丈夫ですか？</span><span class="en">Q4. Can I get a refund? Do I need a tax accountant?</span></h3>
+        <p class="faq-a"><span class="ja">Gumroad版は14日間返金保証つきです（Gumroadの条件に従います）。BOOTH版はデジタル商品のためダウンロード後の返金は原則お受けしていませんが、動作しない場合は pocketkit.support@gmail.com までご連絡ください（個別対応）。本パックは記帳・試算・転記のテンプレートであり、税理士業務（税務相談・税務書類の作成・税務代理）ではありません。個別の税務判断や申告書の作成は、国税庁e-Tax・税務署・税理士にご確認ください。</span><span class="en">The Gumroad edition comes with a 14-day money-back guarantee (per Gumroad's terms). The BOOTH edition is a digital download and is not refunded as a rule, but write to pocketkit.support@gmail.com if it does not work and we will handle it case by case. This pack is a template for bookkeeping, estimates and form transfer — not a licensed tax accountant (zeirishi) service. Confirm individual tax decisions and your return with the NTA's e-Tax, your tax office or a licensed tax accountant.</span></p>
+      </div>
+      <div class="faq-item">
+        <h3 class="faq-q"><span class="ja">Q5. BOOTHでの購入にアカウントは必要ですか？</span><span class="en">Q5. Do I need an account to buy on BOOTH?</span></h3>
+        <p class="faq-a"><span class="ja">BOOTHでの購入にはpixivアカウント（無料）でのログインが必要です。クレジットカード・PayPay・コンビニ・銀行決済に対応し、日本円・税込¥980です。pixivアカウントを作らずに買いたい場合は、Gumroad（英語UI・米ドル建て、$9がコード POCKET25 で$6.75）を使えます。</span><span class="en">Buying on BOOTH requires signing in with a free pixiv account. Payment works with credit card, PayPay, convenience store and bank transfer, ¥980 in JPY (tax included). To buy without a pixiv account, use Gumroad (English UI, USD — $9, or $6.75 with code POCKET25).</span></p>
+      </div>
+    </div>
+    <div class="callout faq-note">
+      <p>
+        <span class="ja"><b>BOOTH売上CSVのクセを先に読む（note・無料）。</b>1行＝注文ではない・注文ごとの項目は1行目だけ・一度に最大31日分 — 貼るだけで重複・キャンセル・年外を見分ける仕組みを解説しています。<a href="https://note.com/aiiomo/n/n03b802d7bdf7?utm_source=pocketkit_demo&utm_medium=web&utm_campaign=tax_prep_2027&utm_content=faq" target="_blank" rel="noopener noreferrer">お芋AIのnote記事を読む →</a></span>
+        <span class="en"><b>Read the BOOTH CSV quirks first (free note article, in Japanese).</b>One row is not one order, order-level fields sit only on the first row, and one export covers at most 31 days — the article explains how pasting the CSV sorts out duplicates, cancellations and out-of-year rows. <a href="https://note.com/aiiomo/n/n03b802d7bdf7?utm_source=pocketkit_demo&utm_medium=web&utm_campaign=tax_prep_2027&utm_content=faq" target="_blank" rel="noopener noreferrer">Read the note article →</a></span>
+      </p>
     </div>
   </div>
 </section>
